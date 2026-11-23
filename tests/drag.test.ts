@@ -4,7 +4,7 @@ import { validateLevel } from '../src/content/validate.ts';
 import { createPuzzle } from '../src/domain/session.ts';
 import { anchorLevel } from './fixtures/anchorLevels.ts';
 import { computeLayout, gridToCanvas } from '../src/presentation/board/layout.ts';
-import { beginDrag, cancelDrag, finishDrag, updateDrag } from '../src/application/drag.ts';
+import { beginDrag, cancelDrag, engageLift, finishDrag, updateDrag } from '../src/application/drag.ts';
 
 describe('Hitbox, Layout and Drag Transactions', () => {
   const layout = computeLayout(720, 1280);
@@ -25,9 +25,15 @@ describe('Hitbox, Layout and Drag Transactions', () => {
   test('cảm ứng: mảnh được mang lên trên ngón tay đúng `lift`, chuột thì giữ nguyên chỗ nắm', () => {
     const state = createPuzzle(level);
     const mouse = beginDrag(state, pieceD1, 300, 1000, layout);
-    const touch = beginDrag(state, pieceD1, 300, 1000, layout, 0, 2, 80);
+    const pressed = beginDrag(state, pieceD1, 300, 1000, layout, 0, 2, 80);
+    // A press that has not travelled is a tap: nothing is lifted yet.
+    expect(pressed.lift).toBe(0);
+    expect(pressed.pendingLift).toBe(80);
+    expect(engageLift(pressed, 303, 1002)).toBe(pressed);
+    const touch = engageLift(pressed, 300, 1100);
     expect(mouse.lift).toBe(0);
     expect(touch.lift).toBe(80);
+    expect(touch.pendingLift).toBe(0);
     // centre = pointer - offset: the touch centre sits 80 above the mouse one, same x
     const centreY = (d: typeof mouse) => 1000 - d.pointerOffset.y;
     expect(centreY(mouse) - centreY(touch)).toBe(80);
@@ -53,6 +59,7 @@ describe('Hitbox, Layout and Drag Transactions', () => {
     // Piece carried 400 above the finger: its centre is well inside the board while the finger is on the tray.
     const lifted = beginDrag(state, pieceD1, 200, 1000, layout, 0, 2, 400);
     lifted.pointerOffset = { x: 0, y: 400 };
+    lifted.lift = 400; // engaged: the press has already become a drag
     expect(finishDrag(lifted, level, finger.x, finger.y, layout).state.pieces.D1.kind).not.toBe('tray');
     // A mouse (no lift) with the pointer on the tray still returns the piece.
     const mouse = beginDrag(state, pieceD1, 200, 1000, layout);

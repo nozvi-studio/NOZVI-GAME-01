@@ -4,7 +4,7 @@ import { evaluate } from '../domain/mask.ts';
 import { matchedPieceCount } from '../domain/targetMatch.ts';
 import type { ProgressRepository, ResultRecord } from './progressPort.ts';
 import type { DragSession, DragUpdate } from './drag.ts';
-import { beginDrag, cancelDrag, finishDrag, updateDrag } from './drag.ts';
+import { beginDrag, cancelDrag, engageLift, finishDrag, updateDrag } from './drag.ts';
 import type { LayoutMetrics } from '../presentation/board/layout.ts';
 import { pieceBoardOrigin, pieceHitbox, piecePolygonCanvas, pointNearPolygon } from '../presentation/board/layout.ts';
 import { LevelClock } from '../engine/core/levelClock.ts';
@@ -200,6 +200,7 @@ export class PlayController {
 
   onPointerMove(pointerX: number, pointerY: number, layout: LayoutMetrics): void {
     if (!this.dragSession) return;
+    this.dragSession = engageLift(this.dragSession, pointerX, pointerY);
     this.dragUpdate = updateDrag(this.dragSession, this.level, pointerX, pointerY, layout, {
       computePreviewMask: false,
       previous: this.dragUpdate,
@@ -216,6 +217,7 @@ export class PlayController {
   onPointerUp(pointerX: number, pointerY: number, layout: LayoutMetrics): Transition | null {
     if (!this.dragSession) return null;
 
+    this.dragSession = engageLift(this.dragSession, pointerX, pointerY);
     const transition = finishDrag(this.dragSession, this.level, pointerX, pointerY, layout);
     this.dragSession = null;
     this.dragUpdate = null;

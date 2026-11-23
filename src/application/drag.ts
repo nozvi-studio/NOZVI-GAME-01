@@ -15,6 +15,7 @@ import { occupiedAnchorCoords } from '../domain/pieceEquivalence.ts';
 import { applyCommand, placementsOf } from '../domain/session.ts';
 import { isOnTarget } from '../domain/targetMatch.ts';
 import type { LayoutMetrics } from '../presentation/board/layout.ts';
+import { FEEDBACK_TOKENS } from '../presentation/designTokens.ts';
 import {
   canvasToGrid,
   gridToCanvas,
@@ -27,8 +28,10 @@ export type DragSession = {
   startWorld: { x: number; y: number };
   /** Pointer minus piece centre. Includes `lift`, so the centre rides `lift` px above the pointer. */
   pointerOffset: { x: number; y: number };
-  /** How far above the fingertip the piece is carried (0 for a mouse). */
+  /** How far above the fingertip the piece is carried right now: 0 until the press turns into a drag. */
   lift: number;
+  /** Lift still waiting for the press to travel past the tap slop (0 for a mouse, or once engaged). */
+  pendingLift: number;
   originState: PieceState;
   committedState: PuzzleState;
 };
@@ -130,13 +133,29 @@ export function beginDrag(
   return {
     pieceId: piece.id,
     startWorld: { x: pointerX, y: pointerY },
+    // The lift waits in `pendingLift`: a press that never travels is a tap, and a tap must leave the
+    // piece exactly where it is (and under the finger, so a quick second tap still lands on it).
     pointerOffset: {
       x: pointerX - pieceCenterX,
-      y: pointerY - pieceCenterY + fingerLift,
+      y: pointerY - pieceCenterY,
     },
-    lift: fingerLift,
+    lift: 0,
+    pendingLift: fingerLift,
     originState,
     committedState: state,
+  };
+}
+
+/** Once the press has travelled past the tap slop, carry the piece `pendingLift` above the finger. */
+export function engageLift(drag: DragSession, pointerX: number, pointerY: number): DragSession {
+  if (drag.pendingLift <= 0) return drag;
+  const travelled = Math.hypot(pointerX - drag.startWorld.x, pointerY - drag.startWorld.y);
+  if (travelled <= FEEDBACK_TOKENS.doubleTap.slopPx) return drag;
+  return {
+    ...drag,
+    pointerOffset: { x: drag.pointerOffset.x, y: drag.pointerOffset.y + drag.pendingLift },
+    lift: drag.pendingLift,
+    pendingLift: 0,
   };
 }
 

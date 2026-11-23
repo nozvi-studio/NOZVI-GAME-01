@@ -4,6 +4,9 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Fixed (touch tap moved the piece and broke double tap, seen on chapter 3)
+- On touch the piece was lifted 80 px above the finger the moment it was pressed, so a tap on a placed piece moved it up 16 grid cells on release, and the quick second press of a double tap landed on empty space (turn and hold-to-turn never started; on chapter 3 the linked pieces were left out of place). The lift now waits in `DragSession.pendingLift` and `engageLift` (`drag.ts`) applies it only after the press travels past the tap slop (12 px); `PlayController` calls it on move and on release. A tap leaves the piece where it was and under the finger. Mouse is unchanged. New `tests/touchTapLift.test.ts` (levels 3-1, 3-5, 3-12); two lift assertions in `tests/drag.test.ts` updated to the new behaviour. Not yet checked on a real touch device; the piece now jumps 80 px when the drag starts (no easing).
+
 ### Fixed (overlapping pieces vanished instead of cutting a hole, reported on iPhone Chrome)
 - Overlaps are cut out of the pieces with an inverted `GeometryMask`. Phaser's Canvas renderer ignores `invertAlpha` and keeps only the last polygon of the mask shape, so where the game runs on Canvas the pieces were clipped *to* the last hole instead of *out of* all holes, and both pieces seemed to disappear. `invertOnCanvas` (`BoardRenderer.ts`) replaces the Canvas hook of both hole masks with `clipOutsideHoles` (`canvasHoleMask.ts`): one even-odd clip per hole, so the union of overlapping holes is cut. WebGL keeps the stencil mask. Checked in headless Chrome with a forced Canvas renderer and a zoomed, scrolled camera (before: only the last hole visible; after: both holes cut). Not yet confirmed that the iPhone actually falls back to Canvas.
 
