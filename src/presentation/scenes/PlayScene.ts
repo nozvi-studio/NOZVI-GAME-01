@@ -32,6 +32,7 @@ import { TextureFactory } from '../TextureFactory.ts';
 import { PauseDialog } from '../dialogs/PauseDialog.ts';
 import { HintDialog } from '../dialogs/HintDialog.ts';
 import { HintButton } from '../hud/HintButton.ts';
+import { hintButtonState } from '../hud/hintButtonState.ts';
 import { adsServices } from '../adsServices.ts';
 import { TargetBadge } from '../board/TargetBadge.ts';
 import { t, getChapterTagline } from '../i18n.ts';
@@ -220,6 +221,8 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     );
     this.startTracking();
     this.events.once('shutdown', () => this.tracker?.leave('shutdown'));
+    // Leaving the level (Next, Replay, Menu) stops the notes of its outro that have not started yet.
+    this.events.once('shutdown', () => audioServices(this).sfx.cancelScheduled());
 
     // Texture mảnh vẽ rải mỗi khung một mảnh trong update(), không vẽ trong
     // create() để handoff của chuyển cảnh F1 không có khung > 50 ms.
@@ -333,7 +336,12 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     // Stuck hint: at 0 stars a button flies in; it opens a dialog that offers one piece for a rewarded ad.
     this.hintAdShowing = false;
     this.hintDialog = new HintDialog(this, { onWatch: () => void this.watchForHint(), onCancel: () => {} });
-    this.hintButton = new HintButton(this, layout, () => this.openHintDialog());
+    this.hintButton = new HintButton(
+      this,
+      layout,
+      () => this.openHintDialog(),
+      () => this.tracker?.hint('tapped_locked')
+    );
     this.events.once('shutdown', () => {
       this.hintDialog.close();
       this.hintButton.destroy();
@@ -502,22 +510,25 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   }
 
   /**
-   * The button shows once every star is gone and hides again after a reset or a win. It needs a ready ad SDK
-   * (so never on web); the dev server shows it anyway so the flow can be tried without ads.
+   * Grey from the start of the level, lit once the first star is lost (owner rule, 2026-12-16); hidden
+   * after a win, during the tutorial, and without a ready ad SDK (so never on web). The dev server shows
+   * it anyway so the flow can be tried without ads.
    */
   private syncHintButton(snapshot: PlayViewSnapshot): void {
-    const stuck = snapshot.timer !== null && snapshot.timer.stars === 0 && snapshot.phase === 'playing';
-    const adsReady = adsServices(this).rewardedReady() || import.meta.env.DEV;
-    const wanted = stuck && adsReady && this.tutorial === null;
-    if (wanted) this.hintButton.show();
-    else {
-      this.hintButton.hide();
-      if (this.hintDialog.isOpen() && snapshot.phase === 'won') this.hintDialog.close();
-    }
+    const state = hintButtonState({
+      adsReady: adsServices(this).rewardedReady() || import.meta.env.DEV,
+      tutorialActive: this.tutorial !== null,
+      phase: snapshot.phase,
+      stars: snapshot.timer ? snapshot.timer.stars : null,
+    });
+    if (state === 'active' && this.hintButton.getState() !== 'active') this.tracker?.hint('offered');
+    this.hintButton.setState(state);
+    if (state === 'hidden' && this.hintDialog.isOpen() && snapshot.phase === 'won') this.hintDialog.close();
   }
 
   private openHintDialog(): void {
     if (this.pauseDialog.isOpen() || this.hintDialog.isOpen() || this.controller.getSnapshot().phase === 'won') return;
+    this.tracker?.hint('tapped');
     this.hintDialog.open();
   }
 
@@ -526,9 +537,16 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     if (this.hintAdShowing) return;
     this.hintAdShowing = true;
     this.hintDialog.setLoading(true);
-    this.tracker?.note('hint_ad start');
-    const outcome = await adsServices(this).showRewarded();
-    this.tracker?.note(`hint_ad ${outcome}`);
+    // The ad has its own sound: the music steps out and comes back after it.
+    const music = audioServices(this).music;
+    music.pause();
+    let outcome: Awaited<ReturnType<ReturnType<typeof adsServices>['showRewarded']>>;
+    try {
+      outcome = await adsServices(this).showRewarded();
+    } finally {
+      music.resume();
+    }
+    this.tracker?.hint('ad_result', outcome);
     this.hintAdShowing = false;
     if (!this.sys.isActive()) return;
     this.hintDialog.setLoading(false);
@@ -545,7 +563,10 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   private grantHint(): void {
     const prev = this.controller.getPuzzleState();
     const hint = this.controller.onHint();
-    if (hint) this.commit(prev, hint.transition, { command: 'move', pieceId: hint.pieceId });
+    if (!hint) return;
+    this.tracker?.hint('granted');
+    // Placed by the hint, not by the player: not counted as a move.
+    this.commit(prev, hint.transition, { command: 'move', pieceId: hint.pieceId }, false, false);
   }
 
   private snapHintTarget(snapshot: PlayViewSnapshot): { x: number; y: number } | null {
@@ -614,9 +635,15 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   }
 
   /** Áp kết quả một lệnh: phát phản hồi rồi cập nhật HUD */
-  private commit(prev: PuzzleState, transition: Transition | null, subject: FeedbackSubject, silent = false): void {
+  private commit(
+    prev: PuzzleState,
+    transition: Transition | null,
+    subject: FeedbackSubject,
+    silent = false,
+    track = true
+  ): void {
     if (!transition) return;
-    this.trackCommand(prev, subject);
+    if (track) this.trackCommand(prev, subject);
     if (transition.becameWon) {
       const result = this.controller.getResult();
       if (result) this.tracker?.completed({ elapsedMs: result.elapsedMs, stars: result.stars });

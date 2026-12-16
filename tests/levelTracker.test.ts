@@ -185,4 +185,36 @@ describe('LevelTracker gắn ngữ cảnh cho crash reporter', () => {
       'level_abandon 1-4 back',
     ]);
   });
+
+  test('hint steps go to analytics with the time into the run; offered and locked taps only once per run', () => {
+    const { events, tracker, advance } = setup();
+    tracker.start('2-3', 'campaign');
+    advance(12000);
+    tracker.hint('offered');
+    tracker.hint('offered');
+    tracker.hint('tapped_locked');
+    tracker.hint('tapped_locked');
+    advance(3000);
+    tracker.hint('tapped');
+    tracker.hint('ad_result', 'rewarded');
+    tracker.hint('granted');
+    const hints = events.filter((e) => e.type === 'hint');
+    expect(hints).toEqual([
+      { type: 'hint', levelId: '2-3', step: 'offered', elapsedMs: 12000, timestamp: 13000 },
+      { type: 'hint', levelId: '2-3', step: 'tapped_locked', elapsedMs: 12000, timestamp: 13000 },
+      { type: 'hint', levelId: '2-3', step: 'tapped', elapsedMs: 15000, timestamp: 16000 },
+      { type: 'hint', levelId: '2-3', step: 'ad_result', outcome: 'rewarded', elapsedMs: 15000, timestamp: 16000 },
+      { type: 'hint', levelId: '2-3', step: 'granted', elapsedMs: 15000, timestamp: 16000 },
+    ]);
+  });
+
+  test('a new run may offer the hint again; no run, no event', () => {
+    const { events, tracker } = setup();
+    tracker.hint('offered');
+    tracker.start('2-3', 'campaign');
+    tracker.hint('offered');
+    tracker.start('2-3', 'campaign');
+    tracker.hint('offered');
+    expect(events.filter((e) => e.type === 'hint')).toHaveLength(2);
+  });
 });

@@ -1,6 +1,9 @@
 /** Chế độ chơi được theo dõi; màn harness/Studio của dev không bao giờ được gửi. */
 export type PlayMode = 'campaign' | 'endless';
 
+/** Steps of the hint funnel: offered (button lit), tapped while still grey, tapped, ad result, piece placed. */
+export type HintStep = 'offered' | 'tapped_locked' | 'tapped' | 'ad_result' | 'granted';
+
 export type TelemetryEvent =
   | { type: 'session_start'; sessionId: string; timestamp: number }
   | { type: 'session_end'; sessionId: string; elapsedMs: number; reason: string; timestamp: number }
@@ -33,7 +36,8 @@ export type TelemetryEvent =
   | { type: 'piece_rotate'; levelId: string; pieceId: string; timestamp: number }
   | { type: 'level_reset'; levelId: string; timestamp: number }
   | { type: 'ftue_step_seen'; levelId: string; stepId: string; timestamp: number }
-  | { type: 'ftue_step_done'; levelId: string; stepId: string; timestamp: number };
+  | { type: 'ftue_step_done'; levelId: string; stepId: string; timestamp: number }
+  | { type: 'hint'; levelId: string; step: HintStep; outcome?: string; elapsedMs: number; timestamp: number };
 
 export interface TelemetryRecorder {
   record(event: TelemetryEvent): void;
