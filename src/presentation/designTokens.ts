@@ -420,7 +420,7 @@ export const AUDIO_TOKENS = {
    * Per-track level on top of `musicVolume`. The level track sits well under the effects so the notes a move
    * makes are the loudest thing in play; menu and map keep full level.
    */
-  trackLevel: { 'music-stele': 0.316 } as Readonly<Partial<Record<'music-sky' | 'music-stele', number>>>,
+  trackLevel: { 'music-stele': 0.316, 'music-ch1': 0.316 } as Readonly<Partial<Record<'music-sky' | 'music-stele' | 'music-ch1', number>>>,
   sfxVolume: 0.8,
   /** Random level variation per play (± dB), so repeated sounds are never identical. */
   gainJitterDb: 1,

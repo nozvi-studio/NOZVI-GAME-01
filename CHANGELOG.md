@@ -4,6 +4,10 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Added (chapter I music)
+- Chapters I and II (and their endless runs) play "Observatory at Dawn" (`public/audio/music-ch1.m4a`, Suno Pro, E♭ major / C minor, 4:13), in tune with the piano effects; chapter III keeps `music-stele`, menus `music-sky` (owner: two tracks for three chapters for now). `trackFor(scene, data)` reads the level's chapter (`CHAPTER_TRACKS` in `src/presentation/audio/tracks.ts`); the engine's `SceneDirector` now passes the scene data to `trackFor`. Same level as `music-stele` (perceived loudness measured equal), so `trackLevel` 0.316. Moving between levels that share a track does not restart the music; crossing into chapter III fades to its track.
+- The source MP3 and WAV of the track moved out of `public/audio/` (they would have shipped in every build) to `docs/testing/audio/source/` (not committed).
+
 ### Changed (hint button visible from the start, lit after the first star)
 - Owner rule: the "?" sits grey in the header from the start of a level (after the tutorial, where a rewarded ad can play), so new players see that hints exist; it lights up with a slow breath once the first time star is lost. A tap on the grey button only answers with the soft "locked" knock and a small shake. Since a hint is usable only after a star is gone, a hinted clear never earns 3 stars. A reset brings the stars back, and the button back to grey. Before, it appeared only at 0 stars (about 1–2 minutes in). Pure rule in `src/presentation/hud/hintButtonState.ts`; `HintButton` has three states; calmer pulse (`FEEDBACK_TOKENS.hintButton`).
 - Hint analytics: new `hint` telemetry event (offered, tapped while grey, tapped, ad result, granted) sent to GameAnalytics as `Hint:<step>:<level>`; a hint-placed piece is no longer counted as a player move.

@@ -35,8 +35,8 @@ export type DirectorConfig<K extends string, R extends string, M extends string>
   routeMood: Readonly<Record<R, M>>;
   /** Route used for the in-half when the game starts straight into a scene */
   bootRoute: Readonly<Record<K, R>>;
-  /** Music track for a scene */
-  trackFor(scene: K): string;
+  /** Music track for a scene; `data` is what the scene is started with (e.g. which level). */
+  trackFor(scene: K, data?: object): string;
   timing: {
     crossfadeMs: number;
     moodMs: number;
@@ -96,7 +96,7 @@ export class SceneDirector<K extends string, R extends string, M extends string>
     const timing = this.config.timing;
 
     // Music leaves, rests, then returns, independent of reduced motion (spec G §3.6, §3.7)
-    this.music?.setTrack(this.config.trackFor(to), timing.sceneSwapFadeMs, timing.sceneSwapGapMs);
+    this.music?.setTrack(this.config.trackFor(to, data), timing.sceneSwapFadeMs, timing.sceneSwapGapMs);
 
     const fromKey = fromScene.directorKey;
     try {
@@ -142,7 +142,7 @@ export class SceneDirector<K extends string, R extends string, M extends string>
   boot(to: K, data: object): void {
     const host = this.host;
     if (!host || this.busy) return;
-    this.music?.setTrack(this.config.trackFor(to), this.config.timing.bootFadeMs);
+    this.music?.setTrack(this.config.trackFor(to, data), this.config.timing.bootFadeMs);
     const route = this.config.bootRoute[to];
     this.begin(null, to);
     this.outDone = true;
