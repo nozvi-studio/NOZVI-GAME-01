@@ -4,6 +4,9 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Changed (repo tidy)
+- Deleted rejected ElevenLabs takes, listening demos and the music source files; kept the 39 selected takes (committed) that `scripts/audio/build-sfx.py` needs. `__pycache__/` is git-ignored. `feature/elevenlabs-sfx` merged into `release/v1.0.0`.
+
 ### Added (chapter I music)
 - Chapters I and II (and their endless runs) play "Observatory at Dawn" (`public/audio/music-ch1.m4a`, Suno Pro, E♭ major / C minor, 4:13), in tune with the piano effects; chapter III keeps `music-stele`, menus `music-sky` (owner: two tracks for three chapters for now). `trackFor(scene, data)` reads the level's chapter (`CHAPTER_TRACKS` in `src/presentation/audio/tracks.ts`); the engine's `SceneDirector` now passes the scene data to `trackFor`. Same level as `music-stele` (perceived loudness measured equal), so `trackLevel` 0.316. Moving between levels that share a track does not restart the music; crossing into chapter III fades to its track.
 - The source MP3 and WAV of the track moved out of `public/audio/` (they would have shipped in every build) to `docs/testing/audio/source/` (not committed).
