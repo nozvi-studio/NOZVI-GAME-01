@@ -6,15 +6,16 @@ import { AUDIO_TOKENS } from '../designTokens.ts';
 import type { FeedbackEvent } from './feedbackEvents.ts';
 
 /**
- * Semitones above the music root handed to the pieces in turn: a D major triad, then up
- * (root, third, fifth, octave, third, fifth). Whatever order the pieces are handled in,
- * their notes agree, and together they are the chord the victory run lands on.
+ * Semitones above C5 handed to the pieces in turn: C minor pentatonic over one octave
+ * (C, E♭, F, G, B♭, C). The level music is in C minor, and these five notes cannot clash with it
+ * or with each other, whatever order the pieces are handled in. One octave keeps every piano take
+ * close to its recorded pitch.
  */
-export const PIECE_NOTES: readonly number[] = [0, 4, 7, 12, 16, 19];
+export const PIECE_NOTES: readonly number[] = [0, 3, 5, 7, 10, 12];
 
 const rateOf = (semitones: number) => 2 ** (semitones / 12);
 
-/** Semitones of the note a piece plays everywhere: lift, set down, lock in, hand back, victory. */
+/** Semitones of the note a piece plays everywhere: lift, set down, lock in, hand back. */
 export function pieceSemitones(level: Level, pieceId: string): number {
   const index = Math.max(0, level.pieces.findIndex((p) => p.id === pieceId));
   return PIECE_NOTES[index % PIECE_NOTES.length];
@@ -75,7 +76,7 @@ export function audioCues(events: readonly FeedbackEvent[], ctx: { level: Level 
         out.push(cue('swish', c.reset));
         break;
       case 'won':
-        // The run belongs to the victory timeline (playVictoryAudio)
+        // The chord belongs to the victory timeline (playVictoryAudio)
         break;
     }
   }
@@ -83,23 +84,17 @@ export function audioCues(events: readonly FeedbackEvent[], ctx: { level: Level 
 }
 
 /**
- * Victory: the notes of this level's pieces run up one after another, then the root chord (root, fifth, octave)
- * rolls out, slowly, and rings on with two fading echoes of its top note. The player hears the notes they have been playing
- * all level resolve into a chord.
+ * Victory: a short soft piano phrase that only gets quieter, closing on a rolled C–G–B♭–D chord
+ * (AUDIO_TOKENS.victoryOutros). Each note is the ringing piano at its own pitch; `variant` picks
+ * one of the phrases, so endings do not repeat level after level.
  */
-export function victoryCues(level: Level): AudioCue[] {
-  const c = AUDIO_TOKENS.cues;
-  const notes = [...new Set(level.pieces.map((p) => pieceSemitones(level, p.id)))].sort((a, b) => a - b);
-  const out = notes.map((s, i) => cue('kalimba-ring', c.victoryNote, rateOf(s), i * AUDIO_TOKENS.victoryStepMs));
-  const chordAt = notes.length * AUDIO_TOKENS.victoryStepMs + AUDIO_TOKENS.victoryStepMs;
-  [0, 7, 12].forEach((s, i) =>
-    out.push(cue('kalimba-ring', c.victoryEnd, rateOf(s), chordAt + i * AUDIO_TOKENS.victoryChordGapMs))
-  );
-  const lastAt = chordAt + 2 * AUDIO_TOKENS.victoryChordGapMs;
-  AUDIO_TOKENS.victoryEchoDelaysMs.forEach((delay, i) =>
-    out.push(cue('kalimba-ring', c.victoryEnd * c.echo * 0.5 ** i, rateOf(12), lastAt + delay))
-  );
-  return out;
+export function victoryCues(variant = 0): AudioCue[] {
+  const outros = AUDIO_TOKENS.victoryOutros;
+  const outro = outros[((variant % outros.length) + outros.length) % outros.length];
+  return [...outro.phrase, ...outro.chord].map(([semitones, atMs, gain]) => ({
+    ...cue('kalimba-ring', AUDIO_TOKENS.cues.victory * gain, rateOf(semitones), atMs),
+    phrase: true,
+  }));
 }
 
 export function playFeedbackAudio(sfx: SfxPort, events: readonly FeedbackEvent[], level: Level): void {
@@ -107,8 +102,10 @@ export function playFeedbackAudio(sfx: SfxPort, events: readonly FeedbackEvent[]
 }
 
 /** The music only steps aside for a victory sound that plays: with effects off it carries on at full level. */
-export function playVictoryAudio(audio: AudioServices, level: Level): void {
+let outroTurn = 0;
+
+export function playVictoryAudio(audio: AudioServices): void {
   if (!audio.sfx.isEnabled()) return;
   audio.music.duck(AUDIO_TOKENS.duck.level, AUDIO_TOKENS.duck.holdMs);
-  audio.sfx.play(victoryCues(level));
+  audio.sfx.play(victoryCues(outroTurn++));
 }

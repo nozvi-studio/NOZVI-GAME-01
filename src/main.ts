@@ -33,9 +33,11 @@ import { musicUrls } from './infrastructure/audioManifest.ts';
 import { browserMusicEnv, browserSfxEnv } from './engine/core/audio/browserAudioEnv.ts';
 import { createMusic } from './engine/core/audio/music.ts';
 import { createSfx } from './engine/core/audio/sfx.ts';
-import { synthSfxDriver } from './engine/core/audio/synthSfxDriver.ts';
+import { loadSampleBank, sampleSfxDriver } from './engine/core/audio/sampleSfxDriver.ts';
+import type { SampleBank } from './engine/core/audio/sampleSfxDriver.ts';
 import { renderAll } from './engine/core/audio-synth/webaudio.ts';
 import { SFX_PATCHES } from './content/audio/index.ts';
+import { SFX_FILES, SFX_FILES_DIR } from './content/audio/sfxFiles.ts';
 import { AUDIO_REGISTRY_KEY } from './presentation/audio/audioServices.ts';
 import type { AudioServices } from './presentation/audio/audioServices.ts';
 import { AUDIO_TOKENS } from './presentation/designTokens.ts';
@@ -238,28 +240,59 @@ export async function startGame(options: StartGameOptions = {}): Promise<void> {
     sfx.setEnabled(settings.sfx);
 
     const prepareAudio = async (): Promise<void> => {
+      // Recorded takes (public/audio/sfx) are filled into this bank once loaded; until then, and for
+      // any file that fails, the driver plays the synth render of the same key.
+      const bank: SampleBank = {};
       if (webAudio) {
+        let fallback: Partial<Record<string, AudioBuffer>> = {};
         try {
           const started = performance.now();
-          const buffers = renderAll(SFX_PATCHES, webAudio);
-          const elapsed = performance.now() - started;
+          fallback = renderAll(SFX_PATCHES, webAudio);
           if (import.meta.env.DEV) {
             console.info(
-              `[audio] rendered ${Object.keys(buffers).length} effects in ${elapsed.toFixed(1)} ms`
+              `[audio] rendered ${Object.keys(fallback).length} effects in ${(performance.now() - started).toFixed(1)} ms`
             );
           }
-          sfx = createSfx(synthSfxDriver(webAudio, buffers), browserSfxEnv(), {
+        } catch (err) {
+          console.warn('[audio] synth rendering failed, effects wait for their files', err);
+        }
+        sfx = createSfx(
+          sampleSfxDriver(webAudio, bank, fallback, { gainJitterDb: AUDIO_TOKENS.gainJitterDb }),
+          browserSfxEnv(),
+          {
             volume: AUDIO_TOKENS.sfxVolume,
             maxVoices: AUDIO_TOKENS.maxVoices,
             repeatGapMs: AUDIO_TOKENS.repeatGapMs,
-          });
-          sfx.setEnabled(settings.sfx);
-        } catch (err) {
-          console.warn('[audio] effect rendering failed, continuing without effects', err);
-        }
+          }
+        );
+        sfx.setEnabled(settings.sfx);
       }
       const audio: AudioServices = { music, sfx };
       game.registry.set(AUDIO_REGISTRY_KEY, audio);
+      if (webAudio) {
+        // Each key replaces its synth fallback as soon as its files are decoded, however late; the
+        // loading screen waits at most sfxLoadTimeoutMs for them.
+        const started = performance.now();
+        const loading = loadSampleBank(webAudio, SFX_FILES, SFX_FILES_DIR, (url) => fetch(url), (key, entry) => {
+          bank[key] = entry;
+        })
+          .then((loaded) => {
+            if (import.meta.env.DEV) {
+              console.info(
+                `[audio] loaded ${Object.keys(loaded).length} effect files in ${(performance.now() - started).toFixed(0)} ms`
+              );
+            }
+          })
+          .catch((err) => console.warn('[audio] effect files failed to load, synth plays instead', err));
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          loading,
+          new Promise<void>((resolve) => {
+            timer = setTimeout(resolve, AUDIO_TOKENS.sfxLoadTimeoutMs);
+          }),
+        ]);
+        clearTimeout(timer);
+      }
     };
 
     if (launch.scene !== 'MenuScene') {

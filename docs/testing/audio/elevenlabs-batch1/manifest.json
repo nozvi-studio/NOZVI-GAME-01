@@ -1,0 +1,482 @@
+[
+  {
+    "name": "tick_t1",
+    "text": "Tiny soft click of a smooth wooden dial turning one gentle notch, muted felt-damped mechanism, very brief unpitched tick, light and pleasant, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:34:57+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:34:56 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_t2",
+    "text": "Tiny soft click of a smooth wooden dial turning one gentle notch, muted felt-damped mechanism, very brief unpitched tick, light and pleasant, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:34:58+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:34:57 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_t3",
+    "text": "Tiny soft click of a smooth wooden dial turning one gentle notch, muted felt-damped mechanism, very brief unpitched tick, light and pleasant, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:00+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:34:58 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_t4",
+    "text": "Tiny soft click of a smooth wooden dial turning one gentle notch, muted felt-damped mechanism, very brief unpitched tick, light and pleasant, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:01+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:34:59 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_t1",
+    "text": "Soft muted knock of a felt-wrapped wooden block gently bumping a smooth wooden frame, warm mid-range woody body, dull friendly unpitched thud, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:02+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:01 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_t2",
+    "text": "Soft muted knock of a felt-wrapped wooden block gently bumping a smooth wooden frame, warm mid-range woody body, dull friendly unpitched thud, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:04+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:02 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_t3",
+    "text": "Soft muted knock of a felt-wrapped wooden block gently bumping a smooth wooden frame, warm mid-range woody body, dull friendly unpitched thud, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:05+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:04 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_t4",
+    "text": "Soft muted knock of a felt-wrapped wooden block gently bumping a smooth wooden frame, warm mid-range woody body, dull friendly unpitched thud, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:07+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:05 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_t1",
+    "text": "Soft padded fingertip tap on thick frosted glass resting on felt, muted warm low-mid thump, unpitched, softer and deeper than a click, very brief, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:08+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:08 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_t2",
+    "text": "Soft padded fingertip tap on thick frosted glass resting on felt, muted warm low-mid thump, unpitched, softer and deeper than a click, very brief, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:09+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:08 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_t3",
+    "text": "Soft padded fingertip tap on thick frosted glass resting on felt, muted warm low-mid thump, unpitched, softer and deeper than a click, very brief, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:10+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:10 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_t4",
+    "text": "Soft padded fingertip tap on thick frosted glass resting on felt, muted warm low-mid thump, unpitched, softer and deeper than a click, very brief, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:12+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:12 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "swish_t1",
+    "text": "Gentle soft brush of a silk cloth sweeping smoothly across frosted glass, calm airy unpitched swish, smooth gradual swell and fade, tidy and relaxing, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_t1.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:35:14+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:12 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_t2",
+    "text": "Gentle soft brush of a silk cloth sweeping smoothly across frosted glass, calm airy unpitched swish, smooth gradual swell and fade, tidy and relaxing, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_t2.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:35:16+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:14 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_t3",
+    "text": "Gentle soft brush of a silk cloth sweeping smoothly across frosted glass, calm airy unpitched swish, smooth gradual swell and fade, tidy and relaxing, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_t3.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:35:17+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:15 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_t4",
+    "text": "Gentle soft brush of a silk cloth sweeping smoothly across frosted glass, calm airy unpitched swish, smooth gradual swell and fade, tidy and relaxing, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_t4.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:35:19+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:17 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "tick_r2_t1",
+    "text": "One single small soft click of a wooden bead tapping a wooden block once, mid-pitched woody click, short and clean, one click only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r2_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:57+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:56 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_r2_t2",
+    "text": "One single small soft click of a wooden bead tapping a wooden block once, mid-pitched woody click, short and clean, one click only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r2_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:35:59+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:57 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_r2_t3",
+    "text": "One single small soft click of a wooden bead tapping a wooden block once, mid-pitched woody click, short and clean, one click only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r2_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:00+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:35:59 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_r2_t4",
+    "text": "One single small soft click of a wooden bead tapping a wooden block once, mid-pitched woody click, short and clean, one click only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r2_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:02+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:00 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r2_t1",
+    "text": "Clear soft knock of a knuckle on a small hollow wooden box, round mid-range woody tone, single gentle knock, friendly and calm, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r2_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:04+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:03 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r2_t2",
+    "text": "Clear soft knock of a knuckle on a small hollow wooden box, round mid-range woody tone, single gentle knock, friendly and calm, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r2_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:05+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:04 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r2_t3",
+    "text": "Clear soft knock of a knuckle on a small hollow wooden box, round mid-range woody tone, single gentle knock, friendly and calm, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r2_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:07+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:06 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r2_t4",
+    "text": "Clear soft knock of a knuckle on a small hollow wooden box, round mid-range woody tone, single gentle knock, friendly and calm, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r2_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:08+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:06 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r2_t1",
+    "text": "Single soft tap of a fingertip on a small wooden tabletop, gentle mid-range tap, quiet but clearly audible, one tap only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r2_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:09+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:09 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r2_t2",
+    "text": "Single soft tap of a fingertip on a small wooden tabletop, gentle mid-range tap, quiet but clearly audible, one tap only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r2_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:11+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:09 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r2_t3",
+    "text": "Single soft tap of a fingertip on a small wooden tabletop, gentle mid-range tap, quiet but clearly audible, one tap only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r2_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:12+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:11 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r2_t4",
+    "text": "Single soft tap of a fingertip on a small wooden tabletop, gentle mid-range tap, quiet but clearly audible, one tap only, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r2_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:36:13+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:13 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "swish_r2_t1",
+    "text": "Soft low breathy swish of a wool felt cloth sliding slowly across a wooden table, dark and gentle, smooth swell and fade, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r2_t1.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:36:16+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:15 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_r2_t2",
+    "text": "Soft low breathy swish of a wool felt cloth sliding slowly across a wooden table, dark and gentle, smooth swell and fade, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r2_t2.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:36:17+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:16 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_r2_t3",
+    "text": "Soft low breathy swish of a wool felt cloth sliding slowly across a wooden table, dark and gentle, smooth swell and fade, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r2_t3.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:36:18+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:17 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_r2_t4",
+    "text": "Soft low breathy swish of a wool felt cloth sliding slowly across a wooden table, dark and gentle, smooth swell and fade, close-mic'd, dry, quiet room, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r2_t4.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:36:19+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:36:18 GMT",
+      "character-cost": "6"
+    }
+  }
+]

@@ -70,6 +70,28 @@ describe('SceneDirector with a non-Mirror config', () => {
     expect(host.moods).toEqual([['calm', 0]]);
   });
 
+  test('the track choice sees the scene data (e.g. which level), on go and on boot', () => {
+    const seen: Array<[string, object | undefined]> = [];
+    const make = () => {
+      const director = new SceneDirector<Key, Route, Mood>({
+        ...config,
+        trackFor: (key, data) => {
+          seen.push([key, data]);
+          return `track-${key}`;
+        },
+      });
+      director.setHost(new FakeHost());
+      director.setMusic({ setTrack: vi.fn() });
+      return director;
+    };
+    make().boot('alpha', { level: 1 });
+    make().go(scene('alpha'), 'beta', { level: 2 }, { route: 'forward' });
+    expect(seen).toEqual([
+      ['alpha', { level: 1 }],
+      ['beta', { level: 2 }],
+    ]);
+  });
+
   test('go asks for the target scene track with the scene-swap fade and gap', () => {
     const { director } = setup();
     const setTrack = vi.fn();

@@ -1,6 +1,6 @@
 import { chapterOfLevelId } from '../content/chapters.ts';
 import type { AnalyticsPort, CrashReporterPort } from '../engine/core/platform/platformPort.ts';
-import type { PlayMode } from '../engine/core/platform/telemetry.ts';
+import type { HintStep, PlayMode } from '../engine/core/platform/telemetry.ts';
 
 type Run = {
   levelId: string;
@@ -10,6 +10,8 @@ type Run = {
   moveCount: number;
   rotateCount: number;
   resetCount: number;
+  /** Hint steps sent once per run (offered, tapped while grey). */
+  hintOnce: Set<HintStep>;
 };
 
 /**
@@ -37,6 +39,7 @@ export class LevelTracker {
       moveCount: 0,
       rotateCount: 0,
       resetCount: 0,
+      hintOnce: new Set(),
     };
     // Lỗi xảy ra trong lúc chơi sẽ mang theo màn, chương và chế độ để lọc trên Sentry.
     this.crash?.setContext('level', levelId);
@@ -55,6 +58,26 @@ export class LevelTracker {
   /** Ghi một mốc vào breadcrumb của crash reporter (vd. xem quảng cáo hint), không gửi analytics. */
   note(message: string): void {
     this.crash?.breadcrumb(message);
+  }
+
+  /** One step of the hint funnel. `offered` and `tapped_locked` count once per run; the rest every time. */
+  hint(step: HintStep, outcome?: string): void {
+    const run = this.run;
+    if (!run) return;
+    if (step === 'offered' || step === 'tapped_locked') {
+      if (run.hintOnce.has(step)) return;
+      run.hintOnce.add(step);
+    }
+    const timestamp = this.now();
+    this.crash?.breadcrumb(`hint ${step}${outcome ? ` ${outcome}` : ''}`);
+    this.analytics.track({
+      type: 'hint',
+      levelId: run.levelId,
+      step,
+      ...(outcome !== undefined ? { outcome } : {}),
+      elapsedMs: timestamp - run.startedAt,
+      timestamp,
+    });
   }
 
   moved(): void {

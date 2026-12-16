@@ -1,13 +1,13 @@
 /**
  * Music only.
  *
- * Sound effects are not here: they are synthesized from patches in
- * src/content/audio/, so they have no files, no licences and no budget.
- * The two tracks below are sourced by the reviewer and live in public/audio/.
+ * Sound effects are not here: see src/content/audio/sfxFiles.ts and NOTICE.md.
+ * The tracks below live in public/audio/; which level plays which is in
+ * src/presentation/audio/tracks.ts.
  */
 
-export type TrackId = 'music-sky' | 'music-stele';
-export const TRACK_IDS: readonly TrackId[] = ['music-sky', 'music-stele'];
+export type TrackId = 'music-sky' | 'music-stele' | 'music-ch1';
+export const TRACK_IDS: readonly TrackId[] = ['music-sky', 'music-stele', 'music-ch1'];
 
 export type AudioLicense = 'CC0-1.0' | 'Pixabay' | 'Suno-Pro-Commercial';
 export const AUDIO_LICENSES: readonly AudioLicense[] = ['CC0-1.0', 'Pixabay', 'Suno-Pro-Commercial'];
@@ -41,6 +41,17 @@ export const MUSIC_ASSETS: readonly MusicAsset[] = [
     files: ['music-stele.m4a'],
     source: {
       title: 'Meditative Silence',
+      author: 'Suno AI',
+      url: 'https://suno.com',
+      license: 'Suno-Pro-Commercial',
+    },
+  },
+  {
+    // Chapter I. E♭ major / C minor, 4:13 (measured 2026-12-16, docs/design/music-suno-plan.md).
+    id: 'music-ch1',
+    files: ['music-ch1.m4a'],
+    source: {
+      title: 'Observatory at Dawn',
       author: 'Suno AI',
       url: 'https://suno.com',
       license: 'Suno-Pro-Commercial',

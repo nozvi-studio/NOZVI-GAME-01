@@ -10,3 +10,6 @@ tools/experiments/*/out/
 
 .env.local
 .env.*.local
+
+# Python caches from scripts/audio
+__pycache__/

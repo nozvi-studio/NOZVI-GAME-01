@@ -123,6 +123,15 @@ describe('gameAnalyticsDriver', () => {
     expect(calls).toContainEqual(['design', 'Complete:Resets:1-3', 1]);
   });
 
+  test('hint steps become design events Hint:<step>:<level> with seconds into the run', async () => {
+    const { sdk, calls } = fakeSdk();
+    const driver = createGameAnalyticsDriver(CONFIG, async () => sdk, fakePrivacy());
+    await driver.track({ type: 'hint', levelId: '1-3', step: 'tapped', elapsedMs: 15400, timestamp: 1 });
+    await driver.track({ type: 'hint', levelId: '1-3', step: 'ad_result', outcome: 'unavailable', elapsedMs: 16000, timestamp: 2 });
+    expect(calls).toContainEqual(['design', 'Hint:tapped:1-3', 15]);
+    expect(calls).toContainEqual(['design', 'Hint:ad_unavailable:1-3', 16]);
+  });
+
   test('level_abandon gửi progression Fail và design event Abandon', async () => {
     const { sdk, calls } = fakeSdk();
     const driver = createGameAnalyticsDriver(CONFIG, async () => sdk, fakePrivacy());

@@ -34,4 +34,14 @@ describe('trackFor', () => {
     expect(trackFor('LevelSelectScene')).toBe('music-sky');
     expect(trackFor('PlayScene')).toBe('music-stele');
   });
+
+  test('a level plays its chapter track: chapters I and II share music-ch1, III keeps music-stele', () => {
+    expect(trackFor('PlayScene', { levelId: '1-4' })).toBe('music-ch1');
+    expect(trackFor('PlayScene', { levelId: '2-1' })).toBe('music-ch1');
+    expect(trackFor('PlayScene', { levelId: '3-12' })).toBe('music-stele');
+    expect(trackFor('PlayScene', { mode: 'endless', chapter: 1, endlessLevel: 7 })).toBe('music-ch1');
+    expect(trackFor('PlayScene', { mode: 'endless', chapter: 2 })).toBe('music-ch1');
+    expect(trackFor('PlayScene', { mode: 'endless', chapter: 3 })).toBe('music-stele');
+    expect(trackFor('LevelSelectScene', { focusLevelId: '1-2' })).toBe('music-sky');
+  });
 });

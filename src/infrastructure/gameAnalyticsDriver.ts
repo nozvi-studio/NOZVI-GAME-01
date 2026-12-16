@@ -67,6 +67,10 @@ function callsFor(event: TelemetryEvent): SdkCall[] {
         (ga) => ga.addProgressionEvent('Fail', `chapter${event.chapter}`, event.levelId),
         (ga) => ga.addDesignEvent(`Abandon:${segment(event.levelId)}`, event.resetCount),
       ];
+    case 'hint': {
+      const step = event.step === 'ad_result' ? `ad_${event.outcome ?? 'unknown'}` : event.step;
+      return [(ga) => ga.addDesignEvent(`Hint:${segment(step)}:${segment(event.levelId)}`, Math.round(event.elapsedMs / 1000))];
+    }
     default:
       return [];
   }
