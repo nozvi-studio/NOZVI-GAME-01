@@ -1,0 +1,422 @@
+[
+  {
+    "name": "kalimba_r3_F4_t1",
+    "text": "Single soft gentle piano note F 4, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_F4_t1.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:14+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:13 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_F4_t2",
+    "text": "Single soft gentle piano note F 4, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_F4_t2.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:15+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:14 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_F4_t3",
+    "text": "Single soft gentle piano note F 4, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_F4_t3.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:16+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:15 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_F4_t4",
+    "text": "Single soft gentle piano note F 4, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_F4_t4.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:18+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:17 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Eb5_t1",
+    "text": "Single soft gentle piano note E-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Eb5_t1.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:20+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:17 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Eb5_t2",
+    "text": "Single soft gentle piano note E-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Eb5_t2.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:21+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:19 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Eb5_t3",
+    "text": "Single soft gentle piano note E-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Eb5_t3.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:23+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:20 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Eb5_t4",
+    "text": "Single soft gentle piano note E-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Eb5_t4.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:24+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:23 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Bb5_t1",
+    "text": "Single soft gentle piano note B-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Bb5_t1.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:27+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:26 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Bb5_t2",
+    "text": "Single soft gentle piano note B-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Bb5_t2.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:28+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:27 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Bb5_t3",
+    "text": "Single soft gentle piano note B-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Bb5_t3.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:30+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:28 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r3_Bb5_t4",
+    "text": "Single soft gentle piano note B-flat 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r3_Bb5_t4.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-15T22:44:32+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:30 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "tick_r3_t1",
+    "text": "Single very soft light tap of a small wooden bead on a smooth wooden table, gentle rounded tone, quiet, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r3_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:33+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:32 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_r3_t2",
+    "text": "Single very soft light tap of a small wooden bead on a smooth wooden table, gentle rounded tone, quiet, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r3_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:35+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:33 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_r3_t3",
+    "text": "Single very soft light tap of a small wooden bead on a smooth wooden table, gentle rounded tone, quiet, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r3_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:37+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:35 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tick_r3_t4",
+    "text": "Single very soft light tap of a small wooden bead on a smooth wooden table, gentle rounded tone, quiet, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tick_r3_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:39+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:37 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r3_t1",
+    "text": "Single soft deep knock on a thick wooden table with the side of a closed hand, gentle rounded woody tone, quiet and friendly, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r3_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:40+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:38 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r3_t2",
+    "text": "Single soft deep knock on a thick wooden table with the side of a closed hand, gentle rounded woody tone, quiet and friendly, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r3_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:41+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:40 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r3_t3",
+    "text": "Single soft deep knock on a thick wooden table with the side of a closed hand, gentle rounded woody tone, quiet and friendly, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r3_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:44+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:42 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "thud_r3_t4",
+    "text": "Single soft deep knock on a thick wooden table with the side of a closed hand, gentle rounded woody tone, quiet and friendly, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "thud_r3_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:44+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:44 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r3_t1",
+    "text": "Single soft gentle tap of a fingertip on a thick wooden book cover, quiet rounded tone, calm, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r3_t1.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:46+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:45 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r3_t2",
+    "text": "Single soft gentle tap of a fingertip on a thick wooden book cover, quiet rounded tone, calm, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r3_t2.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:47+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:46 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r3_t3",
+    "text": "Single soft gentle tap of a fingertip on a thick wooden book cover, quiet rounded tone, calm, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r3_t3.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:49+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:47 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "tap-soft_r3_t4",
+    "text": "Single soft gentle tap of a fingertip on a thick wooden book cover, quiet rounded tone, calm, one tap only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "tap-soft_r3_t4.wav",
+    "credits": 5.0,
+    "generated_at": "2026-12-15T22:44:50+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:49 GMT",
+      "character-cost": "5"
+    }
+  },
+  {
+    "name": "swish_r3_t1",
+    "text": "Very soft slow gentle swish of a cotton cloth moving through the air, quiet calm breath-like whoosh, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r3_t1.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:44:51+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:51 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_r3_t2",
+    "text": "Very soft slow gentle swish of a cotton cloth moving through the air, quiet calm breath-like whoosh, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r3_t2.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:44:53+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:51 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_r3_t3",
+    "text": "Very soft slow gentle swish of a cotton cloth moving through the air, quiet calm breath-like whoosh, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r3_t3.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:44:55+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:54 GMT",
+      "character-cost": "6"
+    }
+  },
+  {
+    "name": "swish_r3_t4",
+    "text": "Very soft slow gentle swish of a cotton cloth moving through the air, quiet calm breath-like whoosh, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "swish_r3_t4.wav",
+    "credits": 6.0,
+    "generated_at": "2026-12-15T22:44:57+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:44:55 GMT",
+      "character-cost": "6"
+    }
+  }
+]

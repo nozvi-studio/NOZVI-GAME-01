@@ -4,6 +4,60 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Changed (hint button visible from the start, lit after the first star)
+- Owner rule: the "?" sits grey in the header from the start of a level (after the tutorial, where a rewarded ad can play), so new players see that hints exist; it lights up with a slow breath once the first time star is lost. A tap on the grey button only answers with the soft "locked" knock and a small shake. Since a hint is usable only after a star is gone, a hinted clear never earns 3 stars. A reset brings the stars back, and the button back to grey. Before, it appeared only at 0 stars (about 1–2 minutes in). Pure rule in `src/presentation/hud/hintButtonState.ts`; `HintButton` has three states; calmer pulse (`FEEDBACK_TOKENS.hintButton`).
+- Hint analytics: new `hint` telemetry event (offered, tapped while grey, tapped, ad result, granted) sent to GameAnalytics as `Hint:<step>:<level>`; a hint-placed piece is no longer counted as a player move.
+
+### Fixed (audio rough edges)
+- Leaving a level (Next, Replay, Menu) cancels the outro notes not yet played (`SfxPort.cancelScheduled`).
+- The music pauses while a rewarded ad plays and resumes after.
+- A snap that misses its target vibrates lightly (only a lock-in is medium), matching its short sound.
+
+### Added (Suno music plan)
+- `docs/design/music-suno-plan.md`: one signature track per chapter in keys that keep the piano effects in tune (I E♭ major, II existing C minor, III C Dorian; IV G minor and V B♭ major later), mix rules (no mid-register piano lead, no drums, dark, 50–60 BPM), Suno prompts, and the measurement gate.
+
+### Changed (gameplay sounds from ElevenLabs, piano in C minor)
+- Sound effects now play recorded ElevenLabs takes (`public/audio/sfx/`, built by `scripts/audio/build-sfx.py`, manifest `src/content/audio/sfxFiles.ts`) through the new `sampleSfxDriver` (`src/engine/core/audio/`): pitched keys (piano notes, map bell) use the take tuned nearest to the asked note; takes rotate and never repeat back to back; small level variation; a compressor bus keeps stacked sounds from clipping. Any key whose files are missing falls back to its synth patch; loading waits up to 4 s, later files still replace the synth in place.
+- Piece notes are C minor pentatonic over one octave from C5 (`PIECE_NOTES` `[0, 3, 5, 7, 10, 12]`), matching the level music; the synth root is C4.
+- Level complete plays one of three soft piano outros in turn (a slow phrase that only gets quieter, closing on C–G–B♭–D; `AUDIO_TOKENS.victoryOutros`), owner-approved; the music dips to 0.55 instead of 0.3.
+- Level music is 4 dB lower (`trackLevel` 0.316) so the effects come forward; rotate tick rate 1.05.
+- Fix: cues scheduled with a delay, and cues marked `phrase` (the outro), are neither dropped by the repeat gap nor restart it (browser timers can bunch the rolled chord notes closer than 40 ms; an echo could swallow the next lock-in note; with reduced motion the outro's first note fell in the same tick as the last lock-in).
+- After an independent review by agy: effect files fill the bank key by key however late they arrive (the 4 s wait only bounds the loading screen); `decodeAudioData` is used in both its promise and callback forms and an empty result is skipped; the driver is built even if the synth render fails; nodes are released if `start()` throws; three unreachable F6 piano takes dropped (39 files, 1.25 MB); `maxVoices` 16. New `tests/sfxFiles.test.ts` checks every listed file ships and every requested piano note is within 5 semitones of a take.
+- `NOTICE.md` records the ElevenLabs sound effects.
+
+### Added (victory outro)
+- Three soft piano outros composed offline from the tuned ElevenLabs piano takes (`docs/design/audio-research/outro.py`): a slow phrase in C minor that only gets quieter, closing on a soft C–G–B♭–D chord. Replaces the flat ending (last lock-in notes plus one chord) in the plan for `stinger-win`.
+
+### Added (ElevenLabs round 4 and level simulation)
+- Ringing piano, victory chord, `hollow`, `shimmer`, `bell` (`docs/testing/audio/elevenlabs-batch4/`), all in the piano family with the soft prompt ending; prompt pack updated. `docs/design/audio-research/levelsim.py` renders a simulated level at three music levels (current, −4 dB, −6 dB) for the owner to choose.
+
+### Added (ElevenLabs round 3 and mastering)
+- After owner feedback (foley harsh, cut piano notes choppy): native short piano takes and softer foley (`docs/testing/audio/elevenlabs-batch3/`), `scripts/audio/master-takes.py` to soften and level every take, demos D and E over the level music. Prompt pack updated with the round-3 short piano prompt.
+
+### Added (ElevenLabs foley rounds)
+- `tick`, `thud`, `tap-soft`, `swish` generated in two prompt rounds (`docs/testing/audio/elevenlabs-batch1/`, audition files per sound). Round 1 prompts produced sub-bass thumps and hiss; round 2 wording (wood on wood, mid-range, one click only) fixed most of it. `scripts/audio/measure-foley.py` added; `elevenlabs-generate.py` now counts the real `character-cost` against the cap.
+
+### Added (ElevenLabs pilot)
+- `scripts/audio/elevenlabs-generate.py` (generates takes from a job list with a hard credit cap and keeps a manifest of prompts, settings and response headers; reads the key from git-ignored `.env.local`) and `scripts/audio/measure-takes.py` (length, leading silence, peak, pitch, drift, onsets, brightness).
+- 9 pilot felt-piano takes in `docs/testing/audio/elevenlabs-pilot/` and demo `docs/testing/audio/ab-C-elevenlabs-piano-Cminor.wav`. Ringing takes are clean and stable but come back on other notes than asked; short takes are weak. Prompt pack v0.3: generate ringing notes only, measure and tune them offline, cut short notes from them. No game code changed.
+
+### Changed (SFX direction decided; prompt pack v0.2)
+- Owner chose gameplay first, the 10 current sounds, soft piano, ElevenLabs. Lead decision after two independent proposals (agy and lead; Codex could not run): ElevenLabs files for all 10 keys, measured and tuned offline, played through the existing `SfxDriver` with a mix bus and round-robin takes, synth patches as per-key fallback (`docs/design/audio-research/2026-12-15-decision-sfx-playback.md`).
+- `docs/design/sfx-prompt-pack.md` rewritten as v0.2: C minor pentatonic, felt-piano anchor notes, unpitched foley, ElevenLabs v3 settings and prompts (all under 450 characters), LUFS balancing. Added agy's ElevenLabs research and an A/B listening pair (`docs/testing/audio/ab-*.wav`, same kalimba, D major vs C minor pentatonic over `music-stele`). Docs only, no code change.
+
+### Added (audio direction research)
+- `docs/design/audio-research/`: two agy research reports (evidence on relaxing audio and rules for Nozvi; reference listening, sourcing options and licences, A/B method), the lead's measurements of both music tracks and the scripts that made them, and a lead summary (`README.md`) of what was checked. Finding: `music-stele` (level screen) is in C minor (90% of pitch energy) while all pitched SFX are D major; `music-sky` is G major. The SFX prompt pack is on hold until the owner decides key, playback (synth vs. files), budget and AI use. Docs only, no code change.
+
+### Added (SFX prompt pack and audio-lead skill)
+- `docs/design/sfx-prompt-pack.md`: prompts for producing the ten sound effects with an AI text-to-SFX generator, written against how the code plays them (triggers, D5 re-pitching of `kalimba`/`kalimba-ring`, duration limits, 12-voice stacking, phone speakers). Generator not chosen; docs only, no code change.
+- `.claude/skills/directing-game-sfx/SKILL.md`: how the lead writes SFX briefs, what goes to the owner, and how takes are checked before the owner hears them.
+
+### Changed (docs match the repo; audio marked as the weak area)
+- `STATUS.md` Branches rewritten to match git: every old feature/fix branch is merged into `release/v1.0.0`, which is in sync with origin; only `feature/sentry-crash-reporting` and `docs/game-documentation` are unmerged; the `../NOZVI-GAME-01-ads` worktree is gone. New Audio section: the owner judges sound to be the game's main weak area and the synth set in `docs/testing/audio/` not fitting the game yet (redesign pending, no code change), with a map of which sound plays where. `CLAUDE.md` no longer names `feature/ai-onboarding-memory-agent-i18n` as the current branch.
+
+### Changed (victory sound is one soft chord, not a rising run of notes)
+- Players found the level-complete sound shrill and bad: a rising line of up to 6 `kalimba-ring` notes plus a closing chord and two echoes, each ringing about 3.5 s, so up to 11 voices stacked and the sound got louder and brighter towards the end. `victoryCues()` (`audioCues.ts`) now returns a single `stinger-win` cue (`AUDIO_TOKENS.cues.victory`, 0.5). The `stinger-win` patch (`stingerWin.ts`) is rewritten as one major chord (root, third, fifth, octave around 293 to 587 Hz) whose four voices enter within 90 ms with a 140 ms swell, a 2.2 kHz lowpass and a slow fade, 3 s long, so it peaks at the start and only gets quieter. Removed the unused tokens `victoryStepMs`, `victoryChordGapMs`, `victoryEchoDelaysMs`, `cues.victoryNote`, `cues.victoryEnd`; `playVictoryAudio` no longer takes a level. Tests updated; typecheck and the full suite pass (2489). Values are by ear and not yet heard on a device: listening copy in `docs/testing/audio/stinger-win.wav` (from `npm run audio:author`), tune in `stingerWin.ts` and `AUDIO_TOKENS.cues.victory`.
+
 ### Fixed (touch tap moved the piece and broke double tap, seen on chapter 3)
 - On touch the piece was lifted 80 px above the finger the moment it was pressed, so a tap on a placed piece moved it up 16 grid cells on release, and the quick second press of a double tap landed on empty space (turn and hold-to-turn never started; on chapter 3 the linked pieces were left out of place). The lift now waits in `DragSession.pendingLift` and `engageLift` (`drag.ts`) applies it only after the press travels past the tap slop (12 px); `PlayController` calls it on move and on release. A tap leaves the piece where it was and under the finger. Mouse is unchanged. New `tests/touchTapLift.test.ts` (levels 3-1, 3-5, 3-12); two lift assertions in `tests/drag.test.ts` updated to the new behaviour. Not yet checked on a real touch device; the piece now jumps 80 px when the drag starts (no easing).
 

@@ -32,7 +32,7 @@ Reusable runtime lives in `src/engine/` (see `src/engine/ENGINE.md`): `core` is 
 
 ## Workflow
 
-- Branches: cut from `release/v1.0.0`; the branch for the current work is `feature/ai-onboarding-memory-agent-i18n`.
+- Branches: cut from `release/v1.0.0`; work currently happens directly on `release/v1.0.0` (see `STATUS.md` → Branches); cut a new `feature/`/`fix/` branch for larger work.
 - Before declaring work done: run `npm run typecheck` and `npm test`; if levels were touched, also `npm run content:validate`.
 - After every significant change: update `STATUS.md` and `CHANGELOG.md` (see `AGENT.md` → Memory / Log).
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).

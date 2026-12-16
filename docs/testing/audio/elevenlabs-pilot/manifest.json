@@ -1,0 +1,137 @@
+[
+  {
+    "name": "kalimba_F4_t1",
+    "text": "Single soft felt piano note F 4, played very gently with a muted felt hammer, warm dark woody tone, short gentle decay under one second, single note only, no melody, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_F4_t1.wav",
+    "estimated_credits": 40.0,
+    "generated_at": "2026-12-15T17:04:18+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:16 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_F4_t2",
+    "text": "Single soft felt piano note F 4, played very gently with a muted felt hammer, warm dark woody tone, short gentle decay under one second, single note only, no melody, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_F4_t2.wav",
+    "estimated_credits": 40.0,
+    "generated_at": "2026-12-15T17:04:19+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:18 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_Eb5_t1",
+    "text": "Single soft felt piano note E-flat 5, played very gently with a muted felt hammer, warm dark woody tone, short gentle decay under one second, single note only, no melody, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_Eb5_t1.wav",
+    "estimated_credits": 40.0,
+    "generated_at": "2026-12-15T17:04:21+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:19 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_Eb5_t2",
+    "text": "Single soft felt piano note E-flat 5, played very gently with a muted felt hammer, warm dark woody tone, short gentle decay under one second, single note only, no melody, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_Eb5_t2.wav",
+    "estimated_credits": 40.0,
+    "generated_at": "2026-12-15T17:04:22+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:21 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_Bb5_t1",
+    "text": "Single soft felt piano note B-flat 5, played very gently with a muted felt hammer, warm dark woody tone, short gentle decay under one second, single note only, no melody, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_Bb5_t1.wav",
+    "estimated_credits": 40.0,
+    "generated_at": "2026-12-15T17:04:23+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:22 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_Bb5_t2",
+    "text": "Single soft felt piano note B-flat 5, played very gently with a muted felt hammer, warm dark woody tone, short gentle decay under one second, single note only, no melody, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_Bb5_t2.wav",
+    "estimated_credits": 40.0,
+    "generated_at": "2026-12-15T17:04:25+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:23 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba-ring_F4_t1",
+    "text": "Single soft felt piano note F 4, pressed gently and left to ring for three seconds, warm dark resonant felt tone, smooth natural decay, single note only, no chord, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_F4_t1.wav",
+    "estimated_credits": 140.0,
+    "generated_at": "2026-12-15T17:04:26+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:26 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_Eb5_t1",
+    "text": "Single soft felt piano note E-flat 5, pressed gently and left to ring for three seconds, warm dark resonant felt tone, smooth natural decay, single note only, no chord, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_Eb5_t1.wav",
+    "estimated_credits": 140.0,
+    "generated_at": "2026-12-15T17:04:28+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:26 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_Bb5_t1",
+    "text": "Single soft felt piano note B-flat 5, pressed gently and left to ring for three seconds, warm dark resonant felt tone, smooth natural decay, single note only, no chord, close-mic'd, bone-dry, quiet intimate room, warm muted highs, soft attack, isolated one-shot, clean fade to silence",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_Bb5_t1.wav",
+    "estimated_credits": 140.0,
+    "generated_at": "2026-12-15T17:04:30+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 10:04:29 GMT",
+      "character-cost": "35"
+    }
+  }
+]

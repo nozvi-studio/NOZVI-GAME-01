@@ -1,0 +1,347 @@
+[
+  {
+    "name": "kalimba-ring_r4_F4_t1",
+    "text": "Single soft gentle piano note F 4, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r4_F4_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:22+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:20 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r4_F4_t2",
+    "text": "Single soft gentle piano note F 4, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r4_F4_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:24+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:23 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r4_Eb5_t1",
+    "text": "Single soft gentle piano note E-flat 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r4_Eb5_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:26+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:24 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r4_Eb5_t2",
+    "text": "Single soft gentle piano note E-flat 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r4_Eb5_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:29+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:27 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r4_Bb5_t1",
+    "text": "Single soft gentle piano note B-flat 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r4_Bb5_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:31+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:30 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r4_Bb5_t2",
+    "text": "Single soft gentle piano note B-flat 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r4_Bb5_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:33+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:32 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "stinger-win_r4_t1",
+    "text": "Soft gentle piano chord of C, G and D played together lightly, open calm C sus2 chord, warm round tone, rings out smoothly and fades over three seconds, peaceful, no melody, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.65,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "stinger-win_r4_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:36+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:33 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "stinger-win_r4_t2",
+    "text": "Soft gentle piano chord of C, G and D played together lightly, open calm C sus2 chord, warm round tone, rings out smoothly and fades over three seconds, peaceful, no melody, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.65,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "stinger-win_r4_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:39+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:36 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "stinger-win_r4_t3",
+    "text": "Soft gentle piano chord of C, G and D played together lightly, open calm C sus2 chord, warm round tone, rings out smoothly and fades over three seconds, peaceful, no melody, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.65,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "stinger-win_r4_t3.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:42+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:40 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "stinger-win_r4_t4",
+    "text": "Soft gentle piano chord of C, G and D played together lightly, open calm C sus2 chord, warm round tone, rings out smoothly and fades over three seconds, peaceful, no melody, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.65,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "stinger-win_r4_t4.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:44+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:42 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "stinger-win_r4_t5",
+    "text": "Soft gentle piano chord of C, G and D played together lightly, open calm C sus2 chord, warm round tone, rings out smoothly and fades over three seconds, peaceful, no melody, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.65,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "stinger-win_r4_t5.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-15T22:54:47+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:44 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "hollow_r4_t1",
+    "text": "Soft low hollow breath blown gently across the mouth of a large clay jar, airy rounded tone that opens and fades, calm and mysterious, unpitched, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "hollow_r4_t1.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:49+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:48 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "hollow_r4_t2",
+    "text": "Soft low hollow breath blown gently across the mouth of a large clay jar, airy rounded tone that opens and fades, calm and mysterious, unpitched, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "hollow_r4_t2.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:51+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:50 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "hollow_r4_t3",
+    "text": "Soft low hollow breath blown gently across the mouth of a large clay jar, airy rounded tone that opens and fades, calm and mysterious, unpitched, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "hollow_r4_t3.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:52+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:52 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "hollow_r4_t4",
+    "text": "Soft low hollow breath blown gently across the mouth of a large clay jar, airy rounded tone that opens and fades, calm and mysterious, unpitched, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.55,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "hollow_r4_t4.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:53+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:53 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "shimmer_r4_t1",
+    "text": "Brief soft twinkle of two very gentle high piano notes C6 and G6 played lightly together, warm rounded tone, soft sparkle then smooth fade, calm, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "shimmer_r4_t1.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:55+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:53 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "shimmer_r4_t2",
+    "text": "Brief soft twinkle of two very gentle high piano notes C6 and G6 played lightly together, warm rounded tone, soft sparkle then smooth fade, calm, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "shimmer_r4_t2.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:56+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:55 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "shimmer_r4_t3",
+    "text": "Brief soft twinkle of two very gentle high piano notes C6 and G6 played lightly together, warm rounded tone, soft sparkle then smooth fade, calm, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "shimmer_r4_t3.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:54:58+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:56 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "shimmer_r4_t4",
+    "text": "Brief soft twinkle of two very gentle high piano notes C6 and G6 played lightly together, warm rounded tone, soft sparkle then smooth fade, calm, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "shimmer_r4_t4.wav",
+    "credits": 9.0,
+    "generated_at": "2026-12-15T22:55:00+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:54:59 GMT",
+      "character-cost": "9"
+    }
+  },
+  {
+    "name": "bell_r4_t1",
+    "text": "Single soft gentle piano note G5, one key pressed lightly, warm round clear tone, gentle decay about one second, welcoming, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "bell_r4_t1.wav",
+    "credits": 15.0,
+    "generated_at": "2026-12-15T22:55:02+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:55:00 GMT",
+      "character-cost": "15"
+    }
+  },
+  {
+    "name": "bell_r4_t2",
+    "text": "Single soft gentle piano note G5, one key pressed lightly, warm round clear tone, gentle decay about one second, welcoming, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "bell_r4_t2.wav",
+    "credits": 15.0,
+    "generated_at": "2026-12-15T22:55:03+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:55:02 GMT",
+      "character-cost": "15"
+    }
+  },
+  {
+    "name": "bell_r4_t3",
+    "text": "Single soft gentle piano note G5, one key pressed lightly, warm round clear tone, gentle decay about one second, welcoming, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "bell_r4_t3.wav",
+    "credits": 15.0,
+    "generated_at": "2026-12-15T22:55:05+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:55:04 GMT",
+      "character-cost": "15"
+    }
+  },
+  {
+    "name": "bell_r4_t4",
+    "text": "Single soft gentle piano note G5, one key pressed lightly, warm round clear tone, gentle decay about one second, welcoming, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "bell_r4_t4.wav",
+    "credits": 15.0,
+    "generated_at": "2026-12-15T22:55:06+0700",
+    "headers": {
+      "date": "Tue, 15 Dec 2026 15:55:05 GMT",
+      "character-cost": "15"
+    }
+  }
+]

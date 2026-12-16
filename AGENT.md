@@ -42,7 +42,7 @@ General rules live in `CLAUDE.md`.
 
 ## 5. Audio
 - **Read first:** `src/engine/core/audio-synth/README.md`.
-- **Do:** tune in the Audio Lab (`/tools/audiolab.html`), render trial output with `npm run audio:author`.
+- **Do:** gameplay sounds are ElevenLabs takes: prompts in `docs/design/sfx-prompt-pack.md`, generate with `scripts/audio/elevenlabs-generate.py` (credit cap), measure with `scripts/audio/measure-takes.py` / `measure-foley.py`, pick takes in `scripts/audio/build-sfx.py` and run it (writes `public/audio/sfx/` and `src/content/audio/sfxFiles.ts`). Synth fallback patches: tune in the Audio Lab (`/tools/audiolab.html`), render with `npm run audio:author`. Skill: `.claude/skills/directing-game-sfx/`.
 - **Done when:** the `audio*` tests pass.
 
 ## 6. Release
