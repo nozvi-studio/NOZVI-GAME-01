@@ -19,7 +19,7 @@ import type { Poseable } from '../transitions/choreography.ts';
 import type { HapticsPort } from '../../engine/core/platform/haptics.ts';
 import { type FeedbackEvent } from './feedbackEvents.ts';
 import { matchedPieceCount } from '../../domain/targetMatch.ts';
-import { HAPTIC_CUES, playCue } from './hapticCues.ts';
+import { hapticCueFor, playCue } from './hapticCues.ts';
 import { perimeterSegment } from './parityDiff.ts';
 import { victoryPlan, type VictoryPlan } from './victorySequence.ts';
 import type { AudioServices } from '../audio/audioServices.ts';
@@ -68,7 +68,7 @@ export class FeedbackDirector {
   handle(events: readonly FeedbackEvent[], opts: { silent?: boolean } = {}): void {
     if (!opts.silent) playFeedbackAudio(this.deps.audio.sfx, events, this.deps.level);
     for (const event of events) {
-      playCue(this.deps.haptics, HAPTIC_CUES[event.type]);
+      playCue(this.deps.haptics, hapticCueFor(event));
       this.visual(event);
     }
   }
@@ -315,7 +315,7 @@ export class FeedbackDirector {
 
     tl.call(plan.burstAtMs, () => {
       this.deps.haptics.notify('success');
-      playVictoryAudio(this.deps.audio, level);
+      playVictoryAudio(this.deps.audio);
       if (plan.cameraFlash) scene.cameras.main.flash(VICTORY_TOKENS.flashMs, 249, 199, 79, false);
     });
     if (plan.rings || plan.particles > 0) this.burst(tl, plan);

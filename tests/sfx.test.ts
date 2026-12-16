@@ -120,6 +120,29 @@ describe('SfxPort', () => {
     expect(calls).toHaveLength(2);
   });
 
+  test('scheduled cues are composed on purpose: the repeat gap does not drop them, even if timers bunch up', () => {
+    const { sfx, calls, advance } = setup();
+    sfx.play([cue('bell', { delayMs: 50 }), cue('bell', { delayMs: 60 })]);
+    advance(100); // both timers fire in the same tick, 0 ms apart
+    expect(calls.map((c) => c.key)).toEqual(['bell', 'bell']);
+  });
+
+  test('a scheduled cue does not start the repeat gap: the player\'s next note right after it still plays', () => {
+    const { sfx, calls, advance } = setup();
+    sfx.play([cue('bell', { delayMs: 380 })]); // an echo
+    advance(380);
+    advance(20);
+    sfx.play([cue('bell')]); // the next lock-in, 20 ms after the echo
+    expect(calls).toHaveLength(2);
+  });
+
+  test('a phrase cue is never dropped by the repeat gap, even in the same tick as a player note', () => {
+    const { sfx, calls } = setup();
+    sfx.play([cue('bell')]);
+    sfx.play([cue('bell', { phrase: true })]);
+    expect(calls).toHaveLength(2);
+  });
+
   test('at most six voices at once; ended voices free their slot', () => {
     const { sfx, calls, advance } = setup(500);
     sfx.play(['bell', 'tick', 'tap-soft', 'thud', 'hollow', 'shimmer', 'swish'].map((k) => cue(k as SfxKey)));
@@ -127,6 +150,16 @@ describe('SfxPort', () => {
     advance(500);
     sfx.play([cue('swish')]);
     expect(calls).toHaveLength(7);
+  });
+
+  test('cancelScheduled drops pending cues (leaving a level stops its outro) and keeps effects on', () => {
+    const { sfx, calls, advance } = setup();
+    sfx.play([cue('bell', { delayMs: 500 })]);
+    sfx.cancelScheduled();
+    advance(600);
+    expect(calls).toHaveLength(0);
+    sfx.play([cue('bell')]);
+    expect(calls).toHaveLength(1);
   });
 
   test('delayed cues fire later and are cancelled by disabling', () => {

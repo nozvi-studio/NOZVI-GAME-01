@@ -1,4 +1,11 @@
-export type AudioCue = { key: string; rate: number; volume: number; delayMs: number };
+export type AudioCue = {
+  key: string;
+  rate: number;
+  volume: number;
+  delayMs: number;
+  /** Part of a composed phrase (e.g. the victory outro): never dropped by the repeat gap. */
+  phrase?: boolean;
+};
 
 export type SfxDriver = {
   isLocked(): boolean;
@@ -19,6 +26,8 @@ export type SfxOptions = { volume: number; maxVoices: number; repeatGapMs: numbe
 export interface SfxPort {
   play(cues: readonly AudioCue[]): void;
   setEnabled(on: boolean): void;
+  /** Drops every cue still waiting on its delay (e.g. the outro of a level the player has left). */
+  cancelScheduled(): void;
   /** True when a played cue would actually be heard: the setting is on and there is a driver to play it. */
   isEnabled(): boolean;
 }
@@ -37,7 +46,12 @@ export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOption
     env.warn(`[sfx] ${key}: ${why}`);
   };
 
-  function fire(cue: AudioCue): void {
+  /**
+   * The repeat gap guards against bursts of player input. Cues scheduled with a delay, and phrase
+   * cues, are composed on purpose: the gap neither drops them nor is restarted by them.
+   */
+  function fire(cue: AudioCue, scheduled = false): void {
+    const composed = scheduled || cue.phrase === true;
     if (!enabled || !driver) return;
     try {
       if (driver.isLocked()) return;
@@ -48,10 +62,10 @@ export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOption
       const now = env.now();
       for (let i = voiceEnds.length - 1; i >= 0; i--) if (voiceEnds[i] <= now) voiceEnds.splice(i, 1);
       const last = lastStart.get(cue.key);
-      if (last !== undefined && now - last < opts.repeatGapMs) return;
+      if (!composed && last !== undefined && now - last < opts.repeatGapMs) return;
       if (voiceEnds.length >= opts.maxVoices) return;
       const lengthMs = driver.play(cue.key, { rate: cue.rate, volume: cue.volume * opts.volume });
-      lastStart.set(cue.key, now);
+      if (!composed) lastStart.set(cue.key, now);
       voiceEnds.push(now + Math.max(0, lengthMs));
     } catch {
       warnOnce(cue.key, 'play failed');
@@ -65,7 +79,7 @@ export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOption
         if (cue.delayMs > 0) {
           const id = env.setTimeout(() => {
             pending.delete(id);
-            fire(cue);
+            fire(cue, true);
           }, cue.delayMs);
           pending.add(id);
         } else {
@@ -76,6 +90,11 @@ export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOption
 
     isEnabled() {
       return enabled && driver !== null;
+    },
+
+    cancelScheduled() {
+      for (const id of pending) env.clearTimeout(id);
+      pending.clear();
     },
 
     setEnabled(on) {

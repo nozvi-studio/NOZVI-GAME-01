@@ -33,9 +33,9 @@ const snapOn: FeedbackEvent = { type: 'snap', pieceId: 'b', anchorId: null, onTa
 const snapOff: FeedbackEvent = { type: 'snap', pieceId: 'b', anchorId: null, onTarget: false, x: 8, y: 0 };
 
 describe('piece notes', () => {
-  test('a piece plays its own note everywhere, from the chord the victory run lands on', () => {
-    expect(PIECE_NOTES).toEqual([0, 4, 7, 12, 16, 19]);
-    expect(['a', 'b', 'c'].map((id) => pieceSemitones(level, id))).toEqual([0, 4, 7]);
+  test('a piece plays its own note everywhere, from C minor pentatonic over one octave', () => {
+    expect(PIECE_NOTES).toEqual([0, 3, 5, 7, 10, 12]);
+    expect(['a', 'b', 'c'].map((id) => pieceSemitones(level, id))).toEqual([0, 3, 5]);
   });
 
   test('more pieces than notes wrap round; an unknown piece falls back to the root', () => {
@@ -47,17 +47,17 @@ describe('piece notes', () => {
 
 describe('what a piece sounds like', () => {
   test('lift: a light touch of the piece note', () => {
-    expect(cues({ type: 'lift', pieceId: 'b' })).toEqual([{ key: 'kalimba', rate: rate(4), volume: C.lift, delayMs: 0 }]);
+    expect(cues({ type: 'lift', pieceId: 'b' })).toEqual([{ key: 'kalimba', rate: rate(3), volume: C.lift, delayMs: 0 }]);
   });
 
   test('set down short of the target: the same note, short, and never the ring', () => {
-    expect(cues(snapOff)).toEqual([{ key: 'kalimba', rate: rate(4), volume: C.place, delayMs: 0 }]);
+    expect(cues(snapOff)).toEqual([{ key: 'kalimba', rate: rate(3), volume: C.place, delayMs: 0 }]);
   });
 
   test('locked onto the target: two notes only, the note ringing and a soft echo of it', () => {
     expect(cues(snapOn)).toEqual([
-      { key: 'kalimba-ring', rate: rate(4), volume: C.snap, delayMs: 0 },
-      { key: 'kalimba-ring', rate: rate(4), volume: C.snap * C.echo, delayMs: AUDIO_TOKENS.echoDelayMs },
+      { key: 'kalimba-ring', rate: rate(3), volume: C.snap, delayMs: 0 },
+      { key: 'kalimba-ring', rate: rate(3), volume: C.snap * C.echo, delayMs: AUDIO_TOKENS.echoDelayMs },
     ]);
   });
 
@@ -66,11 +66,11 @@ describe('what a piece sounds like', () => {
   });
 
   test('handed back to the tray: the note an octave down', () => {
-    expect(cues({ type: 'return', pieceId: 'b' })).toEqual([{ key: 'kalimba', rate: rate(4) / 2, volume: C.return, delayMs: 0 }]);
+    expect(cues({ type: 'return', pieceId: 'b' })).toEqual([{ key: 'kalimba', rate: rate(3) / 2, volume: C.return, delayMs: 0 }]);
   });
 
   test('dropped without snapping: the short note too', () => {
-    expect(cues({ type: 'settle-temporary', pieceId: 'c' })).toEqual([{ key: 'kalimba', rate: rate(7), volume: C.settle, delayMs: 0 }]);
+    expect(cues({ type: 'settle-temporary', pieceId: 'c' })).toEqual([{ key: 'kalimba', rate: rate(5), volume: C.settle, delayMs: 0 }]);
   });
 
   test('one pitch per piece: lift, set down, lock in and return all share the note (octaves aside)', () => {
@@ -81,8 +81,6 @@ describe('what a piece sounds like', () => {
   });
 
   test('the notes of the cues sit apart enough that none is dropped by the repeat gap', () => {
-    expect(AUDIO_TOKENS.victoryChordGapMs).toBeGreaterThan(AUDIO_TOKENS.repeatGapMs);
-    expect(AUDIO_TOKENS.victoryStepMs).toBeGreaterThan(AUDIO_TOKENS.repeatGapMs);
     expect(AUDIO_TOKENS.echoDelayMs).toBeGreaterThan(AUDIO_TOKENS.repeatGapMs);
   });
 });
@@ -121,31 +119,34 @@ describe('other events', () => {
 });
 
 describe('victory', () => {
-  test('the piece notes run up in order, then the root chord rolls out', () => {
-    const out = victoryCues(level);
-    const run = out.slice(0, 3);
-    expect(run.map((c) => c.rate)).toEqual([rate(0), rate(4), rate(7)]);
-    expect(run.map((c) => c.delayMs)).toEqual([0, 1, 2].map((i) => i * AUDIO_TOKENS.victoryStepMs));
-    const chord = out.slice(3, 6);
-    expect(chord.map((c) => c.rate)).toEqual([rate(0), rate(7), rate(12)]);
-    const echoes = out.slice(6);
-    expect(echoes.map((e) => e.rate)).toEqual([rate(12), rate(12)]);
-    expect(echoes.map((e) => e.delayMs)).toEqual(AUDIO_TOKENS.victoryEchoDelaysMs.map((d) => chord[2].delayMs + d));
-    expect(echoes[1].volume).toBeLessThan(echoes[0].volume);
-    expect(echoes[0].volume).toBeCloseTo(C.victoryEnd * C.echo, 10);
-    expect(chord[0].delayMs).toBeGreaterThan(run[2].delayMs);
-    for (let i = 1; i < chord.length; i++) expect(chord[i].delayMs - chord[i - 1].delayMs).toBe(AUDIO_TOKENS.victoryChordGapMs);
-    expect(out.every((c) => c.key === 'kalimba-ring')).toBe(true);
+  const IN_KEY = new Set([0, 2, 3, 5, 7, 10]); // C minor: C D E♭ F G B♭
+  const semis = (c: AudioCue) => Math.round(12 * Math.log2(c.rate));
+
+  test('every outro is the ringing piano, in C minor, and only gets quieter', () => {
+    for (let v = 0; v < AUDIO_TOKENS.victoryOutros.length; v++) {
+      const out = victoryCues(v);
+      expect(out.length).toBeGreaterThan(4);
+      expect(new Set(out.map((c) => c.key))).toEqual(new Set(['kalimba-ring']));
+      for (const c of out) expect(IN_KEY.has(((semis(c) % 12) + 12) % 12)).toBe(true);
+      const byTime = [...out].sort((a, b) => a.delayMs - b.delayMs);
+      expect(byTime[0].volume).toBe(Math.max(...out.map((c) => c.volume)));
+      const phrase = AUDIO_TOKENS.victoryOutros[v].phrase.length;
+      for (let i = 1; i < phrase; i++) expect(byTime[i].volume).toBeLessThanOrEqual(byTime[i - 1].volume);
+      // Never louder than a locked-in note, so it cannot jump out at the end of a level.
+      expect(byTime[0].volume).toBeLessThanOrEqual(C.snap);
+    }
   });
 
-  test('pieces sharing a note play it once', () => {
-    const many = { pieces: Array.from({ length: 7 }, (_, i) => piece(`p${i}`, i)) } as unknown as Level;
-    expect(victoryCues(many)).toHaveLength(PIECE_NOTES.length + 3 + 2);
+  test('the chord closes the outro on C, G, B♭ and D', () => {
+    const out = victoryCues(0);
+    const last4 = [...out].sort((a, b) => a.delayMs - b.delayMs).slice(-4);
+    expect(last4.map((c) => ((semis(c) % 12) + 12) % 12).sort((a, b) => a - b)).toEqual([0, 2, 7, 10]);
   });
 
-  test('the whole run fits the voices the sfx bus has', () => {
-    const many = { pieces: Array.from({ length: 12 }, (_, i) => piece(`p${i}`, i)) } as unknown as Level;
-    expect(victoryCues(many).length).toBeLessThanOrEqual(AUDIO_TOKENS.maxVoices);
+  test('variants wrap round', () => {
+    const n = AUDIO_TOKENS.victoryOutros.length;
+    expect(victoryCues(n)).toEqual(victoryCues(0));
+    expect(victoryCues(1)).not.toEqual(victoryCues(0));
   });
 
   test('with effects off the music is not ducked: there is no victory sound to make room for', () => {
@@ -155,22 +156,25 @@ describe('victory', () => {
       music: { ...SILENT_AUDIO.music, duck: (lvl) => ducks.push(lvl) },
       sfx: { ...SILENT_AUDIO.sfx, isEnabled: () => false, play: (cs) => played.push([...cs]) },
     };
-    playVictoryAudio(audio, level);
+    playVictoryAudio(audio);
     expect(ducks).toEqual([]);
     expect(played).toEqual([]);
   });
 
-  test('playVictoryAudio ducks the music and plays the run', () => {
+  test('playVictoryAudio ducks the music and rotates the outros', () => {
     const ducks: Array<[number, number]> = [];
     const played: AudioCue[][] = [];
     const audio: AudioServices = {
       music: { ...SILENT_AUDIO.music, duck: (lvl, holdMs) => ducks.push([lvl, holdMs]) },
       sfx: { ...SILENT_AUDIO.sfx, isEnabled: () => true, play: (cs) => played.push([...cs]) },
     };
-    playVictoryAudio(audio, level);
-    expect(ducks).toEqual([[AUDIO_TOKENS.duck.level, AUDIO_TOKENS.duck.holdMs]]);
-    expect(played).toEqual([victoryCues(level)]);
+    const n = AUDIO_TOKENS.victoryOutros.length;
+    for (let i = 0; i < n; i++) playVictoryAudio(audio);
+    expect(ducks[0]).toEqual([AUDIO_TOKENS.duck.level, AUDIO_TOKENS.duck.holdMs]);
+    const all = Array.from({ length: n }, (_, v) => JSON.stringify(victoryCues(v)));
+    expect(new Set(played.map((p) => JSON.stringify(p)))).toEqual(new Set(all));
   });
+
 });
 
 describe('helpers', () => {
@@ -191,7 +195,7 @@ describe('helpers', () => {
   test('playFeedbackAudio plays the cues of the batch', () => {
     const played: AudioCue[][] = [];
     playFeedbackAudio({ ...SILENT_AUDIO.sfx, play: (cs) => played.push([...cs]) }, [snapOff], level);
-    expect(played).toEqual([[{ key: 'kalimba', rate: rate(4), volume: C.place, delayMs: 0 }]]);
+    expect(played).toEqual([[{ key: 'kalimba', rate: rate(3), volume: C.place, delayMs: 0 }]]);
   });
 });
 

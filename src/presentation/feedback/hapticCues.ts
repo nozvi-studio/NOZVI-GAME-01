@@ -13,6 +13,12 @@ export const HAPTIC_CUES: Partial<Record<FeedbackEvent['type'], HapticCue>> = {
   reset: { kind: 'impact', style: 'light' },
 };
 
+/** The cue for one event: a snap that misses its target is only a light touch, like its short sound. */
+export function hapticCueFor(event: FeedbackEvent): HapticCue | undefined {
+  if (event.type === 'snap' && !event.onTarget) return { kind: 'impact', style: 'light' };
+  return HAPTIC_CUES[event.type];
+}
+
 export function playCue(port: HapticsPort, cue: HapticCue | undefined): void {
   if (!cue) return;
   if (cue.kind === 'impact') port.impact(cue.style);

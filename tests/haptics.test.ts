@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createHaptics } from '../src/engine/core/platform/haptics.ts';
 import type { HapticsDriver } from '../src/engine/core/platform/haptics.ts';
-import { HAPTIC_CUES, playCue } from '../src/presentation/feedback/hapticCues.ts';
+import { HAPTIC_CUES, hapticCueFor, playCue } from '../src/presentation/feedback/hapticCues.ts';
 
 function fakeDriver(fail: 'none' | 'throw' | 'reject' = 'none') {
   const calls: string[] = [];
@@ -57,6 +57,14 @@ describe('bảng rung theo sự kiện (spec F2 mục 3)', () => {
       'rotate-blocked': { kind: 'notify', type: 'warning' },
       reset: { kind: 'impact', style: 'light' },
     });
+  });
+
+  test('snap: medium only when the piece locks onto its target, light when set down elsewhere', () => {
+    const snap = (onTarget: boolean) =>
+      hapticCueFor({ type: 'snap', pieceId: 'a', anchorId: null, onTarget, x: 0, y: 0 });
+    expect(snap(true)).toEqual({ kind: 'impact', style: 'medium' });
+    expect(snap(false)).toEqual({ kind: 'impact', style: 'light' });
+    expect(hapticCueFor({ type: 'lift', pieceId: 'a' })).toEqual(HAPTIC_CUES.lift);
   });
 
   test('playCue chuyển đúng lời gọi', () => {

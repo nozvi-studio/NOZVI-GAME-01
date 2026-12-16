@@ -305,8 +305,22 @@ export const FEEDBACK_TOKENS = {
   /** Second press of a double tap held in place: after `delayMs` the piece turns, then again every `stepMs` (turn, pause, turn). */
   holdRotate: { delayMs: 280, stepMs: 640 },
   hintMs: 120,
-  /** Stuck-hint button (shown at 0 stars): flies in from the right edge, then pulses until tapped. */
-  hintButton: { flyInMs: 420, flyOutMs: 180, startOffset: 160, pulseMs: 800, pulseScale: 1.08 },
+  /**
+   * Hint button: grey and still from the start of a level (`idle*`), lit with a slow breath once the
+   * first star is lost (`pulse*`, calmer than before); `changeMs` fades between the two.
+   */
+  hintButton: {
+    flyInMs: 420,
+    flyOutMs: 180,
+    startOffset: 160,
+    changeMs: 400,
+    pulseMs: 1300,
+    pulseScale: 1.05,
+    idleAlpha: 0.45,
+    idleMarkAlpha: 0.7,
+    idleTint: 0x8a93a6,
+    shakePx: 5,
+  },
   snapMs: 120,
   bounceMs: 180,
   bounceFrom: 1.08,
@@ -406,10 +420,14 @@ export const AUDIO_TOKENS = {
    * Per-track level on top of `musicVolume`. The level track sits well under the effects so the notes a move
    * makes are the loudest thing in play; menu and map keep full level.
    */
-  trackLevel: { 'music-stele': 0.5 } as Readonly<Partial<Record<'music-sky' | 'music-stele', number>>>,
+  trackLevel: { 'music-stele': 0.316 } as Readonly<Partial<Record<'music-sky' | 'music-stele', number>>>,
   sfxVolume: 0.8,
-  /** Ringing kalimba notes and the victory run overlap, so this is well above the 6 the short effects needed. */
-  maxVoices: 12,
+  /** Random level variation per play (± dB), so repeated sounds are never identical. */
+  gainJitterDb: 1,
+  /** Loading waits this long for the effect files; anything later still arrives, synth plays until then. */
+  sfxLoadTimeoutMs: 4000,
+  /** Ringing piano notes, their echoes and the 8-note victory outro can overlap; the bus limiter keeps them from clipping. */
+  maxVoices: 16,
   repeatGapMs: 40,
   toggleOutMs: 300,
   toggleInMs: 1000,
@@ -417,15 +435,21 @@ export const AUDIO_TOKENS = {
   /** Changing scene track: old one fades out, silence, new one fades in (each fade is `sceneSwapFadeMs`). */
   sceneSwapFadeMs: 700,
   sceneSwapGapMs: 600,
-  duck: { level: 0.3, holdMs: 5000, downMs: 200, upMs: 1800 },
+  /** Victory: the music steps back about 5 dB (not 10) so the piano outro blends with it. */
+  duck: { level: 0.55, holdMs: 5000, downMs: 300, upMs: 2200 },
   overlapDelayMs: 60,
-  /** Gap between notes of the victory run, and between the notes of the closing chord (above `repeatGapMs`). */
-  victoryStepMs: 380,
-  victoryChordGapMs: 180,
   /** The soft repeat that makes a locked note (and the closing chord) ring on, like a room's answer. */
   echoDelayMs: 380,
-  /** The closing chord answers twice, each repeat further out and softer, so it hangs in the air. */
-  victoryEchoDelaysMs: [700, 1500] as readonly number[],
+  /**
+   * Victory outros, rotated level by level: [semitones from C5, start ms, gain]. A slow phrase
+   * (~55 BPM) that only gets quieter, then a gently rolled C–G–B♭–D chord. Owner-approved
+   * 2026-12-15 (docs/design/audio-research/outro.py, levels at -4 dB music).
+   */
+  victoryOutros: [
+    { phrase: [[7, 0, 1], [5, 620, 0.9], [3, 1240, 0.83], [2, 1860, 0.76]], chord: [[-12, 2640, 0.4], [-5, 2690, 0.33], [-2, 2740, 0.29], [2, 2790, 0.26]] },
+    { phrase: [[0, 0, 0.95], [3, 620, 0.88], [7, 1240, 0.81], [5, 1960, 0.71]], chord: [[-12, 2740, 0.4], [-5, 2790, 0.33], [-2, 2840, 0.29], [2, 2890, 0.26]] },
+    { phrase: [[-2, 0, 0.95], [2, 820, 0.86], [0, 1640, 0.79]], chord: [[-12, 2420, 0.4], [-5, 2470, 0.33], [-2, 2520, 0.29], [2, 2570, 0.26]] },
+  ] as ReadonlyArray<{ phrase: ReadonlyArray<readonly [number, number, number]>; chord: ReadonlyArray<readonly [number, number, number]> }>,
   cues: {
     lift: 0.28,
     snap: 0.8,
@@ -436,13 +460,12 @@ export const AUDIO_TOKENS = {
     settle: 0.4,
     return: 0.3,
     rotate: 0.4,
-    rotateRate: 1.12,
+    rotateRate: 1.05,
     rotateBlocked: 0.6,
     overlap: 0.6,
     reset: 0.4,
-    /** Victory: the piece notes run up, then the root chord rolls out. */
-    victoryNote: 0.5,
-    victoryEnd: 0.55,
+    /** Victory outro: level of its first (loudest) note; every later note is quieter. */
+    victory: 0.75,
     uiTap: 0.4,
     uiDialog: 0.35,
     uiNode: 0.5,
