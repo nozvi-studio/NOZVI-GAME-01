@@ -26,6 +26,8 @@ export class TimeBar {
   private readonly lit: Phaser.GameObjects.Container[] = [];
   private readonly fallen = [false, false, false];
   private readonly left: number;
+  private readonly litTexture: string;
+  private lastFill = 1;
 
   constructor(scene: Phaser.Scene, layout: LayoutMetrics) {
     this.scene = scene;
@@ -48,10 +50,11 @@ export class TimeBar {
     this.root.add([track, this.fill]);
 
     const outer = TIME_BAR.starSize * 0.42;
+    this.litTexture = starTexture(scene, 'lit', outer);
     for (let i = 0; i < 3; i++) {
       const x = this.left + width * TIME_BAR.starFractions[i];
       const slot = scene.add.image(x, 0, starTexture(scene, 'slot', outer));
-      const lit = scene.add.container(x, 0, [scene.add.image(0, 0, starTexture(scene, 'lit', outer))]);
+      const lit = scene.add.container(x, 0, [scene.add.image(0, 0, this.litTexture)]);
       this.slots.push(slot);
       this.lit.push(lit);
       this.root.add([slot, lit]);
@@ -69,6 +72,7 @@ export class TimeBar {
     this.root.setVisible(timer !== null);
     if (!timer) return;
     const model = timeBarModel(timer.elapsedMs, timer.budgetMs);
+    this.lastFill = model.fill;
     const { width, height } = TIME_BAR;
     const inner = height - 6;
     this.fill.clear();
@@ -117,6 +121,26 @@ export class TimeBar {
           ease: 'Cubic.easeIn',
         }),
     });
+  }
+
+  /** Where the drained time leaves the bar: the top of the fill's right end (hint sparks start here). */
+  edgePoint(): { x: number; y: number } {
+    const inner = TIME_BAR.height - 6;
+    const fillW = Math.max(inner, (TIME_BAR.width - 6) * this.lastFill);
+    return { x: this.root.x + this.left + 3 + fillW, y: this.root.y - inner / 2 };
+  }
+
+  /**
+   * The hint button takes star `i` (the first one lost) and flies it in itself: the star leaves its slot
+   * without the usual fall. Returns where it was and how it is drawn, or null if it is not on the bar.
+   */
+  handOffStar(i: number): { x: number; y: number; texture: string; scale: number } | null {
+    const star = this.lit[i];
+    if (!star || !this.root.visible || !star.visible) return null;
+    this.fallen[i] = true;
+    this.scene.tweens.killTweensOf(star);
+    star.setVisible(false).setScale(1).setAngle(0).setAlpha(1).setY(0);
+    return { x: this.root.x + star.x, y: this.root.y, texture: this.litTexture, scale: 1 };
   }
 
   /** Level reset: bring the stars back. */
