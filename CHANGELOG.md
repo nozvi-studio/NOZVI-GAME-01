@@ -4,6 +4,12 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Added (linked-rotation threads, chapter III)
+- Selecting a linked piece now reveals a thin dotted silk thread from each driver's mark to every piece it turns, so players can see which piece drives which. Owner's direction: thin (clutter risk), hidden by default, mysterious. The thread fades in with an uneven glimmer (two slow unrelated waves) and fades out when the piece is let go; it hangs with a little slack and its middle is a damped spring, so it lags behind a drag and sways slightly; a small spark with a short tail runs from the driver to the driven piece; a chevron marks the driven end; nothing shows after a win. With reduced motion the thread is straight and still and appears at once. Rules and physics in `src/presentation/board/linkThreads.ts` (tested in `tests/linkThreads.test.ts`), drawing in `BoardRenderer.syncLinkThreads`, look in `PIECE_TOKENS.linkThread`, timing in `FEEDBACK_TOKENS.linkThread`. Screenshots in `docs/screenshot/link-threads/`. Not yet seen on a device.
+
+### Added (playtest and genre review)
+- `docs/design/playtest-research/`: the lead's playtest of 1-1, 2-3, 3-8 and 3-10 in headless Chrome, agy's report on genre rules (silhouette/tangram puzzles, linked-movement signifiers, AdMob/Play rewarded-ad policy) and a check of open-source candidates (licence, maintenance, fit). Findings are split into a lead-approved TECH backlog (frozen victory card when saving throws, hint line covering the chapter III tray, 15 MB of level JSON in the main chunk) and GDD notes for the owner. Docs only, no code change.
+
 ### Changed (repo tidy)
 - Deleted rejected ElevenLabs takes, listening demos and the music source files; kept the 39 selected takes (committed) that `scripts/audio/build-sfx.py` needs. `__pycache__/` is git-ignored. `feature/elevenlabs-sfx` merged into `release/v1.0.0`.
 

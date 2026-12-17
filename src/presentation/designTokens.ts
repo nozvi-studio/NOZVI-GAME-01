@@ -222,6 +222,25 @@ export const PIECE_TOKENS = {
   ghostAlpha: 0.75,
   targetStroke: { color: '#DDF2FF', alpha: 0.7, width: 1.6, dash: [6, 5] },
   placeholderStroke: { color: '#CFEFFF', alpha: 0.55, width: 1.5, dash: [5, 4] },
+  /**
+   * Linked rotation (chapter 3): a thin dotted silk thread from a driver's mark to each piece it turns,
+   * shown only while one of the pair is selected (owner, 2026-12-17: thin, hidden by default, mysterious).
+   * Sizes in design pixels (720 wide). `trim` keeps the dots off the marks (ring 10/8 px). `flickerFloor`
+   * is the dimmest point of the uneven glimmer; `rope` is the slack: the middle hangs `sag` × length low.
+   */
+  linkThread: {
+    alpha: 0.85,
+    dotRadius: 1.5,
+    spacing: 8,
+    trimStart: 14,
+    trimEnd: 12,
+    flickerFloor: 0.35,
+    rope: { sag: 0.16, minSag: 8, maxSag: 36 },
+    /** Small open chevron near the driven end, to show the direction. */
+    chevron: { size: 5, width: 1.5, back: 7 },
+    /** The travelling spark: a bright core and a fading tail of `tail` dots behind it. */
+    spark: { coreRadius: 2.6, haloRadius: 5, haloAlpha: 0.25, tail: 3, tailStep: 5 },
+  },
 } as const;
 
 export const ANIM_TOKENS = {
@@ -309,6 +328,20 @@ export const FEEDBACK_TOKENS = {
    * Hint button: grey and still from the start of a level (`idle*`), lit with a slow breath once the
    * first star is lost (`pulse*`, calmer than before); `changeMs` fades between the two.
    */
+  /**
+   * Linked-rotation threads (chapter 3): fade in over `fadeInMs` when a linked piece is selected and out
+   * over `fadeOutMs`; the middle is a damped spring (`rope`) that lags behind a drag and sways by
+   * `swayPx` every `swayMs`; a spark runs driver → driven for `travel` of each `cycleMs`.
+   * Reduced motion: shown and hidden at once, straight and still, no spark.
+   */
+  linkThread: {
+    fadeInMs: 420,
+    fadeOutMs: 700,
+    rope: { stiffness: 55, damping: 6.5 },
+    swayPx: 3,
+    swayMs: 2600,
+    spark: { cycleMs: 1700, travel: 0.65 },
+  },
   hintButton: {
     flyInMs: 420,
     flyOutMs: 180,
