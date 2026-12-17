@@ -353,6 +353,48 @@ export const FEEDBACK_TOKENS = {
     idleMarkAlpha: 0.7,
     idleTint: 0x8a93a6,
     shakePx: 5,
+    /**
+     * Charging while the first star drains (owner, 2026-12-17): every `sparkIntervalMs` a spark leaves the
+     * time bar's draining edge and flies into the grey "?" on a randomised arc;
+     * each arrival flashes the rim and raises the gold fill to `fillCap` × charge over `fillRiseMs`, and the
+     * idle button brightens from `idleAlpha` to `chargedAlpha`. Reduced motion: no sparks, the fill follows.
+     */
+    charge: {
+      sparkIntervalMs: 1100,
+      /** Each flight rolls its own duration, lifts and sway (`randomArc`), so no two paths match. */
+      sparkFlightMs: [560, 780] as const,
+      sparkLift: [24, 70] as const,
+      /** Highest a flight's control point may go (design px from the top), so it stays on screen. */
+      flightCeilingY: 14,
+      sparkSway: 0.18,
+      sparkSize: 18,
+      fillCap: 0.7,
+      fillRiseMs: 320,
+      flashMs: 260,
+      chargedAlpha: 0.9,
+    },
+    /**
+     * Unlock when the first star falls, kept soft (owner, 2026-12-17: smooth, not rough): the star flies in on
+     * a randomised arc (`starFlightMs`, `starLift`); then over `fillMs` the fill rises to the brim while the
+     * grey shell, rim and halo fade up; the button swells to `bloomScale` over `bloomInMs` and settles over
+     * `bloomOutMs` (no overshoot); `burstCount` soft sparks drift `burstDist` px out, `burstStaggerMs`
+     * apart, over `burstMs`; a thin ripple grows to `rippleScale` over `rippleMs`. Reduced motion: lit at once.
+     */
+    unlock: {
+      starFlightMs: [560, 700] as const,
+      starLift: [50, 85] as const,
+      fillMs: 420,
+      bloomScale: 1.1,
+      bloomInMs: 300,
+      bloomOutMs: 560,
+      haloMs: 950,
+      burstCount: 8,
+      burstDist: [70, 92] as const,
+      burstMs: 700,
+      burstStaggerMs: 22,
+      rippleScale: 1.7,
+      rippleMs: 950,
+    },
   },
   snapMs: 120,
   bounceMs: 180,

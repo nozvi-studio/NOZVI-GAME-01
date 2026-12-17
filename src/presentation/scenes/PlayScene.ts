@@ -32,6 +32,8 @@ import { TextureFactory } from '../TextureFactory.ts';
 import { PauseDialog } from '../dialogs/PauseDialog.ts';
 import { HintDialog } from '../dialogs/HintDialog.ts';
 import { HintButton } from '../hud/HintButton.ts';
+import { HintSparks } from '../hud/HintSparks.ts';
+import { chargeLevel, sparksDue } from '../hud/hintCharge.ts';
 import { hintButtonState } from '../hud/hintButtonState.ts';
 import { adsServices } from '../adsServices.ts';
 import { TargetBadge } from '../board/TargetBadge.ts';
@@ -95,6 +97,9 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   private pauseDialog!: PauseDialog;
   private hintDialog!: HintDialog;
   private hintButton!: HintButton;
+  private hintSparks!: HintSparks;
+  /** Clock reading at the last frame, to time the charging sparks (see hintCharge.ts). */
+  private hintClockMs = 0;
   /** True while a rewarded ad is on screen: the level clock stands still. */
   private hintAdShowing = false;
   private previewCompletedThrough?: string;
@@ -342,8 +347,11 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
       () => this.openHintDialog(),
       () => this.tracker?.hint('tapped_locked')
     );
+    this.hintSparks = new HintSparks(this);
+    this.hintClockMs = 0;
     this.events.once('shutdown', () => {
       this.hintDialog.close();
+      this.hintSparks.destroy();
       this.hintButton.destroy();
     });
     if (this.mode === 'campaign') this.hud.setSubtitleY(layout.headerBounds.y + TIME_BAR.subtitleY);
@@ -521,9 +529,40 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
       phase: snapshot.phase,
       stars: snapshot.timer ? snapshot.timer.stars : null,
     });
-    if (state === 'active' && this.hintButton.getState() !== 'active') this.tracker?.hint('offered');
-    this.hintButton.setState(state);
+    const prev = this.hintButton.getState();
+    if (state === 'active' && prev !== 'active') this.tracker?.hint('offered');
+    if (state !== 'idle') this.hintSparks.clear();
+    // The first star is lost while the grey "?" waits: the star itself flies into the button.
+    const handOff = state === 'active' && prev === 'idle' && !isReducedMotion() ? this.timeBar.handOffStar(2) : null;
+    if (handOff) this.hintButton.unlock({ x: handOff.x, y: handOff.y }, handOff.texture, handOff.scale);
+    else this.hintButton.setState(state);
+    this.syncHintCharge(snapshot.timer);
     if (state === 'hidden' && this.hintDialog.isOpen() && snapshot.phase === 'won') this.hintDialog.close();
+  }
+
+  /**
+   * While the grey "?" waits for the first star to drain (owner, 2026-12-17), sparks leave the time bar
+   * and fill it with light; each landing raises the fill to the charge of that moment. Reduced motion:
+   * no sparks, the fill follows the clock. A reset (clock going back) drains the fill again.
+   */
+  private syncHintCharge(timer: PlayViewSnapshot['timer']): void {
+    const now = timer?.elapsedMs ?? 0;
+    const prev = this.hintClockMs;
+    this.hintClockMs = now;
+    if (!timer || this.hintButton.getState() !== 'idle') return;
+    const charge = chargeLevel(now, timer.budgetMs);
+    if (isReducedMotion() || now < prev) {
+      if (now < prev) this.hintSparks.clear();
+      this.hintButton.setCharge(charge, now < prev);
+      return;
+    }
+    if (sparksDue(prev, now, FEEDBACK_TOKENS.hintButton.charge.sparkIntervalMs) === 0) return;
+    this.hintSparks.emit(this.timeBar.edgePoint(), this.hintButton.center(), () => {
+      const current = this.controller.getSnapshot().timer;
+      if (!current) return;
+      this.hintButton.setCharge(chargeLevel(current.elapsedMs, current.budgetMs), true);
+      this.hintButton.flash();
+    });
   }
 
   private openHintDialog(): void {

@@ -1,36 +1,69 @@
 import Phaser from 'phaser';
-import { COLOR_TOKENS, DEPTH_TOKENS, FEEDBACK_TOKENS, TYPO_TOKENS } from '../designTokens.ts';
+import { COLOR_NUMBERS, COLOR_TOKENS, DEPTH_TOKENS, FEEDBACK_TOKENS, TYPO_TOKENS } from '../designTokens.ts';
 import type { LayoutMetrics } from '../board/layout.ts';
 import { TEXTURE_KEYS } from '../TextureFactory.ts';
 import { playUiCue } from '../audio/uiCues.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
 import type { HintButtonState } from './hintButtonState.ts';
+import { circleFillPoints, cubicPoint, randomArc, type Pt } from './hintCharge.ts';
+import { SPARK_TEXTURE, ensureSparkTexture } from './HintSparks.ts';
 
 /** Top right of the header: the slot of the retired target-eye button, so nothing else sits there. */
 const HINT_X = 664;
 const HINT_Y_IN_HEADER = 56;
 const TOUCH = 96;
+/** Radius of the gold fill inside the 80 px button (its rim is drawn at 36 px). */
+const FILL_R = 33;
+const RIM_R = 36;
+const FILL_COLOR = 0xffc857;
+const FILL_TOP = 0xfff1c2;
 
 /**
  * The hint button, in three states (see hintButtonState.ts):
  * - hidden: not on screen;
- * - idle: grey and quiet in the header, so players know a hint exists; a tap only answers with a soft
- *   "locked" knock and a small shake;
- * - active: full colour with a slow breath, opens the hint offer.
+ * - idle: grey in the header, so players know a hint exists. While the first star drains it charges
+ *   (see hintCharge.ts): sparks from the time bar land on it, its rim flashes and a gold fill rises
+ *   inside it; a tap only answers with a soft "locked" knock and a small shake;
+ * - active: full colour with a slow breath, opens the hint offer. Reached through `unlock` (the lost star
+ *   flies in, the button fills, swells, throws sparks and a ripple) or at once with reduced motion.
  */
 export class HintButton {
   private readonly scene: Phaser.Scene;
   private readonly container: Phaser.GameObjects.Container;
   private readonly hit: Phaser.GameObjects.Image;
   private readonly mark: Phaser.GameObjects.Text;
+  private readonly halo: Phaser.GameObjects.Graphics;
+  private readonly fill: Phaser.GameObjects.Graphics;
+  private readonly rim: Phaser.GameObjects.Graphics;
+  private readonly ripple: Phaser.GameObjects.Graphics;
+  private readonly fx: Phaser.GameObjects.GameObject[] = [];
+  private readonly fxTweens: Phaser.Tweens.Tween[] = [];
   private pulse?: Phaser.Tweens.Tween;
   private state: HintButtonState = 'hidden';
+  private charge = 0;
+  private readonly level = { v: 0 };
+  private levelTween?: Phaser.Tweens.Tween;
 
   constructor(scene: Phaser.Scene, layout: LayoutMetrics, onTap: () => void, onLockedTap: () => void = () => {}) {
     this.scene = scene;
+    ensureSparkTexture(scene, FEEDBACK_TOKENS.hintButton.charge.sparkSize * 2);
     const y = layout.headerBounds.y + HINT_Y_IN_HEADER;
     this.container = scene.add.container(HINT_X, y).setDepth(DEPTH_TOKENS.hudControls).setVisible(false).setAlpha(0);
+    this.halo = scene.add.graphics().setAlpha(0);
+    for (const [r, a] of [[58, 0.08], [48, 0.12], [41, 0.18]] as const) {
+      this.halo.fillStyle(COLOR_NUMBERS.amberSolid, a);
+      this.halo.fillCircle(0, 0, r);
+    }
     this.hit = scene.add.image(0, 0, TEXTURE_KEYS.btnCircle80).setSize(TOUCH, TOUCH);
+    this.fill = scene.add.graphics();
+    this.rim = scene.add.graphics().setAlpha(0);
+    this.rim.lineStyle(3, FILL_TOP, 1);
+    this.rim.strokeCircle(0, 0, RIM_R);
+    this.rim.lineStyle(6, COLOR_NUMBERS.amberSolid, 0.35);
+    this.rim.strokeCircle(0, 0, RIM_R + 2);
+    this.ripple = scene.add.graphics().setAlpha(0);
+    this.ripple.lineStyle(1.5, FILL_TOP, 1);
+    this.ripple.strokeCircle(0, 0, RIM_R);
     this.mark = scene.add
       .text(0, -2, '?', {
         fontFamily: TYPO_TOKENS.fontFamily.display,
@@ -38,8 +71,9 @@ export class HintButton {
         color: COLOR_TOKENS.text.primary,
         fontStyle: 'bold',
       })
-      .setOrigin(0.5);
-    this.container.add([this.hit, this.mark]);
+      .setOrigin(0.5)
+      .setShadow(0, 1, 'rgba(20,30,70,0.6)', 2);
+    this.container.add([this.halo, this.ripple, this.hit, this.fill, this.rim, this.mark]);
     this.hit.on('pointerdown', () => {
       if (this.state === 'active') {
         playUiCue(scene, 'tap');
@@ -60,12 +94,18 @@ export class HintButton {
     return this.state;
   }
 
+  /** Centre of the button, where sparks and the lost star fly to. */
+  center(): Pt {
+    return { x: HINT_X, y: this.container.y };
+  }
+
   setState(next: HintButtonState): void {
     if (next === this.state) return;
     const prev = this.state;
     this.state = next;
     const t = FEEDBACK_TOKENS.hintButton;
     this.stopPulse();
+    this.clearFx();
     this.scene.tweens.killTweensOf(this.container);
     this.container.setScale(1).setX(HINT_X);
     if (next === 'hidden') {
@@ -85,30 +125,99 @@ export class HintButton {
     }
     this.container.setVisible(true);
     this.hit.setInteractive({ useHandCursor: next === 'active' });
-    this.hit.setTint(next === 'active' ? 0xffffff : t.idleTint);
-    this.mark.setAlpha(next === 'active' ? 1 : t.idleMarkAlpha);
-    const alpha = next === 'active' ? 1 : t.idleAlpha;
+    if (next === 'active') {
+      this.applyLit();
+      this.setLevel(1, isReducedMotion() ? 0 : t.changeMs);
+    } else {
+      this.applyIdle();
+      this.setLevel(this.charge * t.charge.fillCap, isReducedMotion() ? 0 : t.charge.fillRiseMs);
+    }
+    // The grey shell dims while idle; the gold fill stays vivid, so the charge reads clearly.
+    this.hit.setAlpha(next === 'active' ? 1 : this.idleAlpha());
     if (isReducedMotion()) {
-      this.container.setAlpha(alpha);
+      this.container.setAlpha(1);
       return;
     }
     this.scene.tweens.add({
       targets: this.container,
-      alpha,
+      alpha: 1,
       duration: t.changeMs,
       ease: 'Sine.easeInOut',
       onComplete: () => {
-        if (this.state !== 'active') return;
-        this.pulse = this.scene.tweens.add({
-          targets: this.container,
-          scale: t.pulseScale,
-          duration: t.pulseMs,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
+        if (this.state === 'active') this.startPulse();
       },
     });
+  }
+
+  /**
+   * Charge of the idle button, 0..1 (see `chargeLevel`): the gold fill rises to `fillCap` × charge and the
+   * button brightens. `animate` eases the rise (a spark has just landed); otherwise it follows at once.
+   */
+  setCharge(charge: number, animate: boolean): void {
+    this.charge = Math.min(1, Math.max(0, charge));
+    if (this.state !== 'idle') return;
+    const t = FEEDBACK_TOKENS.hintButton;
+    this.setLevel(this.charge * t.charge.fillCap, animate && !isReducedMotion() ? t.charge.fillRiseMs : 0);
+    this.hit.setAlpha(this.idleAlpha());
+    this.mark.setAlpha(t.idleMarkAlpha + (1 - t.idleMarkAlpha) * this.charge);
+  }
+
+  /** A spark has landed: the rim flashes softly. */
+  flash(): void {
+    if (this.state !== 'idle' || isReducedMotion()) return;
+    const ms = FEEDBACK_TOKENS.hintButton.charge.flashMs;
+    this.scene.tweens.killTweensOf(this.rim);
+    this.rim.setAlpha(0);
+    this.scene.tweens.add({ targets: this.rim, alpha: 0.9, duration: ms * 0.3, yoyo: true, hold: ms * 0.2, ease: 'Sine.easeOut' });
+  }
+
+  /**
+   * The first star is lost: it flies from `from` (its slot on the time bar, drawn with `texture` at
+   * `scale`) into the button, which then lights up. With reduced motion the button lights at once.
+   */
+  unlock(from: Pt, texture: string, scale = 1): void {
+    if (this.state === 'active') return;
+    if (isReducedMotion() || this.state === 'hidden') {
+      this.setState('active');
+      return;
+    }
+    this.state = 'active';
+    this.stopPulse();
+    this.clearFx();
+    this.hit.setInteractive({ useHandCursor: true });
+    const u = FEEDBACK_TOKENS.hintButton.unlock;
+    const to = this.center();
+    const [c1, c2] = randomArc(from, to, { lift: u.starLift, sway: 0.15, minY: FEEDBACK_TOKENS.hintButton.charge.flightCeilingY }, Math.random);
+    const spin = (150 + Math.random() * 60) * (Math.random() < 0.5 ? -1 : 1);
+    const star = this.scene.add.image(from.x, from.y, texture).setDepth(DEPTH_TOKENS.hudControls + 3).setScale(scale);
+    this.fx.push(star);
+    const p = { t: 0 };
+    // Lift off the slot first, then the arc.
+    const lift = this.scene.tweens.add({
+      targets: star,
+      scale: scale * 1.2,
+      angle: -10,
+      duration: 160,
+      ease: 'Sine.easeOut',
+      onComplete: () => {
+        const arc = this.scene.tweens.add({
+          targets: p,
+          t: 1,
+          duration: Phaser.Math.Between(u.starFlightMs[0], u.starFlightMs[1]),
+          ease: 'Sine.easeIn',
+          onUpdate: () => {
+            const pos = cubicPoint(from, c1, c2, to, p.t);
+            star.setPosition(pos.x, pos.y).setAngle(-10 + spin * p.t).setScale(scale * (1.2 - 0.9 * p.t)).setAlpha(1 - 0.35 * p.t * p.t);
+          },
+          onComplete: () => {
+            star.destroy();
+            if (this.state === 'active') this.bloom();
+          },
+        });
+        this.fxTweens.push(arc);
+      },
+    });
+    this.fxTweens.push(lift);
   }
 
   /** Kept for callers of the old API. */
@@ -123,13 +232,172 @@ export class HintButton {
   destroy(): void {
     this.state = 'hidden';
     this.stopPulse();
-    this.scene.tweens.killTweensOf(this.container);
+    this.clearFx();
+    this.levelTween?.stop();
+    this.scene.tweens.killTweensOf([this.container, this.rim, this.halo, this.ripple]);
     this.container.destroy();
+  }
+
+  /**
+   * The lost star has landed. Everything eases, nothing snaps (owner: smooth, not rough): the fill rises
+   * to the brim while the grey shell warms to full colour and the rim and halo fade up; the button swells a
+   * little and settles; soft sparks drift out one after another; a thin ripple widens; then it breathes.
+   */
+  private bloom(): void {
+    const u = FEEDBACK_TOKENS.hintButton.unlock;
+    const idleTint = Phaser.Display.Color.IntegerToColor(FEEDBACK_TOKENS.hintButton.idleTint);
+    const lit = Phaser.Display.Color.IntegerToColor(0xffffff);
+    const fromShell = this.hit.alpha;
+    const fromMark = this.mark.alpha;
+    const warm = { k: 0 };
+    this.setLevel(1, u.fillMs, 'Sine.easeInOut');
+    this.scene.tweens.killTweensOf([this.container, this.rim, this.halo]);
+    this.container.setAlpha(1).setScale(1);
+    this.fxTweens.push(
+      this.scene.tweens.add({
+        targets: warm,
+        k: 1,
+        duration: u.fillMs,
+        ease: 'Sine.easeInOut',
+        onUpdate: () => {
+          const c = Phaser.Display.Color.Interpolate.ColorWithColor(idleTint, lit, 100, warm.k * 100);
+          this.hit.setTint(Phaser.Display.Color.GetColor(c.r, c.g, c.b)).setAlpha(fromShell + (1 - fromShell) * warm.k);
+          this.mark.setAlpha(fromMark + (1 - fromMark) * warm.k);
+        },
+      })
+    );
+    this.scene.tweens.add({ targets: this.rim, alpha: 1, duration: u.fillMs, ease: 'Sine.easeInOut' });
+    this.scene.tweens.chain({
+      targets: this.container,
+      tweens: [
+        { scale: u.bloomScale, duration: u.bloomInMs, ease: 'Sine.easeOut' },
+        { scale: 1, duration: u.bloomOutMs, ease: 'Sine.easeInOut' },
+      ],
+      onComplete: () => {
+        if (this.state === 'active') this.startPulse();
+      },
+    });
+    this.scene.tweens.chain({
+      targets: this.halo,
+      tweens: [
+        { alpha: 0.85, scale: 1.25, duration: u.bloomInMs, ease: 'Sine.easeOut' },
+        { alpha: 0.45, scale: 1, duration: u.haloMs, ease: 'Sine.easeInOut' },
+      ],
+    });
+    this.ripple.setAlpha(0.55).setScale(1);
+    this.scene.tweens.add({ targets: this.ripple, alpha: 0, scale: u.rippleScale, duration: u.rippleMs, ease: 'Sine.easeOut' });
+    const { x, y } = this.center();
+    const [near, far] = u.burstDist;
+    const turn = Math.random() * Math.PI * 2;
+    for (let i = 0; i < u.burstCount; i++) {
+      const a = turn + (i / u.burstCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const d = near + (far - near) * Math.random();
+      const spark = this.scene.add
+        .image(x + Math.cos(a) * 20, y + Math.sin(a) * 20, SPARK_TEXTURE)
+        .setDepth(DEPTH_TOKENS.hudControls + 1)
+        .setScale(0.34)
+        .setAlpha(0);
+      this.fx.push(spark);
+      const delay = i * u.burstStaggerMs;
+      this.scene.tweens.add({
+        targets: spark,
+        x: x + Math.cos(a) * d,
+        y: y + Math.sin(a) * d,
+        angle: (Math.random() < 0.5 ? -1 : 1) * 90,
+        scale: 0.16,
+        duration: u.burstMs,
+        delay,
+        ease: 'Sine.easeOut',
+        onComplete: () => spark.destroy(),
+      });
+      this.scene.tweens.chain({
+        targets: spark,
+        tweens: [
+          { alpha: 1, duration: u.burstMs * 0.2, delay, ease: 'Sine.easeOut' },
+          { alpha: 0, duration: u.burstMs * 0.8, ease: 'Sine.easeIn' },
+        ],
+      });
+    }
+  }
+
+  private idleAlpha(): number {
+    const t = FEEDBACK_TOKENS.hintButton;
+    return t.idleAlpha + (t.charge.chargedAlpha - t.idleAlpha) * this.charge;
+  }
+
+  private applyIdle(): void {
+    const t = FEEDBACK_TOKENS.hintButton;
+    this.hit.setTint(t.idleTint);
+    this.mark.setAlpha(t.idleMarkAlpha + (1 - t.idleMarkAlpha) * this.charge);
+    this.rim.setAlpha(0);
+    this.halo.setAlpha(0);
+  }
+
+  private applyLit(): void {
+    this.hit.setTint(0xffffff).setAlpha(1);
+    this.mark.setAlpha(1);
+    this.scene.tweens.killTweensOf(this.rim);
+    this.rim.setAlpha(1);
+    this.halo.setAlpha(0.45).setScale(1);
+  }
+
+  /** Gold fill inside the button, 0..1 from the bottom, eased over `ms` (0: at once). */
+  private setLevel(target: number, ms: number, ease = 'Sine.easeOut'): void {
+    this.levelTween?.stop();
+    if (ms <= 0) {
+      this.level.v = target;
+      this.drawFill();
+      return;
+    }
+    this.levelTween = this.scene.tweens.add({
+      targets: this.level,
+      v: target,
+      duration: ms,
+      ease,
+      onUpdate: () => this.drawFill(),
+    });
+  }
+
+  private drawFill(): void {
+    const pts = circleFillPoints(FILL_R, this.level.v);
+    this.fill.clear();
+    if (pts.length < 3) return;
+    this.fill.fillStyle(FILL_COLOR, 0.9);
+    this.fill.fillPoints(pts, true);
+    if (this.level.v < 0.98) {
+      // A light line along the surface of the fill.
+      this.fill.lineStyle(2, FILL_TOP, 0.9);
+      this.fill.lineBetween(pts[0].x, pts[0].y, pts[pts.length - 1].x, pts[pts.length - 1].y);
+    }
+  }
+
+  private startPulse(): void {
+    const t = FEEDBACK_TOKENS.hintButton;
+    this.stopPulse();
+    if (isReducedMotion()) return;
+    this.pulse = this.scene.tweens.add({
+      targets: this.container,
+      scale: t.pulseScale,
+      duration: t.pulseMs,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   private stopPulse(): void {
     this.pulse?.stop();
     this.pulse = undefined;
+  }
+
+  private clearFx(): void {
+    for (const tween of this.fxTweens.splice(0)) tween.stop();
+    for (const obj of this.fx.splice(0)) {
+      this.scene.tweens.killTweensOf(obj);
+      obj.destroy();
+    }
+    this.scene.tweens.killTweensOf([this.ripple, this.halo]);
+    this.ripple.setAlpha(0);
   }
 
   private shake(): void {
