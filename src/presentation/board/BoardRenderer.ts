@@ -43,6 +43,22 @@ import { computeDragParityLayers } from './dragParity.ts';
 import { clipOutsideHoles } from './canvasHoleMask.ts';
 import type { Pt } from './polygonClip.ts';
 import { linkRelated, linkRole } from '../../domain/linkedRotation.ts';
+import {
+  controlThrough,
+  curveDots,
+  curveSampler,
+  linkPairs,
+  mysticFlicker,
+  pairActive,
+  pairSeed,
+  ropeRest,
+  stepFade,
+  stepRope,
+  threadSpark,
+  type LinkPair,
+  type Point,
+  type Rope,
+} from './linkThreads.ts';
 
 /** First overlap depth whose hole cuts a flat fill (4 pieces stacked), and the first fill that sits above such a hole. */
 const DEEP_HOLE_DEPTH = 4;
@@ -88,6 +104,12 @@ export class BoardRenderer {
   private readonly temporaryGraphics: Phaser.GameObjects.Graphics;
   private readonly dragParityGraphics: Phaser.GameObjects.Graphics;
   private readonly fxGraphics: Phaser.GameObjects.Graphics;
+  /** Linked-rotation threads (chapter 3): above placed and tray pieces, below temporary and dragged ones. */
+  private readonly linkGraphics: Phaser.GameObjects.Graphics;
+  private readonly linkPairList: LinkPair[];
+  private readonly linkStates = new Map<string, { fade: number; rope: Rope | null }>();
+  private linkClockMs = 0;
+  private linkDrawn = false;
   /** Unseen shape of every hollow (even-parity) region; inverted mask that cuts the jewels. */
   private readonly holeShape: Phaser.GameObjects.Graphics;
   private readonly holeMask: Phaser.Display.Masks.GeometryMask;
@@ -181,6 +203,8 @@ export class BoardRenderer {
     this.temporaryGraphics = scene.add.graphics().setDepth(DEPTH_TOKENS.temporaryPieces);
     this.dragParityGraphics = scene.add.graphics().setDepth(DEPTH_TOKENS.draggingPiece + 1);
     this.fxGraphics = scene.add.graphics().setDepth(DEPTH_TOKENS.draggingPiece + 2);
+    this.linkGraphics = scene.add.graphics().setDepth(DEPTH_TOKENS.placedPieces + 3);
+    this.linkPairList = linkPairs(level);
     this.deepFillGraphics = scene.add.graphics().setDepth(DEPTH_TOKENS.draggingPiece + 1);
     this.glowGraphics = scene.add.graphics().setDepth(DEPTH_TOKENS.draggingPiece + 1);
     this.deepHoleShape = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -260,6 +284,7 @@ export class BoardRenderer {
     this.updateCelestialRings(dtMs, snapshot.phase === 'won');
     this.syncTargets(dtMs, snapshot, reduced);
     this.syncPieceViews(dtMs, snapshot, pieces, reduced);
+    this.syncLinkThreads(dtMs, snapshot, pieces, reduced);
     this.syncStaticOverlays(dragId, pieces);
     this.syncParity(dtMs, dragId, pieces);
     this.syncPreview(snapshot, pieces);
@@ -359,6 +384,7 @@ export class BoardRenderer {
         this.deepFillGraphics,
         this.glowGraphics,
         this.fxGraphics,
+        this.linkGraphics,
       ],
       targets: [this.targetGraphics, this.placeholderGraphics],
       grid: this.gridTexture,
@@ -443,6 +469,99 @@ export class BoardRenderer {
       const tau = POSE_TAU[dragging ? 'dragging' : state.kind === 'temporary' ? 'settling' : 'idle'];
       view.update(dtMs, target, tau, { dragging, reduced });
     });
+  }
+
+  /**
+   * Linked-rotation threads (chapter 3), see `linkThreads.ts`: hidden until a linked piece is selected,
+   * then a slack silk thread fades in from the driver's mark to each piece it turns, glimmering unevenly,
+   * swaying on a damped spring that lags behind a drag, with a spark running driver → driven.
+   */
+  private syncLinkThreads(
+    dtMs: number,
+    snapshot: PlayViewSnapshot,
+    _pieces: Readonly<Record<string, PieceState>>,
+    reduced: boolean
+  ): void {
+    const look = PIECE_TOKENS.linkThread;
+    const timing = FEEDBACK_TOKENS.linkThread;
+    this.linkClockMs += dtMs * getMotionScale();
+    const t = this.linkClockMs;
+    const g = this.linkGraphics;
+    let drewAny = false;
+    let cleared = false;
+    for (const pair of this.linkPairList) {
+      const key = `${pair.from}>${pair.to}`;
+      const state = this.linkStates.get(key) ?? { fade: 0, rope: null };
+      const shown = pairActive(pair, snapshot.selectedPieceId, snapshot.phase);
+      state.fade = reduced ? (shown ? 1 : 0) : stepFade(state.fade, shown, dtMs, { inMs: timing.fadeInMs, outMs: timing.fadeOutMs });
+      this.linkStates.set(key, state);
+      if (state.fade <= 0) {
+        state.rope = null; // next reveal drops the thread in again from straight
+        continue;
+      }
+      const a = this.views.get(pair.from)?.currentPose();
+      const b = this.views.get(pair.to)?.currentPose();
+      // A hidden piece (tray reveal, scene transition) takes its thread down with it.
+      if (!a || !b || Math.min(a.alpha, b.alpha) < 0.1) continue;
+      if (!cleared) {
+        g.clear();
+        cleared = true;
+      }
+      drewAny = true;
+      const seed = pairSeed(pair);
+      let middle: Point;
+      if (reduced) {
+        middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      } else {
+        const rest = ropeRest(a, b, look.rope);
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const sway = Math.sin((2 * Math.PI * t) / timing.swayMs + seed * 6.283) * timing.swayPx;
+        const target = { x: rest.x - ((b.y - a.y) / len) * sway, y: rest.y + ((b.x - a.x) / len) * sway };
+        const start = state.rope ?? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: 0, vy: 0 };
+        state.rope = stepRope(start, target, dtMs, timing.rope);
+        middle = state.rope;
+      }
+      const control = controlThrough(a, middle, b);
+      const glimmer = reduced ? 1 : mysticFlicker(t, seed, look.flickerFloor);
+      const alpha = look.alpha * state.fade * state.fade * glimmer;
+      g.fillStyle(COLOR_NUMBERS.iceHighlight, alpha);
+      for (const dot of curveDots(a, control, b, look)) g.fillCircle(dot.x, dot.y, look.dotRadius);
+      const curve = curveSampler(a, control, b);
+      if (curve.length <= look.trimStart + look.trimEnd) continue;
+      // Chevron at the driven end, along the curve's last stretch.
+      const tip = curve.at(curve.length - (look.trimEnd - 2));
+      const behind = curve.at(curve.length - (look.trimEnd - 2) - look.chevron.back);
+      const cl = Math.hypot(tip.x - behind.x, tip.y - behind.y) || 1;
+      const ux = (tip.x - behind.x) / cl;
+      const uy = (tip.y - behind.y) / cl;
+      g.lineStyle(look.chevron.width, COLOR_NUMBERS.iceHighlight, alpha);
+      g.beginPath();
+      g.moveTo(behind.x - uy * look.chevron.size, behind.y + ux * look.chevron.size);
+      g.lineTo(tip.x, tip.y);
+      g.lineTo(behind.x + uy * look.chevron.size, behind.y - ux * look.chevron.size);
+      g.strokePath();
+      if (reduced) continue;
+      const progress = threadSpark(t, timing.spark, seed);
+      if (progress === null) continue;
+      const spark = look.spark;
+      const usable = curve.length - look.trimStart - look.trimEnd;
+      const fade = Math.sin(Math.PI * progress) * state.fade;
+      const along = look.trimStart + progress * usable;
+      for (let k = spark.tail; k >= 1; k--) {
+        const d = along - k * spark.tailStep;
+        if (d < look.trimStart) continue;
+        const p = curve.at(d);
+        g.fillStyle(COLOR_NUMBERS.iceHighlight, fade * 0.6 * (1 - k / (spark.tail + 1)));
+        g.fillCircle(p.x, p.y, spark.coreRadius * (1 - k * 0.2));
+      }
+      const head = curve.at(along);
+      g.fillStyle(COLOR_NUMBERS.iceHighlight, fade * spark.haloAlpha);
+      g.fillCircle(head.x, head.y, spark.haloRadius);
+      g.fillStyle(COLOR_NUMBERS.textPrimary, fade);
+      g.fillCircle(head.x, head.y, spark.coreRadius);
+    }
+    if (!drewAny && this.linkDrawn) g.clear();
+    this.linkDrawn = drewAny;
   }
 
   /** Ô chờ trong khay khi kéo từ khay, và chấm chú thích trên mảnh tạm */
@@ -1058,6 +1177,7 @@ export class BoardRenderer {
       this.deepFillGraphics,
       this.glowGraphics,
       this.fxGraphics,
+      this.linkGraphics,
       this.holeShape,
       this.deepHoleShape,
     ]) {
