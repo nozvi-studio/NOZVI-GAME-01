@@ -14,7 +14,8 @@ import { cssPxToDesignUnits, readViewport } from '../../engine/core/viewport/vie
 import { bandArtPlacements, layoutCampaignMap, snapToRowGap, type ChapterBand } from '../galaxy/constellationLayout.ts';
 import { walkedLinkAlpha } from '../galaxy/constellationMotion.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
-import { NODE_SILHOUETTE_FIT, drawTargetSilhouette } from '../board/targetSilhouette.ts';
+import { NODE_SILHOUETTE_FIT, drawTargetSilhouette, layersHalfExtent, silhouetteKey, silhouetteLayers } from '../board/targetSilhouette.ts';
+import { bakedImage, bakeTexture } from '../bakeTexture.ts';
 import { t, getChapterLabel, getChapterName, getGalaxyType } from '../i18n.ts';
 import { adsServices } from '../adsServices.ts';
 import { director } from '../transitions/director.ts';
@@ -625,19 +626,22 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
       if (node.state === 'completed') {
         // The node shows what the player built. Colours invert against the
         // amber diamond: solid parity reads navy, hollow parity reads amber.
-        const silhouette = this.add.graphics();
         try {
-          drawTargetSilhouette(
-            silhouette,
-            loadLevel(node.id, this.mode),
-            NODE_SILHOUETTE_FIT,
-            { filled: COLOR_NUMBERS.navyBackdrop, hollow: COLOR_NUMBERS.amberSolid }
-          );
-          nodeContainer.add(silhouette);
+          const level = loadLevel(node.id, this.mode);
+          const half = layersHalfExtent(silhouetteLayers(level, NODE_SILHOUETTE_FIT));
+          // Square texture centred on the figure's origin, so the image at (0,0) lands where the Graphics drew.
+          const size = 2 * Math.ceil(half + 3);
+          const baked = bakeTexture(this, silhouetteKey(node.id, this.mode), size, size, (g) => {
+            g.translateCanvas(size / 2, size / 2);
+            drawTargetSilhouette(g, level, NODE_SILHOUETTE_FIT, {
+              filled: COLOR_NUMBERS.navyBackdrop,
+              hollow: COLOR_NUMBERS.amberSolid,
+            });
+          });
+          nodeContainer.add(bakedImage(this, baked, 0, 0));
         } catch {
           // Level JSON missing or unavailable in this mode: the node still
           // reads as completed from its gold body.
-          silhouette.destroy();
         }
         nodeContainer.add(caption('#FFFFFF'));
         // Best stars under the id; a completion saved before stars existed shows three empty slots.
