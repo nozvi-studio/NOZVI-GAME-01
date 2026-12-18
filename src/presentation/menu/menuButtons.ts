@@ -84,14 +84,58 @@ export function drawGlassPanel(
   }
 }
 
-/** The mockup's gear: a 3.2 radius ring with eight short rays on a 24 unit grid. */
+/** Teeth on the settings cog. */
+export const GEAR_TEETH = 8;
+
+/**
+ * Outline of a cog on a 24 unit grid, centred on (0, 0): flat-topped teeth reaching `outer`, valleys at
+ * `root`. The mockup's "gear" was a ring with detached rays, which reads as a brightness (sun) icon.
+ */
+export function gearOutline(u: number, outer = 10.5, root = 7.6): Array<{ x: number; y: number }> {
+  const points: Array<{ x: number; y: number }> = [];
+  const step = (Math.PI * 2) / GEAR_TEETH;
+  // Each tooth: valley → rise → flat top → fall, as fractions of one tooth's angle.
+  const profile: ReadonlyArray<readonly [number, number]> = [
+    [-0.5, root], [-0.24, root], [-0.15, outer], [0.15, outer], [0.24, root],
+  ];
+  for (let t = 0; t < GEAR_TEETH; t++) {
+    const centre = t * step - Math.PI / 2;
+    for (const [f, r] of profile) {
+      const a = centre + f * step;
+      points.push({ x: Math.cos(a) * r * u, y: Math.sin(a) * r * u });
+    }
+  }
+  return points;
+}
+
+/** The settings cog: toothed outline and a centre hole, white strokes, `size` design units across. */
 export function drawGear(g: Phaser.GameObjects.Graphics, size: number): void {
   const u = size / 24;
   g.lineStyle(2 * u, 0xffffff, 1);
-  g.strokeCircle(0, 0, 3.2 * u);
-  const rays: ReadonlyArray<readonly [number, number, number, number]> = [
-    [0, -9.5, 0, -6.5], [0, 9.5, 0, 6.5], [-9.5, 0, -6.5, 0], [9.5, 0, 6.5, 0],
-    [-6.7, -6.7, -4.6, -4.6], [4.6, 4.6, 6.6, 6.6], [-6.7, 6.7, -4.6, 4.6], [4.6, -4.6, 6.6, -6.6],
-  ];
-  for (const [x1, y1, x2, y2] of rays) g.lineBetween(x1 * u, y1 * u, x2 * u, y2 * u);
+  g.strokePoints(gearOutline(u).map((p) => new Phaser.Geom.Point(p.x, p.y)), true, true);
+  g.strokeCircle(0, 0, 3.4 * u);
+}
+
+/** Half-widths of the globe's two parallels at y = ±r/2: the chord of a circle at that height. */
+export function globeParallelHalfWidth(r: number, y: number): number {
+  return Math.sqrt(Math.max(0, r * r - y * y));
+}
+
+/**
+ * The language globe as line art, centred on (0, 0), `size` design units across. Drawn instead of the 🌐
+ * emoji: Phaser measures text by font metrics, so the taller emoji glyph was clipped at the top on Android,
+ * and the emoji looks different on every phone.
+ */
+export function drawGlobe(g: Phaser.GameObjects.Graphics, size: number, color: number): void {
+  const r = size / 2 - size * 0.06;
+  const w = size * 0.085;
+  g.lineStyle(w, color, 1);
+  g.strokeCircle(0, 0, r);
+  g.strokeEllipse(0, 0, r, r * 2);
+  g.lineBetween(0, -r, 0, r);
+  g.lineBetween(-r, 0, r, 0);
+  for (const y of [-r / 2, r / 2]) {
+    const hw = globeParallelHalfWidth(r, y);
+    g.lineBetween(-hw, y, hw, y);
+  }
 }

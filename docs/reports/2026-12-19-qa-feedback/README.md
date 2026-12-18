@@ -26,3 +26,8 @@ Owner asked to verify before fixing. All three points are confirmed.
 
 - The engine already supports target magnetism: `freeSnapOrigin` snaps to the piece's sample-solution origin within `targetSnapRadiusSq` (default constant 48 ≈ 7 cells, "TSN-04"), but **no level sets it**, so it never runs. Fix direction: turn it on (per level or by default) and tune the radius on the phone; design question for the owner: how much help is fair (it also makes a wrong-but-close placement jump onto the answer).
 - Not the cause: the touch lift (80 px) is applied the same way to the preview and the drop (`engageLift`, `updateDrag`, `finishDrag` share `pointerOffset`).
+
+## Decisions and fixes (2026-12-19)
+- 1: fixed on `fix/menu-icons` (toothed cog). Also found while looking: the language globe (🌐 emoji in a Phaser Text) was clipped at the top on Android; replaced by line art. `menu-icons-before-after.png` (top: before on the Redmi 12, bottom: after in headless Chrome at Redmi 12 size).
+- 2: owner has not decided the label format yet; on hold.
+- 3: owner keeps the current snapping for now and will ask QA; on hold.
