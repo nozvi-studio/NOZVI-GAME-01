@@ -31,8 +31,8 @@
 
         <div style="position: absolute; left: 0; right: 0; top: 130px; display: flex; flex-direction: column; align-items: center; gap: 44px">
           <div style="position: relative; width: 200px; height: 320px; display: flex; align-items: center; justify-content: center">
-            <div class="intro-ring" style="left: 40px; top: 100px; border: 3px solid #FDB912"></div>
-            <div class="intro-ring" style="left: 40px; top: 100px; border: 2px solid #7C63C9; animation-delay: 1.309s"></div>
+            <div class="intro-ring" style="left: -230px; top: -170px; border: 16.5px solid #FDB912"></div>
+            <div class="intro-ring" style="left: -230px; top: -170px; border: 11px solid #7C63C9; animation-delay: 1.309s"></div>
 
             <div class="shard" style="left: 93px; top: 153px; width: 14px; height: 14px; background: #FDB912; --dx: -180px; --dy: -120px; --r: 200deg"></div>
             <div class="shard" style="left: 94px; top: 154px; width: 12px; height: 12px; background: #523C94; --dx: 170px; --dy: -150px; --r: -160deg"></div>
@@ -49,16 +49,18 @@
             <div class="shard" style="left: 95px; top: 155px; width: 10px; height: 10px; background: #FDB912; --dx: -200px; --dy: 125px; --r: 150deg"></div>
             <div class="shard" style="left: 96px; top: 156px; width: 9px; height: 9px; background: #523C94; --dx: 200px; --dy: 120px; --r: -90deg"></div>
 
-            <svg class="logo" viewBox="330 15 620 1220" width="163" height="320" role="img" aria-label="Alpaca Solutions logo" style="position: relative">
-              <polygon class="f" points="503,817 935,660 612,1225" fill="#523C94" style="--x: -60px; --y: 700px; --r: -140deg; animation-delay: 0.152s"></polygon>
-              <polygon class="f" points="670,525 935,660 503,817" fill="#FDB912" style="--x: 640px; --y: 260px; --r: 160deg; animation-delay: 0.243s"></polygon>
-              <polygon class="f" points="766,364 935,660 670,525" fill="#523C94" style="--x: 700px; --y: -120px; --r: -200deg; animation-delay: 0.335s"></polygon>
-              <polygon class="f" points="680,220 766,364 670,525" fill="#FDB912" style="--x: 520px; --y: -560px; --r: 220deg; animation-delay: 0.426s"></polygon>
-              <polygon class="f" points="680,220 670,525 578,432" fill="#523C94" style="--x: -620px; --y: 300px; --r: -180deg; animation-delay: 0.502s"></polygon>
-              <polygon class="f" points="342,402 680,220 578,432 484,488" fill="#3C2774" style="--x: -720px; --y: 80px; --r: 140deg; animation-delay: 0.578s"></polygon>
-              <polygon class="f" points="410,288 680,220 342,402" fill="#FDB912" style="--x: -560px; --y: -480px; --r: -220deg; animation-delay: 0.654s"></polygon>
-              <polygon class="f" points="572,25 770,140 766,364 680,220" fill="#3C2774" style="--x: 80px; --y: -760px; --r: 180deg; animation-delay: 0.73s"></polygon>
-            </svg>
+            <!-- Each polygon is its own absolutely stacked SVG (same 163x320 box and viewBox) so the fly-in is a composited HTML transform.
+                 Units: SVG user units to px with 163/620 = 0.2629; transform-origin = polygon bbox centre, ((cx-330)*0.2629, (cy-15)*0.2629). -->
+            <div class="logo" role="img" aria-label="Alpaca Solutions logo">
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 102.3px 243.8px; --x: -15.8px; --y: 184px; --r: -140deg; animation-delay: 0.152s"><polygon points="503,817 935,660 612,1225" fill="#523C94"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 102.3px 172.5px; --x: 168.3px; --y: 68.4px; --r: 160deg; animation-delay: 0.243s"><polygon points="670,525 935,660 503,817" fill="#FDB912"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 124.2px 130.7px; --x: 184px; --y: -31.5px; --r: -200deg; animation-delay: 0.335s"><polygon points="766,364 935,660 670,525" fill="#523C94"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 102px 94px; --x: 136.7px; --y: -147.2px; --r: 220deg; animation-delay: 0.426s"><polygon points="680,220 766,364 670,525" fill="#FDB912"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 78.6px 94px; --x: -163px; --y: 78.9px; --r: -180deg; animation-delay: 0.502s"><polygon points="680,220 670,525 578,432" fill="#523C94"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 47.6px 89.1px; --x: -189.3px; --y: 21px; --r: 140deg; animation-delay: 0.578s"><polygon points="342,402 680,220 578,432 484,488" fill="#3C2774"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 47.6px 77.8px; --x: -147.2px; --y: -126.2px; --r: -220deg; animation-delay: 0.654s"><polygon points="410,288 680,220 342,402" fill="#FDB912"></polygon></svg>
+              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 89.6px 47.2px; --x: 21px; --y: -199.8px; --r: 180deg; animation-delay: 0.73s"><polygon points="572,25 770,140 766,364 680,220" fill="#3C2774"></polygon></svg>
+            </div>
           </div>
 
           <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">

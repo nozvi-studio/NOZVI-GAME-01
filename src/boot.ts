@@ -50,6 +50,9 @@ export function initBoot(): void {
 
   const showLoading = (): void => {
     document.body.dataset.bootState = isDirectDev ? 'loading' : 'preparing';
+    // Freeze the endless bob/drift loops on a still frame; the gate's afterPaint (two rAFs)
+    // lets it paint before the long main.ts import, so the load reads as a calm image, not a stutter.
+    introEl?.classList.add('intro-still');
   };
 
   const afterPaint = async (): Promise<void> => {

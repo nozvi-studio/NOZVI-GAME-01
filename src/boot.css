@@ -5,7 +5,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: block;
-  src: url('./fonts/unbounded-500.ttf') format('truetype');
+  src: url('/fonts/unbounded-500.ttf') format('truetype');
 }
 
 @font-face {
@@ -13,7 +13,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: block;
-  src: url('./fonts/unbounded-800.ttf') format('truetype');
+  src: url('/fonts/unbounded-800.ttf') format('truetype');
 }
 
 /* Base reset */
@@ -87,8 +87,11 @@ html, body {
 }
 
 .f {
-  transform-box: fill-box;
-  transform-origin: center;
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  will-change: transform, opacity;
   opacity: 0;
   animation: fIn 0.875s cubic-bezier(.18, .9, .22, 1.12) both;
 }
@@ -108,7 +111,10 @@ html, body {
 }
 
 .logo {
-  overflow: visible;
+  position: relative;
+  width: 163px;
+  height: 320px;
+  will-change: transform;
   animation: logoPop 0.418s 1.141s cubic-bezier(.3, 1.6, .5, 1) both, bob 3.196s 1.75s ease-in-out infinite alternate;
 }
 
@@ -123,24 +129,28 @@ html, body {
   to { transform: translateY(-8px); }
 }
 
+/* Drawn at its final size (660px = 120 * 5.5, borders scaled the same) and scaled up from 0.2/5.5, so it is rastered once. */
 .intro-ring {
   position: absolute;
-  width: 120px;
-  height: 120px;
+  width: 660px;
+  height: 660px;
+  box-sizing: border-box;
   border-radius: 50%;
   opacity: 0;
+  will-change: transform, opacity;
   animation: introRing 0.913s 1.179s cubic-bezier(.1, .7, .3, 1) forwards;
 }
 
 @keyframes introRing {
-  0% { opacity: .95; transform: scale(.2); }
-  100% { opacity: 0; transform: scale(5.5); }
+  0% { opacity: .95; transform: scale(.03636); }
+  100% { opacity: 0; transform: scale(1); }
 }
 
 .shard {
   position: absolute;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   opacity: 0;
+  will-change: transform, opacity;
   animation: burst 1.065s 1.179s cubic-bezier(.1, .8, .3, 1) forwards;
 }
 
@@ -154,6 +164,7 @@ html, body {
   position: absolute;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   opacity: 0;
+  will-change: transform, opacity;
   animation: flIn 0.913s 1.75s both, drift var(--d) 1.75s ease-in-out infinite alternate;
 }
 
@@ -169,6 +180,7 @@ html, body {
 
 .bgpoly {
   opacity: 0;
+  will-change: opacity;
   animation: fade 1.217s 0.076s ease-out both;
 }
 
@@ -197,12 +209,14 @@ html, body {
 
 .w2 {
   opacity: 0;
+  transform-origin: center;
+  will-change: transform, opacity, filter;
   animation: track 0.989s 1.902s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 @keyframes track {
-  from { opacity: 0; letter-spacing: 0em; filter: blur(5px); }
-  to { opacity: 1; letter-spacing: .55em; filter: blur(0); }
+  from { opacity: 0; transform: scaleX(.62); filter: blur(5px); }
+  to { opacity: 1; transform: scaleX(1); filter: blur(0); }
 }
 
 .ln {
@@ -220,6 +234,7 @@ html, body {
   background: #FFFFFF;
   opacity: 0;
   pointer-events: none;
+  will-change: opacity;
   animation: flash 0.533s 1.141s ease-out both;
 }
 
@@ -229,10 +244,17 @@ html, body {
   100% { opacity: 0; }
 }
 
+/* Still frame before the long game import: freeze the endless loops */
+#intro.intro-still .logo,
+#intro.intro-still .fl {
+  animation-play-state: paused !important;
+}
+
 /* Reduced motion for intro */
 @media (prefers-reduced-motion: reduce) {
   #intro { transition: none; }
   .f, .bgpoly, .fl, .logo, .w1 span, .w2, .ln {
+    will-change: auto !important;
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
