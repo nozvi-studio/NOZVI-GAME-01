@@ -64,6 +64,7 @@ async function setup(version?: string, reduced = true, offered: readonly Privacy
     const stopPropagation = vi.fn();
     entry()!.handlers.get('pointerdown')!({}, 0, 0, { stopPropagation });
     expect(stopPropagation).toHaveBeenCalledOnce();
+    entry()!.handlers.get('pointerup')!({}, 0, 0, { stopPropagation });
   };
   return { scene, choices, stored, d, ui, events, input, camera, delayedCall, finish, entry, tap, stop };
 }

@@ -823,6 +823,9 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   }
 
   private resetLevel(): void {
+    const audio = audioServices(this);
+    audio.sfx.cancelScheduled();
+    audio.music.unduck();
     const run = () => {
       const prev = this.controller.getPuzzleState();
       this.commit(prev, this.controller.onReset(), { command: 'reset', pieceId: null });

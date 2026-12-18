@@ -246,6 +246,9 @@ export const PIECE_TOKENS = {
 export const ANIM_TOKENS = {
   duration: {
     buttonTapMs: 90,
+    /** Release of a pressed button: a quick pop past rest size, then a settle back (bindPress). */
+    buttonPopMs: 80,
+    buttonSettleMs: 160,
     dragLiftMs: 80,
     snapMs: 120,
     overlapInversionMs: 150,
@@ -255,7 +258,10 @@ export const ANIM_TOKENS = {
   },
   scale: {
     dragging: 1.06,
-    buttonTapped: 0.96,
+    /** Pressed size: small enough to read under a thumb (0.96 was not visible on a phone). */
+    buttonTapped: 0.9,
+    /** Release pop, then settle back to 1. */
+    buttonPop: 1.06,
   },
 } as const;
 
@@ -495,7 +501,7 @@ export const AUDIO_TOKENS = {
    * Per-track level on top of `musicVolume`. The level track sits well under the effects so the notes a move
    * makes are the loudest thing in play; menu and map keep full level.
    */
-  trackLevel: { 'music-stele': 0.316, 'music-ch1': 0.316 } as Readonly<Partial<Record<'music-sky' | 'music-stele' | 'music-ch1', number>>>,
+  trackLevel: { 'music-sky': 0.45, 'music-stele': 0.316, 'music-ch1': 0.316 } as Readonly<Partial<Record<'music-sky' | 'music-stele' | 'music-ch1', number>>>,
   sfxVolume: 0.8,
   /** Random level variation per play (± dB), so repeated sounds are never identical. */
   gainJitterDb: 1,
@@ -516,14 +522,15 @@ export const AUDIO_TOKENS = {
   /** The soft repeat that makes a locked note (and the closing chord) ring on, like a room's answer. */
   echoDelayMs: 380,
   /**
-   * Victory outros, rotated level by level: [semitones from C5, start ms, gain]. A slow phrase
-   * (~55 BPM) that only gets quieter, then a gently rolled C–G–B♭–D chord. Owner-approved
-   * 2026-12-15 (docs/design/audio-research/outro.py, levels at -4 dB music).
+   * Victory outros, rotated level by level: [semitones from C5, start ms, gain]. v2, owner-approved 2026-12-18
+   * (docs/design/audio-research/outro2.py; v1 was too slow and sleepy: notes only went down). Notes 330–580 ms
+   * apart, the phrase climbs to a held peak, then one delayed resolution gives the pull:
+   * 0 "sigh": G C E♭ → A♭ (held) sighs to G; the chord holds F (sus4) and only then gives E♭.
+   * 1 "pull": E♭ F G E♭ → D (held) → B (leading tone) → home to C on a C minor chord.
    */
   victoryOutros: [
-    { phrase: [[7, 0, 1], [5, 620, 0.9], [3, 1240, 0.83], [2, 1860, 0.76]], chord: [[-12, 2640, 0.4], [-5, 2690, 0.33], [-2, 2740, 0.29], [2, 2790, 0.26]] },
-    { phrase: [[0, 0, 0.95], [3, 620, 0.88], [7, 1240, 0.81], [5, 1960, 0.71]], chord: [[-12, 2740, 0.4], [-5, 2790, 0.33], [-2, 2840, 0.29], [2, 2890, 0.26]] },
-    { phrase: [[-2, 0, 0.95], [2, 820, 0.86], [0, 1640, 0.79]], chord: [[-12, 2420, 0.4], [-5, 2470, 0.33], [-2, 2520, 0.29], [2, 2570, 0.26]] },
+    { phrase: [[-5, 0, 0.72], [0, 380, 0.8], [3, 760, 0.88], [8, 1140, 1], [7, 1720, 0.8]], chord: [[-12, 2100, 0.42], [-5, 2150, 0.34], [5, 2200, 0.32], [3, 2780, 0.34]] },
+    { phrase: [[3, 0, 0.75], [5, 330, 0.8], [7, 660, 0.88], [3, 990, 0.84], [2, 1320, 0.95], [-1, 1780, 0.86], [0, 2300, 0.62]], chord: [[-12, 2330, 0.34], [-5, 2380, 0.28], [3, 2430, 0.24]] },
   ] as ReadonlyArray<{ phrase: ReadonlyArray<readonly [number, number, number]>; chord: ReadonlyArray<readonly [number, number, number]> }>,
   cues: {
     lift: 0.28,
@@ -541,10 +548,10 @@ export const AUDIO_TOKENS = {
     reset: 0.4,
     /** Victory outro: level of its first (loudest) note; every later note is quieter. */
     victory: 0.75,
-    uiTap: 0.4,
-    uiDialog: 0.35,
-    uiNode: 0.5,
-    uiLocked: 0.5,
+    uiTap: 0.55,
+    uiDialog: 0.55,
+    uiNode: 0.65,
+    uiLocked: 0.65,
   },
 } as const;
 

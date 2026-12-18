@@ -119,28 +119,45 @@ describe('other events', () => {
 });
 
 describe('victory', () => {
-  const IN_KEY = new Set([0, 2, 3, 5, 7, 10]); // C minor: C D E♭ F G B♭
+  // C minor plus its two "pull" notes: A♭ sighing to G and the leading tone B rising to C.
+  const IN_KEY = new Set([0, 2, 3, 5, 7, 8, 10, 11]);
   const semis = (c: AudioCue) => Math.round(12 * Math.log2(c.rate));
+  const pc = (c: AudioCue) => ((semis(c) % 12) + 12) % 12;
 
-  test('every outro is the ringing piano, in C minor, and only gets quieter', () => {
+  test('every outro is the ringing piano in C minor, climbs to a peak inside the phrase, and moves on', () => {
     for (let v = 0; v < AUDIO_TOKENS.victoryOutros.length; v++) {
       const out = victoryCues(v);
       expect(out.length).toBeGreaterThan(4);
       expect(new Set(out.map((c) => c.key))).toEqual(new Set(['kalimba-ring']));
-      for (const c of out) expect(IN_KEY.has(((semis(c) % 12) + 12) % 12)).toBe(true);
-      const byTime = [...out].sort((a, b) => a.delayMs - b.delayMs);
-      expect(byTime[0].volume).toBe(Math.max(...out.map((c) => c.volume)));
-      const phrase = AUDIO_TOKENS.victoryOutros[v].phrase.length;
-      for (let i = 1; i < phrase; i++) expect(byTime[i].volume).toBeLessThanOrEqual(byTime[i - 1].volume);
+      for (const c of out) expect(IN_KEY.has(pc(c))).toBe(true);
+      const phrase = [...out].sort((a, b) => a.delayMs - b.delayMs).slice(0, AUDIO_TOKENS.victoryOutros[v].phrase.length);
+      // Owner 2026-12-18: v1 only got quieter and went down, and felt sleepy. The loudest note is the peak, not the first.
+      const peak = phrase.findIndex((c) => c.volume === Math.max(...phrase.map((p) => p.volume)));
+      expect(peak).toBeGreaterThan(0);
+      expect(peak).toBeLessThan(phrase.length - 1);
+      // Faster than v1 (620–820 ms between notes).
+      for (let i = 1; i < phrase.length; i++) expect(phrase[i].delayMs - phrase[i - 1].delayMs).toBeLessThanOrEqual(600);
       // Never louder than a locked-in note, so it cannot jump out at the end of a level.
-      expect(byTime[0].volume).toBeLessThanOrEqual(C.snap);
+      for (const c of out) expect(c.volume).toBeLessThanOrEqual(C.snap);
     }
   });
 
-  test('the chord closes the outro on C, G, B♭ and D', () => {
-    const out = victoryCues(0);
-    const last4 = [...out].sort((a, b) => a.delayMs - b.delayMs).slice(-4);
-    expect(last4.map((c) => ((semis(c) % 12) + 12) % 12).sort((a, b) => a - b)).toEqual([0, 2, 7, 10]);
+  test('every outro ends at home: its last sounds make a C minor chord (C, E♭, G)', () => {
+    for (let v = 0; v < AUDIO_TOKENS.victoryOutros.length; v++) {
+      const byTime = [...victoryCues(v)].sort((a, b) => a.delayMs - b.delayMs);
+      const lastAt = byTime[byTime.length - 1].delayMs;
+      const ending = new Set(byTime.filter((c) => lastAt - c.delayMs <= 700).map(pc));
+      expect(ending.has(0) && ending.has(3) && ending.has(7)).toBe(true);
+    }
+  });
+
+  test('the sigh holds its chord on F (sus4) before it resolves to E♭', () => {
+    const byTime = [...victoryCues(0)].sort((a, b) => a.delayMs - b.delayMs);
+    const f = byTime.findIndex((c) => pc(c) === 5);
+    let eb = -1;
+    byTime.forEach((c, i) => { if (pc(c) === 3) eb = i; });
+    expect(f).toBeGreaterThan(-1);
+    expect(byTime[eb].delayMs - byTime[f].delayMs).toBeGreaterThanOrEqual(400);
   });
 
   test('variants wrap round', () => {

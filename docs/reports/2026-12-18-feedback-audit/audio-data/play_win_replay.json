@@ -1,0 +1,192 @@
+[
+  {
+    "t": 16,
+    "kind": "sfx.play",
+    "cues": [
+      {
+        "key": "kalimba-ring",
+        "vol": 0.8,
+        "rate": 1,
+        "delayMs": 0
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.24,
+        "rate": 1,
+        "delayMs": 380
+      }
+    ]
+  },
+  {
+    "t": 20,
+    "kind": "webaudio.start",
+    "rate": 1.122,
+    "durMs": 2306
+  },
+  {
+    "t": 36,
+    "kind": "sfx.play",
+    "cues": [
+      {
+        "key": "kalimba-ring",
+        "vol": 0.8,
+        "rate": 1.189,
+        "delayMs": 0
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.24,
+        "rate": 1.189,
+        "delayMs": 380
+      }
+    ]
+  },
+  {
+    "t": 432,
+    "kind": "webaudio.start",
+    "rate": 1.122,
+    "durMs": 2306
+  },
+  {
+    "t": 445,
+    "kind": "webaudio.start",
+    "rate": 0.891,
+    "durMs": 2431
+  },
+  {
+    "t": 1376,
+    "kind": "music.duck",
+    "level": 0.55,
+    "holdMs": 5000
+  },
+  {
+    "t": 1376,
+    "kind": "sfx.play",
+    "cues": [
+      {
+        "key": "kalimba-ring",
+        "vol": 0.75,
+        "rate": 1.498,
+        "delayMs": 0
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.675,
+        "rate": 1.335,
+        "delayMs": 620
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.622,
+        "rate": 1.189,
+        "delayMs": 1240
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.57,
+        "rate": 1.122,
+        "delayMs": 1860
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.3,
+        "rate": 0.5,
+        "delayMs": 2640
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.247,
+        "rate": 0.749,
+        "delayMs": 2690
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.217,
+        "rate": 0.891,
+        "delayMs": 2740
+      },
+      {
+        "key": "kalimba-ring",
+        "vol": 0.195,
+        "rate": 1.122,
+        "delayMs": 2790
+      }
+    ]
+  },
+  {
+    "t": 1377,
+    "kind": "webaudio.start",
+    "rate": 1,
+    "durMs": 1217
+  },
+  {
+    "t": 1570,
+    "kind": "ACTION",
+    "name": "skipVictory"
+  },
+  {
+    "t": 1796,
+    "kind": "ACTION",
+    "name": "replay(resetLevel)"
+  },
+  {
+    "t": 1999,
+    "kind": "webaudio.start",
+    "rate": 1,
+    "durMs": 2431
+  },
+  {
+    "t": 2076,
+    "kind": "sfx.play",
+    "cues": [
+      {
+        "key": "swish",
+        "vol": 0.4,
+        "rate": 1,
+        "delayMs": 0
+      }
+    ]
+  },
+  {
+    "t": 2077,
+    "kind": "webaudio.start",
+    "rate": 0.999,
+    "durMs": 346
+  },
+  {
+    "t": 2624,
+    "kind": "webaudio.start",
+    "rate": 0.891,
+    "durMs": 2302
+  },
+  {
+    "t": 3241,
+    "kind": "webaudio.start",
+    "rate": 0.841,
+    "durMs": 2085
+  },
+  {
+    "t": 4031,
+    "kind": "webaudio.start",
+    "rate": 0.749,
+    "durMs": 2526
+  },
+  {
+    "t": 4074,
+    "kind": "webaudio.start",
+    "rate": 1.122,
+    "durMs": 1099
+  },
+  {
+    "t": 4119,
+    "kind": "webaudio.start",
+    "rate": 1,
+    "durMs": 2306
+  },
+  {
+    "t": 4174,
+    "kind": "webaudio.start",
+    "rate": 0.841,
+    "durMs": 2302
+  }
+]

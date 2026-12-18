@@ -71,9 +71,12 @@ test.each(['onLevelSelect', 'onNextLevel', 'onReset'] as const)('result action i
   const { hud, callbacks, calls } = setup();
   hud.setResult({ stars: 3, timeText: '0:02', best: null });
   hud.showWinModal();
-  const handlers = calls.filter(c => c.method === 'on' && c.args[0] === 'pointerup');
+  const upHandlers = calls.filter(c => c.method === 'on' && c.args[0] === 'pointerup').slice(-3);
   const index = ['onLevelSelect', 'onNextLevel', 'onReset'].indexOf(action);
-  (handlers[index].args[1] as () => void)();
+  const owner = upHandlers[index].owner;
+  const downHandler = calls.find(c => c.owner === owner && c.method === 'on' && c.args[0] === 'pointerdown')!;
+  (downHandler.args[1] as () => void)();
+  (upHandlers[index].args[1] as () => void)();
   expect(callbacks[action]).toHaveBeenCalledOnce();
 });
 

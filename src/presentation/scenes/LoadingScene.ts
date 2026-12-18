@@ -22,6 +22,7 @@ import { LEGAL_VERSION } from '../legal/legalVersion.ts';
 import { closeLegalAcceptance, isLegalAcceptanceOpen, openLegalAcceptance } from '../legal/legalAcceptance.ts';
 import { isLegalDocumentOpen } from '../legal/legalViewer.ts';
 import { createPrimaryButtonImage } from '../menu/menuButtons.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 
 // Stays up at least this long even when everything is loaded. The bar then
 // runs, hesitates and runs again (see `pacedProgress`), which reads as real work and a smooth game.
@@ -187,18 +188,22 @@ export class LoadingScene extends Phaser.Scene {
       color: '#22145A',
     }).setOrigin(0.5).setDepth(6);
     face.setInteractive({ useHandCursor: true });
-    face.on('pointerdown', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
-      event.stopPropagation();
-      if (this.leaving) return;
-      const { choices, offered } = privacyServices(this);
-      openLegalAcceptance(() => {
-        if (!choices || this.leaving) return;
-        choices.set(Object.fromEntries(offered.map(purpose => [purpose, true])));
-        choices.acceptLegal(LEGAL_VERSION);
-        face.disableInteractive();
-        label.setVisible(false);
-        this.leave();
-      }, offered);
+    bindPress(this, face, {
+      target: [face, label],
+      dy: 3,
+      stopPropagation: true,
+      onConfirm: () => {
+        if (this.leaving) return;
+        const { choices, offered } = privacyServices(this);
+        openLegalAcceptance(() => {
+          if (!choices || this.leaving) return;
+          choices.set(Object.fromEntries(offered.map(purpose => [purpose, true])));
+          choices.acceptLegal(LEGAL_VERSION);
+          face.disableInteractive();
+          label.setVisible(false);
+          this.leave();
+        }, offered);
+      },
     });
   }
 

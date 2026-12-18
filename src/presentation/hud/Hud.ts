@@ -33,7 +33,7 @@ import {
   victoryCardTop,
   type VictoryPlan,
 } from '../feedback/victorySequence.ts';
-import { playUiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { cjkWordWrapCallback } from '../../engine/core/viewport/cjkWrap.ts';
 import { starTexture } from '../sky/starTexture.ts';
 import type { ResultCardModel } from './resultCardModel.ts';
@@ -151,10 +151,12 @@ export class Hud {
       .setInteractive({ useHandCursor: true });
     // This button opens the pause dialog (PlayScene `onMenu`), so it shows pause, not back.
     const menuIcon = this.scene.add.image(0, 0, TEXTURE_KEYS.iconPause).setScale(1.25);
-    menuBtn.on('pointerdown', () => {
-      this.animateButtonTap(menuBtn, () => this.callbacks.onMenu());
-    });
     this.menuButton.add([menuBtn, menuIcon]);
+    bindPress(this.scene, menuBtn, {
+      target: this.menuButton,
+      cue: null,
+      onConfirm: () => this.callbacks.onMenu(),
+    });
 
     // 2. Dòng phụ Chương 24px, căn giữa header cùng hàng với hai nút tròn (x=360).
     // Màn chơi không còn tiêu đề riêng.
@@ -178,11 +180,11 @@ export class Hud {
       .setInteractive({ useHandCursor: true });
     this.targetIcon = this.scene.add.image(0, 0, TEXTURE_KEYS.iconEyeOpen);
 
-    targetBtnBase.on('pointerdown', () => {
-      playUiCue(this.scene, 'tap');
-      this.animateButtonTap(targetBtnBase, () => this.callbacks.onToggleTarget());
-    });
     this.targetButton.add([targetBtnBase, this.targetIcon]);
+    bindPress(this.scene, targetBtnBase, {
+      target: this.targetButton,
+      onConfirm: () => this.callbacks.onToggleTarget(),
+    });
     // Eye (target preview) retired: the dashed outline always shows the goal. Kept in code, hidden and inert.
     targetBtnBase.disableInteractive();
     this.targetButton.setVisible(false);
@@ -212,10 +214,12 @@ export class Hud {
       })
       .setOrigin(0.5);
 
-    resetBtnBase.on('pointerdown', () => {
-      this.animateButtonTap(resetBtnBase, () => this.callbacks.onReset());
-    });
     this.resetContainer.add([resetBtnBase, resetIcon, resetLabel]);
+    bindPress(this.scene, resetBtnBase, {
+      target: this.resetContainer,
+      cue: null,
+      onConfirm: () => this.callbacks.onReset(),
+    });
 
     // B. Nút Xoay tròn 112px (chỉ hiện ở Chương 3)
     this.rotateContainer = this.scene.add
@@ -235,10 +239,12 @@ export class Hud {
       })
       .setOrigin(0.5);
 
-    this.rotateBtnBase.on('pointerdown', () => {
-      this.animateButtonTap(this.rotateBtnBase, () => this.callbacks.onRotate());
-    });
     this.rotateContainer.add([this.rotateBtnBase, this.rotateIcon, this.rotateLabel]);
+    bindPress(this.scene, this.rotateBtnBase, {
+      target: this.rotateContainer,
+      cue: null,
+      onConfirm: () => this.callbacks.onRotate(),
+    });
 
     this.rotateAllowed = rotationChapter;
     if (!rotationChapter) {
@@ -351,14 +357,15 @@ export class Hud {
     const innerLeft = cx - (btn.selectW + btn.gap + btn.nextW) / 2;
     const nextX = innerLeft + btn.selectW + btn.gap;
 
+    const selectGroup = this.scene.add.container(innerLeft + btn.selectW / 2, btnTop + btnH / 2);
     const selectBtnBg = this.scene.add.graphics();
     selectBtnBg.fillStyle(0x0a0a28, 0.5);
-    selectBtnBg.fillRoundedRect(innerLeft, btnTop, btn.selectW, btnH, btnH / 2);
+    selectBtnBg.fillRoundedRect(-btn.selectW / 2, -btnH / 2, btn.selectW, btnH, btnH / 2);
     selectBtnBg.lineStyle(4, COLOR_NUMBERS.icePrimary, 1);
-    selectBtnBg.strokeRoundedRect(innerLeft, btnTop, btn.selectW, btnH, btnH / 2);
+    selectBtnBg.strokeRoundedRect(-btn.selectW / 2, -btnH / 2, btn.selectW, btnH, btnH / 2);
 
     const selectBtn = this.scene.add
-      .text(innerLeft + btn.selectW / 2, btnTop + btnH / 2, victoryLabels.levelSelect, {
+      .text(0, 0, victoryLabels.levelSelect, {
         fontFamily: TYPO_TOKENS.fontFamily.sans,
         fontSize: '28px',
         fontStyle: 'bold',
@@ -366,21 +373,31 @@ export class Hud {
       })
       .setOrigin(0.5);
     const selectHit = this.scene.add
-      .zone(innerLeft, btnTop, btn.selectW, btnH)
-      .setOrigin(0, 0)
+      .zone(0, 0, btn.selectW, btnH)
       .setInteractive({ useHandCursor: true });
-    selectHit.on('pointerup', () => {
-      playUiCue(this.scene, 'tap');
-      this.callbacks.onLevelSelect();
+    selectGroup.add([selectBtnBg, selectBtn, selectHit]);
+    bindPress(this.scene, selectHit, {
+      target: selectGroup,
+      dy: 2,
+      canConfirm: () => !this.winCollapsing,
+      onConfirm: () => {
+        if (this.winCollapsing) return;
+        this.callbacks.onLevelSelect();
+      },
     });
 
     // Gold button with the mockup's hard bottom shadow (0 4px 0 #B87514).
-    const nextBtnBg = this.scene.add.container(0, 0, [
-      this.scene.add.graphics().fillStyle(0xb87514, 1).fillRoundedRect(nextX, btnTop + 7, btn.nextW, btnH, btnH / 2),
-      this.scene.add.image(nextX, btnTop, TEXTURE_KEYS.victoryNextButton).setOrigin(0, 0).setDisplaySize(btn.nextW, btnH),
-    ]);
+    const nextGroup = this.scene.add.container(nextX + btn.nextW / 2, btnTop + btnH / 2);
+    const nextShadow = this.scene.add
+      .graphics()
+      .fillStyle(0xb87514, 1)
+      .fillRoundedRect(-btn.nextW / 2, -btnH / 2 + 7, btn.nextW, btnH, btnH / 2);
+    const nextFace = this.scene.add
+      .image(0, 0, TEXTURE_KEYS.victoryNextButton)
+      .setOrigin(0.5, 0.5)
+      .setDisplaySize(btn.nextW, btnH);
     const nextBtn = this.scene.add
-      .text(nextX + btn.nextW / 2, btnTop + btnH / 2, victoryLabels.next, {
+      .text(0, 0, victoryLabels.next, {
         fontFamily: TYPO_TOKENS.fontFamily.sans,
         fontSize: '30px',
         fontStyle: 'bold',
@@ -388,20 +405,25 @@ export class Hud {
       })
       .setOrigin(0.5);
     const nextHit = this.scene.add
-      .zone(nextX, btnTop, btn.nextW, btnH)
-      .setOrigin(0, 0)
+      .zone(0, 0, btn.nextW, btnH)
       .setInteractive({ useHandCursor: true });
-    nextHit.on('pointerup', () => {
-      if (this.winCollapsing) return;
-      playUiCue(this.scene, 'tap');
-      // The card draws in like the glass pieces did, then the next level takes over.
-      this.collapseWinCard(() => this.callbacks.onNextLevel());
+    nextGroup.add([nextShadow, nextFace, nextBtn, nextHit]);
+    bindPress(this.scene, nextHit, {
+      target: nextGroup,
+      dy: 3,
+      canConfirm: () => !this.winCollapsing,
+      onConfirm: () => {
+        if (this.winCollapsing) return;
+        // The card draws in like the glass pieces did, then the next level takes over.
+        this.collapseWinCard(() => this.callbacks.onNextLevel());
+      },
     });
 
     // Replay: a quiet text link under the buttons; it resets the level like the Reset button.
     const replayY = card.y + o.replay;
+    const replayGroup = this.scene.add.container(cx, replayY);
     const replayText = this.scene.add
-      .text(0, replayY, t('victory_replay'), {
+      .text(0, 0, t('victory_replay'), {
         fontFamily: TYPO_TOKENS.fontFamily.sans,
         fontSize: '24px',
         fontStyle: 'bold',
@@ -410,17 +432,20 @@ export class Hud {
       .setOrigin(0, 0.5);
     const replayIconSize = 26;
     const replayW = replayIconSize + 11 + replayText.width;
-    const replayLeft = cx - replayW / 2;
-    replayText.setX(replayLeft + replayIconSize + 11);
+    replayText.setX(-replayW / 2 + replayIconSize + 11);
     const replayIcon = this.scene.add.graphics();
-    drawReplayIcon(replayIcon, replayLeft + replayIconSize / 2, replayY, replayIconSize, 0xd6e4ff);
+    drawReplayIcon(replayIcon, -replayW / 2 + replayIconSize / 2, 0, replayIconSize, 0xd6e4ff);
     const replayHit = this.scene.add
-      .zone(cx, replayY, Math.max(LAYOUT_TOKENS.buttonSizes.minTouchArea, replayW + 40), 64)
+      .zone(0, 0, Math.max(LAYOUT_TOKENS.buttonSizes.minTouchArea, replayW + 40), 84)
       .setInteractive({ useHandCursor: true });
-    replayHit.on('pointerup', () => {
-      if (this.winCollapsing) return;
-      playUiCue(this.scene, 'tap');
-      this.callbacks.onReset();
+    replayGroup.add([replayIcon, replayText, replayHit]);
+    bindPress(this.scene, replayHit, {
+      target: replayGroup,
+      canConfirm: () => !this.winCollapsing,
+      onConfirm: () => {
+        if (this.winCollapsing) return;
+        this.callbacks.onReset();
+      },
     });
 
     // One wrapper at (0, 0) for the stars and pills: the reveal timeline poses only the wrapper,
@@ -438,7 +463,7 @@ export class Hud {
 
     const group1 = [cardFrame, cardSurface, winTitle];
     const group2 = [this.winVerseText, winResult];
-    const group3 = [selectBtnBg, selectBtn, nextBtnBg, nextBtn, replayIcon, replayText];
+    const group3 = [selectGroup, nextGroup, replayGroup];
 
     this.winItems = [group1, group2, group3];
 
@@ -449,28 +474,10 @@ export class Hud {
       winTitle,
       winResult,
       this.winVerseText,
-      selectBtnBg,
-      selectBtn,
-      selectHit,
-      nextBtnBg,
-      nextBtn,
-      nextHit,
-      replayIcon,
-      replayText,
-      replayHit,
+      selectGroup,
+      nextGroup,
+      replayGroup,
     ]);
-  }
-
-  private animateButtonTap(target: Phaser.GameObjects.GameObject, onComplete: () => void): void {
-    this.scene.tweens.add({
-      targets: target,
-      scaleX: 0.94,
-      scaleY: 0.94,
-      duration: 80,
-      yoyo: true,
-      ease: 'Cubic.easeOut',
-      onComplete,
-    });
   }
 
   public update(snapshot: PlayViewSnapshot): void {

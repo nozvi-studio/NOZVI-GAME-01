@@ -7,11 +7,20 @@ export type AudioCue = {
   phrase?: boolean;
 };
 
+export type SfxPlayConfig = {
+  rate: number;
+  volume: number;
+  /** True for composed phrase / scheduled cues that cancelScheduled() should fade out. */
+  phrase?: boolean;
+};
+
 export type SfxDriver = {
   isLocked(): boolean;
   has(key: string): boolean;
   /** Starts the sound and returns its length in ms (0 if unknown) */
-  play(key: string, config: { rate: number; volume: number }): number;
+  play(key: string, config: SfxPlayConfig): number;
+  /** Fades out already-started phrase voices over `fadeMs` ms, leaving ordinary cues untouched. */
+  fadeOutPhrases?(fadeMs: number): void;
 };
 
 export type SfxEnv = {
@@ -31,6 +40,9 @@ export interface SfxPort {
   /** True when a played cue would actually be heard: the setting is on and there is a driver to play it. */
   isEnabled(): boolean;
 }
+
+/** How long cancelScheduled() takes to fade out phrase voices that already started. */
+const CANCEL_FADE_MS = 120;
 
 /** Sound effects are decoration: every failure is swallowed (spec G §2.2, §6). */
 export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOptions): SfxPort {
@@ -64,7 +76,10 @@ export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOption
       const last = lastStart.get(cue.key);
       if (!composed && last !== undefined && now - last < opts.repeatGapMs) return;
       if (voiceEnds.length >= opts.maxVoices) return;
-      const lengthMs = driver.play(cue.key, { rate: cue.rate, volume: cue.volume * opts.volume });
+      const config: SfxPlayConfig = composed
+        ? { rate: cue.rate, volume: cue.volume * opts.volume, phrase: true }
+        : { rate: cue.rate, volume: cue.volume * opts.volume };
+      const lengthMs = driver.play(cue.key, config);
       if (!composed) lastStart.set(cue.key, now);
       voiceEnds.push(now + Math.max(0, lengthMs));
     } catch {
@@ -95,6 +110,11 @@ export function createSfx(driver: SfxDriver | null, env: SfxEnv, opts: SfxOption
     cancelScheduled() {
       for (const id of pending) env.clearTimeout(id);
       pending.clear();
+      try {
+        driver?.fadeOutPhrases?.(CANCEL_FADE_MS);
+      } catch {
+        // Sound effects are decoration: never throw.
+      }
     },
 
     setEnabled(on) {

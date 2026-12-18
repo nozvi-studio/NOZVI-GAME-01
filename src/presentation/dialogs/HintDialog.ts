@@ -3,6 +3,7 @@ import { COLOR_NUMBERS, COLOR_TOKENS, TYPO_TOKENS } from '../designTokens.ts';
 import { designViewBounds } from '../../engine/core/viewport/designViewport.ts';
 import { t } from '../i18n.ts';
 import { playUiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { createDialogPanelInput } from './dialogInput.ts';
 
 export type HintCallbacks = {
@@ -18,6 +19,7 @@ export class HintDialog {
   private container?: Phaser.GameObjects.Container;
   private status?: Phaser.GameObjects.Text;
   private watchButton?: Phaser.GameObjects.Container;
+  private watchZone?: Phaser.GameObjects.Zone;
 
   constructor(scene: Phaser.Scene, callbacks: HintCallbacks) {
     this.scene = scene;
@@ -86,15 +88,18 @@ export class HintDialog {
       this.status?.setText('');
       this.callbacks.onWatch();
     });
-    this.watchButton = watch;
+    this.watchButton = watch.container;
+    this.watchZone = watch.zone;
     const cancel = this.makeButton(0, modalH / 2 - 58, btnW, 72, t('btn_cancel'), false, () => this.cancel());
 
-    container.add([backdrop, panel, panelInput, title, body, this.status, watch, cancel]);
+    container.add([backdrop, panel, panelInput, title, body, this.status, watch.container, cancel.container]);
   }
 
   /** While the ad loads: dim Watch and show a pending mark, so a tap is not met with silence. */
   public setLoading(on: boolean): void {
     this.watchButton?.setAlpha(on ? 0.5 : 1);
+    if (on) this.watchZone?.disableInteractive();
+    else this.watchZone?.setInteractive({ useHandCursor: true });
     this.status?.setColor(on ? COLOR_TOKENS.text.primary : '#FFA8A8').setText(on ? '...' : '');
   }
 
@@ -104,10 +109,13 @@ export class HintDialog {
   }
 
   public close(): void {
-    this.container?.destroy();
+    if (!this.container) return;
+    playUiCue(this.scene, 'close');
+    this.container.destroy();
     this.container = undefined;
     this.status = undefined;
     this.watchButton = undefined;
+    this.watchZone = undefined;
   }
 
   public isOpen(): boolean {
@@ -127,7 +135,7 @@ export class HintDialog {
     label: string,
     primary: boolean,
     onTap: () => void
-  ): Phaser.GameObjects.Container {
+  ): { container: Phaser.GameObjects.Container; zone: Phaser.GameObjects.Zone } {
     const button = this.scene.add.container(x, y);
     const face = this.scene.add.graphics();
     if (primary) {
@@ -155,12 +163,13 @@ export class HintDialog {
         wordWrap: { width: w - 40, useAdvancedWrap: true },
       })
       .setOrigin(0.5);
-    const zone = this.scene.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
-    zone.on('pointerup', () => {
-      playUiCue(this.scene, 'tap');
-      onTap();
+    const zone = this.scene.add.zone(0, 0, w, Math.max(h, 84)).setInteractive({ useHandCursor: true });
+    bindPress(this.scene, zone, {
+      target: button,
+      dy: primary ? 5 : 4,
+      onConfirm: onTap,
     });
     button.add([face, text, zone]);
-    return button;
+    return { container: button, zone };
   }
 }

@@ -23,6 +23,7 @@ import { applySteps, orderByDistance } from '../transitions/choreography.ts';
 import type { Parts, Poseable } from '../transitions/choreography.ts';
 import { MAP_OUT_TO_MENU, MAP_OUT_TO_PLAY, MAP_SPECIAL, mapIn } from '../transitions/routes.ts';
 import { playUiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { resolveGalaxyTheme, nodeAccent, teaserChapters } from '../galaxy/galaxyTheme.ts';
 import { chapterRoman } from '../../content/chapters.ts';
 import { ChapterEndlessGate } from '../galaxy/chapterEndlessGate.ts';
@@ -327,14 +328,16 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
     }
 
     // Nút Menu tròn 80px (Vùng chạm 96px, chuẩn 1dp = 2px)
+    const backContainer = this.add.container(56, top + 56);
     const backBtn = this.add
-      .image(56, top + 56, TEXTURE_KEYS.btnCircle80)
+      .image(0, 0, TEXTURE_KEYS.btnCircle80)
       .setSize(96, 96)
       .setInteractive({ useHandCursor: true });
-    const backIcon = this.add.image(56, top + 56, TEXTURE_KEYS.iconMenuBack).setScale(1.25);
-    backBtn.on('pointerup', () => {
-      playUiCue(this, 'tap');
-      this.goToMenu();
+    const backIcon = this.add.image(0, 0, TEXTURE_KEYS.iconMenuBack).setScale(1.25);
+    backContainer.add([backBtn, backIcon]);
+    bindPress(this, backBtn, {
+      target: backContainer,
+      onConfirm: () => this.goToMenu(),
     });
 
     // Tiêu đề trang 32px serif
@@ -370,7 +373,7 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
     // The wider star pill pushes the title off centre: sit it between the back button and the pill.
     headerTitle.setX((112 + progressPill.x - pillW / 2) / 2);
 
-    this.headerContainer.add([headerBg, backBtn, backIcon, headerTitle, progressPill]);
+    this.headerContainer.add([headerBg, backContainer, headerTitle, progressPill]);
   }
 
   private buildConstellation(completedLevels: readonly string[]): NodeInfo | null {
@@ -561,7 +564,8 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
       const nodeContainer = this.add.container(node.x, node.y);
       const nodeTheme = resolveGalaxyTheme(node.chapter);
       const bodyState = node.state === 'completed' ? 'completed' : node.state === 'current' ? 'current' : 'locked';
-      nodeContainer.add(createGalaxyNodeBody(this, bodyState, nodeAccent(nodeTheme, node.id)));
+      const nodeBody = createGalaxyNodeBody(this, bodyState, nodeAccent(nodeTheme, node.id));
+      nodeContainer.add(nodeBody);
       if (node.state === 'current') this.addCurrentNodePulse(nodeContainer, nodeAccent(nodeTheme, node.id));
 
       // Vùng chạm 96x96px, tách khỏi phần hiển thị
@@ -569,6 +573,29 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
         .zone(0, 0, 96, 96)
         .setInteractive({ useHandCursor: node.state !== 'locked' });
       nodeContainer.add(nodeSprite);
+
+      const canConfirmNode = () => !this.dragged && !this.celebrating && node.y <= this.revealLimitY - 40;
+      const onNodeTap = () => {
+        if (!canConfirmNode()) return;
+        if (node.state === 'locked') {
+          playUiCue(this, 'locked');
+          this.showToast(t('toast_level_locked', { id: node.id }));
+        } else if (!node.available) {
+          playUiCue(this, 'locked');
+          this.showToast(t('toast_level_polishing', { id: node.id }));
+        } else {
+          playUiCue(this, 'node');
+          this.tappedIndex = this.nodeViews.findIndex((v) => v.info.id === node.id);
+          director.go(this, 'PlayScene', {
+            levelId: node.id,
+            mode: this.mode,
+            previewCompletedThrough: this.previewCompletedThrough,
+          }, {
+            route: 'map-to-play',
+            origin: { x: node.x, y: node.y + this.mapContainer.y },
+          });
+        }
+      };
 
       const caption = (color: string, alpha = 1): Phaser.GameObjects.Text => this.add
         .text(0, NODE_LABEL_Y, node.id, {
@@ -631,7 +658,16 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
             fontStyle: 'bold',
           })
           .setOrigin(0.5);
-        bubble.add([bubbleBg, bubbleText]);
+        const bubbleHit = this.add
+          .zone(0, 0, Math.max(bubbleW, 84), Math.max(bubbleH, 84))
+          .setInteractive({ useHandCursor: true });
+        bindPress(this, bubbleHit, {
+          target: bubble,
+          cue: null,
+          canConfirm: canConfirmNode,
+          onConfirm: onNodeTap,
+        });
+        bubble.add([bubbleBg, bubbleText, bubbleHit]);
         nodeContainer.add(bubble);
 
         if (!isReducedMotion()) {
@@ -662,26 +698,11 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
       }
 
       // Xử lý sự kiện chạm
-      nodeSprite.on('pointerup', () => {
-        if (this.dragged || this.celebrating || node.y > this.revealLimitY - 40) return;
-        if (node.state === 'locked') {
-          playUiCue(this, 'locked');
-          this.showToast(t('toast_level_locked', { id: node.id }));
-        } else if (!node.available) {
-          playUiCue(this, 'locked');
-          this.showToast(t('toast_level_polishing', { id: node.id }));
-        } else {
-          playUiCue(this, 'node');
-          this.tappedIndex = this.nodeViews.findIndex((v) => v.info.id === node.id);
-          director.go(this, 'PlayScene', {
-            levelId: node.id,
-            mode: this.mode,
-            previewCompletedThrough: this.previewCompletedThrough,
-          }, {
-            route: 'map-to-play',
-            origin: { x: node.x, y: node.y + this.mapContainer.y },
-          });
-        }
+      bindPress(this, nodeSprite, {
+        target: nodeBody,
+        cue: null,
+        canConfirm: canConfirmNode,
+        onConfirm: onNodeTap,
       });
 
       this.mapContainer.add(nodeContainer);

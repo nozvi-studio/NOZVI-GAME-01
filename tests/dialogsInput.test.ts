@@ -58,7 +58,8 @@ describe.each(['pause', 'settings'] as const)('%s dialog input boundary', (kind)
 it('makes the full pause buttons touchable with comfortable gaps', () => {
   const ui = setup();
   ui.pause.open();
-  const buttons = ui.root().children.filter(i => i.kind === 'container');
+  const card = ui.root().children.find(i => i.kind === 'container')!;
+  const buttons = card.children.filter(i => i.kind === 'container');
   expect(buttons).toHaveLength(3);
   const zones = buttons.map(b => b.children.find(i => i.interactive)!);
   // Resume stands alone at full width; restart and level select share the row under it.
@@ -92,9 +93,8 @@ it('toggles from the label-side of a settings row and opens the language picker 
   expect(ui.repo.read().progress.settings.music).toBe(false);
   const current = ui.items.find(i => i.text === 'English')!;
   ui.tap(current.x + 29, current.y);
-  const row = ui.items.find(i => i.text === 'Português')!;
-  const zone = ui.items.find(i => i.kind === 'zone' && i.interactive && i.y === row.y)!;
-  zone.handlers.get('pointerdown')!();
+  const rowContainer = ui.items.find(i => i.kind === 'container' && i.children.some(c => c.text === 'Português'))!;
+  ui.tap(rowContainer.x, rowContainer.y);
   expect(getLocale()).toBe('pt-BR');
 });
 

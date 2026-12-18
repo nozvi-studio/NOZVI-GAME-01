@@ -20,6 +20,7 @@ import { applySteps } from '../transitions/choreography.ts';
 import type { Parts } from '../transitions/choreography.ts';
 import { MENU_OUT_TO_MAP, MENU_OUT_TO_PLAY, MENU_SPECIAL, menuIn } from '../transitions/routes.ts';
 import { playUiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { CHAPTER_ONE_HERO_SCALE, DualJewelEmblem } from '../menu/DualJewelEmblem.ts';
 import { MENU_K, createPrimaryButtonImage, drawGear, drawGlassPanel } from '../menu/menuButtons.ts';
 import { strokeDiamond } from '../menu/diamondMotif.ts';
@@ -40,6 +41,8 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
   readonly directorKey = 'MenuScene' as const;
   private progressRepo!: ProgressRepository;
   private emblem!: MenuEmblem;
+  /** Emblem size at rest; the tap pulse always starts from it, so rapid taps never ratchet it up. */
+  private emblemRestScale = 1;
   /** Dev-only theme override from ?chapter=N. */
   private previewChapter?: number;
   private uiContainer!: Phaser.GameObjects.Container;
@@ -66,6 +69,7 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
   private blockOffsetY = 0;
   private layout!: MenuLayout;
   private safe = { top: 0, right: 0, bottom: 0, left: 0 };
+  private activeDialog?: { isOpen(): boolean };
   private ambientMotes: Array<{ graphics: Phaser.GameObjects.Image; angle: number; dist: number; speed: number; yOffset: number }> = [];
 
   constructor() {
@@ -95,6 +99,7 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
 
     const view = designViewBounds(this);
     this.safe = designSafeArea(this);
+    this.activeDialog = undefined;
     this.blockOffsetY = 0;
     this.layout = computeMenuLayout(view.height, this.safe.top, this.safe.bottom);
 
@@ -114,7 +119,8 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
       ? new ChapterHeroEmblem(this, 360, this.layout.emblemY, heroKind, theme.colors.accent)
       : new DualJewelEmblem(this, 360, this.layout.emblemY, heroChapterOne ? theme.colors.accent : undefined);
     const emblemBaseScale = heroStatic ? CHAPTER_ONE_HERO_SCALE : 1.35;
-    this.emblem.graphics().forEach(graphic => graphic.setScale(emblemBaseScale * this.layout.emblemScale));
+    this.emblemRestScale = emblemBaseScale * this.layout.emblemScale;
+    this.emblem.graphics().forEach(graphic => graphic.setScale(this.emblemRestScale));
     this.setupAmbientMotes(theme);
     this.setupEmblemInteraction(theme);
 
@@ -174,15 +180,15 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
       .setOrigin(0.5);
 
     const langHitZone = this.add
-      .zone(0, 0, pillW, pillH)
+      .zone(0, 0, Math.max(pillW, 84), Math.max(pillH, 84))
       .setInteractive({ useHandCursor: true });
-    langHitZone.on('pointerdown', () => {
-      new LanguageSelectDialog(this, () => {
-        this.buildMainMenu(completedLevels);
-      }).open();
-    });
 
     this.langPillContainer = this.add.container(pillX, topY, [langPillBg, globeIcon, langCodeText, langHitZone]);
+    bindPress(this, langHitZone, {
+      target: this.langPillContainer,
+      cue: null,
+      onConfirm: () => this.openLanguageSelect(completedLevels),
+    });
 
     // Nút Cài đặt: vòng tròn 44 px, viền accent, bánh răng trắng 22 px
     const gearD = 44 * K;
@@ -195,8 +201,10 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
     drawGear(settingsIcon, 22 * K);
     const settingsBtn = this.add.zone(0, 0, 96, 96).setInteractive({ useHandCursor: true });
     this.settingsButton = this.add.container(720 - 16 * K - gearD / 2, topY + 3, [settingsBg, settingsIcon, settingsBtn]);
-    settingsBtn.on('pointerdown', () => {
-      this.animateButtonTap(this.settingsButton, () => this.openSettings());
+    bindPress(this, settingsBtn, {
+      target: this.settingsButton,
+      cue: null,
+      onConfirm: () => this.openSettings(),
     });
 
     // -------------------------------------------------------------
@@ -239,36 +247,19 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
       .setOrigin(0.5);
 
     const btnZone = this.add
-      .zone(0, 0, btnWidth, btnHeight)
+      .zone(0, 0, btnWidth, Math.max(btnHeight, 84))
       .setInteractive({ useHandCursor: true });
 
-    btnZone.on('pointerdown', () => {
-      playUiCue(this, 'tap');
-      primaryBtnContainer.y = btnY + 4;
-      primaryBtnContainer.setScale(0.97);
-    });
-
-    btnZone.on('pointerup', () => {
-      btnZone.disableInteractive();
-      this.tweens.add({
-        targets: primaryBtnContainer,
-        y: btnY,
-        scaleX: 1,
-        scaleY: 1,
-        duration: 90,
-        ease: 'Back.easeOut',
-        onComplete: () => {
-          director.go(this, 'PlayScene', { levelId: targetLevel.id }, {
-            route: 'menu-to-play',
-            origin: { x: btnX, y: btnY },
-          });
-        },
-      });
-    });
-
-    btnZone.on('pointerout', () => {
-      primaryBtnContainer.y = btnY;
-      primaryBtnContainer.setScale(1);
+    bindPress(this, btnZone, {
+      target: primaryBtnContainer,
+      dy: 4,
+      onConfirm: () => {
+        btnZone.disableInteractive();
+        director.go(this, 'PlayScene', { levelId: targetLevel.id }, {
+          route: 'menu-to-play',
+          origin: { x: btnX, y: btnY },
+        });
+      },
     });
 
     primaryBtnContainer.add([btnFace, mainBtnText, subBtnText, btnZone]);
@@ -294,33 +285,16 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
       .setOrigin(0.5);
 
     const secBtnZone = this.add
-      .zone(0, 0, btnWidth, secHeight)
+      .zone(0, 0, btnWidth, Math.max(secHeight, 84))
       .setInteractive({ useHandCursor: true });
 
-    secBtnZone.on('pointerdown', () => {
-      playUiCue(this, 'tap');
-      secBtnContainer.y = secBtnY + 3;
-      secBtnContainer.setScale(0.97);
-    });
-
-    secBtnZone.on('pointerup', () => {
-      secBtnZone.disableInteractive();
-      this.tweens.add({
-        targets: secBtnContainer,
-        y: secBtnY,
-        scaleX: 1,
-        scaleY: 1,
-        duration: 90,
-        ease: 'Back.easeOut',
-        onComplete: () => {
-          director.go(this, 'LevelSelectScene', {}, { route: 'menu-to-map' });
-        },
-      });
-    });
-
-    secBtnZone.on('pointerout', () => {
-      secBtnContainer.y = secBtnY;
-      secBtnContainer.setScale(1);
+    bindPress(this, secBtnZone, {
+      target: secBtnContainer,
+      dy: 3,
+      onConfirm: () => {
+        secBtnZone.disableInteractive();
+        director.go(this, 'LevelSelectScene', {}, { route: 'menu-to-map' });
+      },
     });
 
     secBtnContainer.add([secFace, secBtnText, secBtnZone]);
@@ -662,7 +636,9 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
    * Thiết lập tương tác chạm bụi sao & sóng lượng tử khi người chơi ấn vào bầu trời
    */
   private setupCosmicSkyInteractions(): void {
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      // Sky ripples only on open sky: over a button they would cover its press.
+      if (over.length > 0) return;
       this.spawnCosmicInteraction(pointer.worldX, pointer.worldY);
     });
 
@@ -771,19 +747,27 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
   }
 
   private openSettings(): void {
-    new SettingsDialog(this, this.progressRepo).open();
+    if (this.activeDialog?.isOpen()) return;
+    const dialog = new SettingsDialog(this, this.progressRepo, () => {
+      if (this.activeDialog === dialog) this.activeDialog = undefined;
+    });
+    this.activeDialog = dialog;
+    dialog.open();
   }
 
-  private animateButtonTap(target: Phaser.GameObjects.GameObject, onComplete: () => void): void {
-    this.tweens.add({
-      targets: target,
-      scaleX: 0.95,
-      scaleY: 0.95,
-      duration: 80,
-      yoyo: true,
-      ease: 'Cubic.easeOut',
-      onComplete,
-    });
+  private openLanguageSelect(completedLevels: readonly string[]): void {
+    if (this.activeDialog?.isOpen()) return;
+    const dialog = new LanguageSelectDialog(
+      this,
+      () => {
+        this.buildMainMenu(completedLevels);
+      },
+      () => {
+        if (this.activeDialog === dialog) this.activeDialog = undefined;
+      }
+    );
+    this.activeDialog = dialog;
+    dialog.open();
   }
 
   private transitionParts(): Parts {
@@ -933,15 +917,20 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
       playUiCue(this, 'tap');
       this.game?.events?.emit('ethereal:ripple', pointer.worldX, pointer.worldY, theme.colors.accent, 160);
 
-      // Nhịp thở đàn hồi nhẹ của biểu tượng
+      // Nhịp thở đàn hồi nhẹ của biểu tượng. Luôn tính từ kích thước gốc: trước đây '*=1.06' nhân lên
+      // từ kích thước đang phồng, nên chạm liên tục làm biểu tượng to dần và không thu về.
       const graphics = this.emblem.graphics();
+      const base = this.emblemRestScale;
+      this.tweens.killTweensOf(graphics);
+      graphics.forEach((g) => g.setScale(base));
       this.tweens.add({
         targets: graphics,
-        scaleX: '*=1.06',
-        scaleY: '*=1.06',
+        scaleX: base * 1.06,
+        scaleY: base * 1.06,
         duration: 220,
         yoyo: true,
         ease: 'Sine.easeOut',
+        onStop: () => graphics.forEach((g) => g.setScale(base)),
       });
     });
   }
