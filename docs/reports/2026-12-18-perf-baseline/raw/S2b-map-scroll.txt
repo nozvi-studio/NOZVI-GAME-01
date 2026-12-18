@@ -1,0 +1,28 @@
+== S2b-map-scroll (18 s) ==
+Total frames rendered: 280
+Janky frames: 280 (100.00%)
+Janky frames (legacy): 278 (99.29%)
+50th percentile: 38ms
+90th percentile: 46ms
+95th percentile: 48ms
+99th percentile: 53ms
+Number Missed Vsync: 0
+Number Slow UI thread: 92
+Number Slow bitmap uploads: 0
+Number Slow issue draw commands: 280
+Number Frame deadline missed: 280
+Number Frame deadline missed (legacy): 278
+50th gpu percentile: 13ms
+90th gpu percentile: 16ms
+95th gpu percentile: 17ms
+99th gpu percentile: 18ms
+   EGL mtrack   122047   122047        0        0   122047                           
+    GL mtrack   851112   851112        0        0   851112                           
+         Native Heap:    47108                          48584
+            Graphics:   973159                         973159
+           TOTAL PSS:  1157433            TOTAL RSS:  1354835       TOTAL SWAP PSS:       84
+  temperature: 390
+ 0.0  51M webview_zygote
+ 105 1.1G com.nozvi.mirror
+ 0.0  82M com.google.android.webview:webview_service
+ 139 429M com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:

@@ -18,8 +18,9 @@ import { Hud } from '../hud/Hud.ts';
 import { TimeBar } from '../hud/TimeBar.ts';
 import { TIME_BAR } from '../hud/timeBarModel.ts';
 import { applyDesignViewport, designSafeArea, designViewBounds } from '../../engine/core/viewport/designViewport.ts';
+import { cssPxToDesignUnits, readViewport } from '../../engine/core/viewport/viewport.ts';
 import {
-  computeLayout,
+  layoutWithBanner,
   pieceCenterCanvas,
   pieceHitbox,
   pieceRadiusPx,
@@ -45,15 +46,11 @@ import {
 import { adsServices } from '../adsServices.ts';
 import { TargetBadge } from '../board/TargetBadge.ts';
 import { t, getChapterTagline } from '../i18n.ts';
-import { LevelHintLabel } from '../hud/LevelHintLabel.ts';
 import { restoredCardModel, resultCardModel } from '../hud/resultCardModel.ts';
-import { hintController, hintTextKey } from '../hud/levelHints.ts';
 import { TutorialCoach } from '../tutorial/TutorialCoach.ts';
 import { tutorialSpot } from '../tutorial/tutorialGeometry.ts';
 import { createTutorial, createTutorialSeenStore } from '../../application/tutorial.ts';
 import type { TutorialAction, TutorialController } from '../../application/tutorial.ts';
-import { snappedCount } from '../feedback/audioCues.ts';
-import type { FtueController } from '../../application/ftue.ts';
 import { resolveVictoryVerse } from '../hud/hudText.ts';
 import { director } from '../transitions/director.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
@@ -82,7 +79,6 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   private loadFailed = false;
   private level!: Level;
   private mode: 'campaign' | 'harness' | 'endless' = 'campaign';
-  private hint: { controller: FtueController; label: LevelHintLabel } | null = null;
   private tutorial: { controller: TutorialController; coach: TutorialCoach } | null = null;
   /** `stepId:pieceId` of the step currently drawn, so the coach is redrawn only when the step changes. */
   private tutorialKey = '';
@@ -212,7 +208,6 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
 
     this.level = expandEquivalentAnchors(this.level);
 
-    this.hint = null;
     this.tutorial = null;
     this.tutorialKey = '';
     applyDesignViewport(this);
@@ -220,7 +215,16 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     // Hệ toạ độ thiết kế, không phải kích thước bộ đệm: camera zoom đã quy đổi.
     // Chiều cao chạy theo máy thật nên bố cục dọc giãn ra lấp kín màn hình.
     const view = designViewBounds(this);
-    const layout = computeLayout(view.width, view.height, designSafeArea(this));
+    // Banner at the bottom while playing (owner, 2026-12-18): the tray and buttons move up above it, only
+    // on screens tall enough to keep the 640x800 board; elsewhere the level plays without a banner.
+    const ads = adsServices(this);
+    const slotCss = this.mode === 'harness' ? 0 : ads.bannerSlotHeight();
+    const slot = slotCss > 0 ? cssPxToDesignUnits(slotCss, readViewport()) : 0;
+    const { layout, banner } = layoutWithBanner(view.width, view.height, designSafeArea(this), slot);
+    if (banner) {
+      ads.showBanner();
+      this.events.once('shutdown', () => ads.hideBanner());
+    }
     this.layout = layout;
 
     const progressRepo = createProgressRepository(
@@ -494,7 +498,6 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
       this.showTutorial(layout);
       if (!this.tutorial) {
         this.showLevelStartToast(layout);
-        this.showLevelHint(layout);
       }
     }
 
@@ -766,28 +769,6 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     }
     this.feedback.handle(feedbackEvents(prev, transition, this.level, subject), { silent });
     this.refreshView();
-    this.syncHint();
-  }
-
-  /** Gợi ý đầu màn tắt khi có mảnh khớp đầu tiên (hoặc khi thắng) */
-  private syncHint(): void {
-    if (!this.hint) return;
-    const state = this.controller.getPuzzleState();
-    if (snappedCount(state) > 0 || state.phase === 'won') this.hint.controller.onAction('snap');
-    if (!this.hint.controller.getState().visible) {
-      this.hint.label.hide(this);
-      this.hint = null;
-    }
-  }
-
-  /** Dựng ô gợi ý đầu màn nếu màn có (chỉ màn campaign, chưa thắng) */
-  private showLevelHint(layout: LayoutMetrics): void {
-    if (this.mode !== 'campaign' && this.mode !== 'harness') return;
-    const controller = hintController(this.level.id);
-    const key = controller ? hintTextKey(controller.getState().stepId) : null;
-    if (!controller || !key) return;
-    this.hint = { controller, label: new LevelHintLabel(this, layout, t(key), this.level.targetMask) };
-    this.events.once('shutdown', () => this.hint?.label.destroy());
   }
 
   /** First-visit coach overlay (levels 1-1, 1-2 and 3-1); waits for the level-start toast to clear before appearing. */

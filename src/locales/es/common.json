@@ -75,8 +75,6 @@
   "gate_endless": "Puerta infinita",
   "gate_coming_soon": "Próximamente",
   "gate_locked": "Bloqueado",
-  "hint_rotate_first": "Toca una pieza para seleccionarla, pulsa Girar para rotarla y arrástrala sobre el contorno",
-  "hint_linked_rotation": "Una pieza con punto sólido gira también las piezas con anillo; girar una pieza con anillo solo la mueve a ella",
   "tutorial_step_label": "Tutorial {n}/{total}",
   "tutorial_time_title": "Vence al tiempo para 3 estrellas",
   "tutorial_time_body": "La barra de arriba empieza a bajar cuando empiezas a mover. Termina antes de que caigan las estrellas para conservar las 3.",

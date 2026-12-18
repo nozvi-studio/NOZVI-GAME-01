@@ -1,0 +1,1 @@
+new Promise(r=>{const t=[];const f=n=>{t.push(n);if(n-t[0]<5000)requestAnimationFrame(f);else{const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b);const q=p=>d[Math.floor(d.length*p)].toFixed(1);r({fps:+(d.length/5).toFixed(1),p50:q(.5),p90:q(.9),p99:q(.99),max:d[d.length-1].toFixed(1)})}};requestAnimationFrame(f)})

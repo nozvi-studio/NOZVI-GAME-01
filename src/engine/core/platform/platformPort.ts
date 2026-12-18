@@ -25,8 +25,18 @@ export type RewardedOutcome = 'rewarded' | 'dismissed' | 'unavailable';
 export interface AdsPort {
   /** Hỏi consent (UMP) rồi khởi tạo SDK. Gọi nhiều lần vẫn an toàn. */
   init(): Promise<void>;
+  /** Mỗi `showBanner` phải đi cặp với một `hideBanner`; banner hiện khi còn ít nhất một yêu cầu. */
   showBanner(): void;
   hideBanner(): void;
+  /** Chiều cao banner đang chiếm đáy màn hình, theo px CSS; 0 khi không có banner. */
+  bannerHeight(): number;
+  /**
+   * Chỗ cần chừa ở đáy màn (px CSS) để hiện banner mà không che gì; 0 khi banner không thể hiện (web, chưa
+   * consent, SDK chưa sẵn sàng). Scene chỉ gọi `showBanner` khi đã chừa được chỗ này.
+   */
+  bannerSlotHeight(): number;
+  /** Báo mỗi khi chiều cao banner đổi (tải xong, ẩn, gỡ). Trả hàm để hủy đăng ký. */
+  onBannerHeightChange(listener: (cssPx: number) => void): () => void;
   showRewarded(): Promise<RewardedOutcome>;
   /** True once the SDK is ready to serve rewarded ads (consent given, SDK initialised). False on web and without a driver. */
   rewardedReady(): boolean;

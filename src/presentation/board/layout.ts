@@ -153,6 +153,34 @@ export function computeLayout(
   };
 }
 
+/**
+ * Khe giữa đáy hàng nút (kể cả chữ dưới nút) và mép trên banner, đơn vị thiết kế. Chính sách AdMob cấm
+ * đặt quảng cáo sát nút bấm / vùng kéo thả vì dễ bấm nhầm; khe này giữ khoảng cách đó.
+ */
+export const BANNER_CLEARANCE = 24;
+
+/**
+ * Bố cục màn chơi khi có banner quảng cáo ở đáy: khay và hàng nút dời lên trên banner (cộng khe an toàn).
+ * Bàn giữ nguyên 640x800, nên chỉ máy đủ cao mới có chỗ; không đủ thì trả bố cục thường và `banner: false`
+ * để scene không hiện banner (màn 9:16 không còn khe dưới bàn).
+ *
+ * `bannerHeight` theo đơn vị thiết kế; banner nằm sát đáy màn, đè lên vùng lề dưới (thanh cử chỉ).
+ */
+export function layoutWithBanner(
+  designWidth: number,
+  designHeight: number,
+  safeArea: { top: number; right?: number; bottom: number; left?: number },
+  bannerHeight: number
+): { layout: LayoutMetrics; banner: boolean } {
+  const plain = computeLayout(designWidth, designHeight, safeArea);
+  if (!(bannerHeight > 0)) return { layout: plain, banner: false };
+  const bottom = Math.max(Math.max(0, safeArea.bottom), bannerHeight) + BANNER_CLEARANCE;
+  const withBanner = computeLayout(designWidth, designHeight, { ...safeArea, bottom });
+  const boardBottom = withBanner.boardBounds.y + withBanner.boardBounds.height;
+  const fits = withBanner.trayBounds.y - boardBottom >= MIN_BOARD_TRAY_GAP;
+  return fits ? { layout: withBanner, banner: true } : { layout: plain, banner: false };
+}
+
 export function canvasToGrid(
   canvasX: number,
   canvasY: number,

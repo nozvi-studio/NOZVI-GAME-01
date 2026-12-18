@@ -5,6 +5,7 @@ import {
   computeDesignView,
   computeViewport,
   safeAreaToDesignUnits,
+  cssPxToDesignUnits,
   DESIGN_HEIGHT,
   DESIGN_WIDTH,
   MAX_DPR,
@@ -125,6 +126,22 @@ describe('computeDesignView', () => {
   it('rộng đúng 720 bất kể máy nào', () => {
     expect(computeDesignView(1080, 2460).width).toBe(DESIGN_WIDTH);
     expect(computeDesignView(1440, 2560).width).toBe(DESIGN_WIDTH);
+  });
+});
+
+describe('cssPxToDesignUnits', () => {
+  it('đổi chiều cao banner (px CSS) sang đơn vị thiết kế theo bề ngang canvas', () => {
+    // Redmi 12: canvas 1078 px vật lý, dpr 2.75 -> ~392 px CSS; banner 61 dp.
+    const vp = computeViewport(392, 894, 2.75);
+    expect(cssPxToDesignUnits(61, vp)).toBeCloseTo((61 * 720) / (vp.bufferWidth / vp.dpr), 5);
+    expect(cssPxToDesignUnits(61, vp)).toBeGreaterThan(110);
+  });
+
+  it('không có banner hoặc số lạ thì là 0', () => {
+    const vp = computeViewport(392, 894, 2.75);
+    expect(cssPxToDesignUnits(0, vp)).toBe(0);
+    expect(cssPxToDesignUnits(-4, vp)).toBe(0);
+    expect(cssPxToDesignUnits(Number.NaN, vp)).toBe(0);
   });
 });
 
