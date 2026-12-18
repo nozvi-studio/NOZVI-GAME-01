@@ -4,6 +4,10 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Fixed (menu icons)
+- The menu's settings button showed a ring with detached rays, which reads as a brightness (sun) icon (owner feedback 2026-12-19); it is now a toothed cog (`gearOutline` / `drawGear` in `menu/menuButtons.ts`).
+- The language globe was the 🌐 emoji in a Phaser Text: the glyph is taller than the font metrics Phaser measures, so its top was clipped on Android, and the emoji differs per phone. It is now line art in the same sky blue (`drawGlobe`). Both icons are baked once (`bakeTexture`). Before/after: `docs/reports/2026-12-19-qa-feedback/menu-icons-before-after.png`. Tray size labels and target magnetism (the other two feedback points) are on hold until QA reports back.
+
 ### Changed (Alpaca intro runs smoothly)
 - The boot intro stuttered at 22–34 fps on a Redmi 12: its animations made the GPU re-rasterise the screen almost every frame. Logo pieces now animate as composited HTML transforms (one SVG each), "SOLUTIONS" no longer animates `letter-spacing`, the rings are drawn at full size and scaled, animated pieces get their own layers; the intro now runs at 42–52 fps. Before the game loads, the infinite loops pause on a still frame so the load no longer shows as a stutter. The Unbounded font URL in `boot.css` was broken in the built app (it resolved under `assets/`); fixed. Look unchanged apart from the "SOLUTIONS" tracking, which now widens by scaling.
 

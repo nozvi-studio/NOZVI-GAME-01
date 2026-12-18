@@ -22,7 +22,11 @@ import { MENU_OUT_TO_MAP, MENU_OUT_TO_PLAY, MENU_SPECIAL, menuIn } from '../tran
 import { playUiCue } from '../audio/uiCues.ts';
 import { bindPress } from '../ui/pressFeedback.ts';
 import { CHAPTER_ONE_HERO_SCALE, DualJewelEmblem } from '../menu/DualJewelEmblem.ts';
-import { MENU_K, createPrimaryButtonImage, drawGear, drawGlassPanel } from '../menu/menuButtons.ts';
+import { MENU_K, createPrimaryButtonImage, drawGear, drawGlassPanel, drawGlobe } from '../menu/menuButtons.ts';
+import { bakedImage, bakeTexture } from '../bakeTexture.ts';
+
+/** Light sky blue of the language globe (matches the emoji it replaces). */
+const GLOBE_COLOR = 0x3fa9f5;
 import { strokeDiamond } from '../menu/diamondMotif.ts';
 import { resolveCurrentGalaxyTheme, resolveGalaxyTheme } from '../galaxy/galaxyTheme.ts';
 import { ChapterHeroEmblem } from '../menu/ChapterHeroEmblem.ts';
@@ -170,11 +174,13 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
     const langPillBg = this.add.graphics();
     drawGlassPanel(langPillBg, -pillW / 2, -pillH / 2, pillW, pillH, 18 * K, accent, 1.5 * K);
 
-    const globeIcon = this.add
-      .text(-14 * K, 0, '🌐', {
-        fontSize: `${Math.round(15 * K)}px`,
-      })
-      .setOrigin(0.5);
+    // Line-art globe baked once (the 🌐 emoji was clipped at the top on Android and differs per phone).
+    const globeSize = 17 * K;
+    const globeBaked = bakeTexture(this, 'menu-globe', globeSize + 4, globeSize + 4, (g) => {
+      g.translateCanvas(globeSize / 2 + 2, globeSize / 2 + 2);
+      drawGlobe(g, globeSize, GLOBE_COLOR);
+    });
+    const globeIcon = bakedImage(this, globeBaked, -14 * K, 0);
 
     const langCodeText = this.add
       .text(12 * K, 0, meta.shortLabel, {
@@ -203,8 +209,12 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
     settingsBg.fillCircle(0, 0, gearD / 2);
     settingsBg.lineStyle(1.5 * K, accent, 1);
     settingsBg.strokeCircle(0, 0, gearD / 2 - 0.75 * K);
-    const settingsIcon = this.add.graphics();
-    drawGear(settingsIcon, 22 * K);
+    const gearSize = 22 * K;
+    const gearBaked = bakeTexture(this, 'menu-gear', gearSize + 4, gearSize + 4, (g) => {
+      g.translateCanvas(gearSize / 2 + 2, gearSize / 2 + 2);
+      drawGear(g, gearSize);
+    });
+    const settingsIcon = bakedImage(this, gearBaked, 0, 0);
     const settingsBtn = this.add.zone(0, 0, 96, 96).setInteractive({ useHandCursor: true });
     this.settingsButton = this.add.container(720 - 16 * K - gearD / 2, topY + 3, [settingsBg, settingsIcon, settingsBtn]);
     bindPress(this, settingsBtn, {
