@@ -217,6 +217,10 @@ export async function startGame(options: StartGameOptions = {}): Promise<void> {
   }
 
   game.registry.set(ADS_REGISTRY_KEY, platform.ads);
+  // DOM overlays (legal viewer) keep their bottom clear of the native banner drawn over the WebView.
+  platform.ads.onBannerHeightChange((cssPx) => {
+    document.documentElement.style.setProperty('--ad-banner-height', `${cssPx}px`);
+  });
   // Consent (UMP) rồi mới khởi tạo SDK; không chặn việc dựng game.
   void platform.ads.init();
 

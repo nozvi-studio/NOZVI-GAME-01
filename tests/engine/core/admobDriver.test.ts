@@ -1,11 +1,11 @@
 import { describe, expect, test, vi } from 'vitest';
-import { createAdMobDriver, resolveAdMobConfig } from '../../../src/engine/core/platform/admobDriver.ts';
+import { anchoredBannerHeight, createAdMobDriver, resolveAdMobConfig } from '../../../src/engine/core/platform/admobDriver.ts';
 import type { AdMobConfig, AdMobLike } from '../../../src/engine/core/platform/admobDriver.ts';
 import { createAds } from '../../../src/engine/core/platform/platformServices.ts';
 
 const CONFIG: AdMobConfig = { banner: 'banner-id', rewarded: 'rewarded-id', testing: true };
 
-type Listener = () => void;
+type Listener = (data?: unknown) => void;
 
 /** Plugin giả: ghi lại lời gọi, cho phép bắn sự kiện thưởng/đóng như plugin thật. */
 function fakePlugin(overrides: Partial<Record<string, unknown>> = {}) {
@@ -28,6 +28,7 @@ function fakePlugin(overrides: Partial<Record<string, unknown>> = {}) {
     showBanner: vi.fn(async () => void calls.push('showBanner')),
     hideBanner: vi.fn(async () => void calls.push('hideBanner')),
     resumeBanner: vi.fn(async () => void calls.push('resumeBanner')),
+    removeBanner: vi.fn(async () => void calls.push('removeBanner')),
     prepareRewardVideoAd: vi.fn(async () => ({ adUnitId: 'x' })),
     showRewardVideoAd: vi.fn(() => new Promise(() => {})),
     addListener: vi.fn(async (name: string, fn: Listener) => {
@@ -37,6 +38,11 @@ function fakePlugin(overrides: Partial<Record<string, unknown>> = {}) {
     ...overrides,
   };
   return { plugin: plugin as unknown as AdMobLike, raw: plugin, calls, listeners };
+}
+
+/** Listeners of the rewarded flow only; the driver also keeps a banner-size listener for its whole life. */
+function rewardListeners(listeners: Map<string, Listener>): number {
+  return [...listeners.keys()].filter((name) => name !== 'bannerAdSizeChanged').length;
 }
 
 describe('resolveAdMobConfig', () => {
@@ -117,7 +123,7 @@ describe('AdMob driver: banner', () => {
     await driver.showBanner();
     await driver.hideBanner();
     await driver.showBanner();
-    expect(calls.filter((c) => c.endsWith('Banner'))).toEqual(['showBanner', 'hideBanner', 'resumeBanner']);
+    expect(calls.filter((c) => c.endsWith('Banner'))).toEqual(['removeBanner', 'showBanner', 'hideBanner', 'resumeBanner']);
   });
 
   test('hide gọi trước khi SDK khởi tạo xong thì banner không hiện', async () => {
@@ -128,6 +134,97 @@ describe('AdMob driver: banner', () => {
     await Promise.all([shown, hidden]);
     expect(raw.showBanner).not.toHaveBeenCalled();
   });
+
+  test('init gỡ banner còn sót từ lần tải trang trước, trước khi hiện banner mới', async () => {
+    const { plugin, calls } = fakePlugin();
+    const driver = createAdMobDriver(plugin, CONFIG);
+    await driver.showBanner();
+    expect(calls.indexOf('removeBanner')).toBeGreaterThanOrEqual(0);
+    expect(calls.indexOf('removeBanner')).toBeLessThan(calls.indexOf('showBanner'));
+  });
+
+  test('gỡ banner lỗi (chưa từng có banner) không chặn khởi tạo', async () => {
+    const { plugin, raw } = fakePlugin({ removeBanner: vi.fn(async () => { throw new Error('none'); }) });
+    const driver = createAdMobDriver(plugin, CONFIG);
+    await driver.showBanner();
+    expect(raw.showBanner).toHaveBeenCalled();
+  });
+
+  test('chiều cao banner theo sự kiện bannerAdSizeChanged và báo cho người nghe', async () => {
+    const { plugin, listeners } = fakePlugin();
+    const driver = createAdMobDriver(plugin, CONFIG);
+    const seen: number[] = [];
+    const stop = driver.onBannerHeightChange!((h) => seen.push(h));
+    expect(driver.bannerHeight!()).toBe(0);
+    await driver.showBanner();
+    listeners.get('bannerAdSizeChanged')!({ width: 392, height: 61 });
+    expect(driver.bannerHeight!()).toBe(61);
+    listeners.get('bannerAdSizeChanged')!({ width: 392, height: 61 });
+    listeners.get('bannerAdSizeChanged')!({ width: 0, height: 0 });
+    expect(driver.bannerHeight!()).toBe(0);
+    expect(seen).toEqual([61, 0]);
+    stop();
+    listeners.get('bannerAdSizeChanged')!({ width: 392, height: 50 });
+    expect(seen).toEqual([61, 0]);
+  });
+});
+
+describe('AdMob driver: banner requests and slot', () => {
+  test('map -> play: the new scene asks first, the old one releases after; the banner stays', async () => {
+    const { plugin, raw } = fakePlugin();
+    const driver = createAdMobDriver(plugin, CONFIG);
+    await driver.showBanner(); // map
+    await driver.showBanner(); // play starts before the map is stopped
+    await driver.hideBanner(); // map shutdown
+    expect(raw.hideBanner).not.toHaveBeenCalled();
+    await driver.hideBanner(); // play shutdown
+    expect(raw.hideBanner).toHaveBeenCalledTimes(1);
+  });
+
+  test('an extra hide never drives the count below zero', async () => {
+    const { plugin, raw } = fakePlugin();
+    const driver = createAdMobDriver(plugin, CONFIG);
+    await driver.hideBanner();
+    await driver.showBanner();
+    expect(raw.showBanner).toHaveBeenCalledTimes(1);
+  });
+
+  test('slot: reserved from the first frame (screen estimate), widened by a taller real banner, kept after hiding', async () => {
+    vi.stubGlobal('innerWidth', 392);
+    vi.stubGlobal('innerHeight', 894);
+    try {
+      const { plugin, listeners } = fakePlugin();
+      const driver = createAdMobDriver(plugin, CONFIG);
+      expect(driver.bannerSlotHeight!()).toBe(61); // before init: same slot as later
+      await driver.showBanner();
+      listeners.get('bannerAdSizeChanged')!({ width: 392, height: 66 });
+      listeners.get('bannerAdSizeChanged')!({ width: 0, height: 0 });
+      expect(driver.bannerHeight!()).toBe(0);
+      expect(driver.bannerSlotHeight!()).toBe(66);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  test('slot without consent to request ads is 0', async () => {
+    const { plugin } = fakePlugin({
+      requestConsentInfo: vi.fn(async () => ({ status: 'REQUIRED', isConsentFormAvailable: false, canRequestAds: false, privacyOptionsRequirementStatus: 'NOT_REQUIRED' })),
+    });
+    const driver = createAdMobDriver(plugin, CONFIG);
+    await driver.init();
+    expect(driver.bannerSlotHeight!()).toBe(0);
+  });
+});
+
+describe('anchoredBannerHeight', () => {
+  test('Google anchored adaptive sizing: 50 dp per 320 dp of width, clamped to 50..90 and 15% of the height', () => {
+    expect(anchoredBannerHeight(392, 894)).toBe(61); // measured on a Redmi 12
+    expect(anchoredBannerHeight(320, 640)).toBe(50);
+    expect(anchoredBannerHeight(300, 640)).toBe(50);
+    expect(anchoredBannerHeight(800, 1280)).toBe(90);
+    expect(anchoredBannerHeight(800, 400)).toBe(60);
+    expect(anchoredBannerHeight(0, 800)).toBe(0);
+  });
 });
 
 describe('AdMob driver: rewarded', () => {
@@ -135,7 +232,7 @@ describe('AdMob driver: rewarded', () => {
     const { plugin, listeners } = fakePlugin();
     const driver = createAdMobDriver(plugin, CONFIG);
     const outcome = driver.showRewarded();
-    await vi.waitFor(() => expect(listeners.size).toBe(4));
+    await vi.waitFor(() => expect(rewardListeners(listeners)).toBe(4));
     await vi.waitFor(() => expect((plugin.showRewardVideoAd as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1));
     for (const name of events) listeners.get(name)?.();
     return { outcome: await outcome, listeners };
@@ -158,7 +255,7 @@ describe('AdMob driver: rewarded', () => {
 
   test('gỡ listener sau khi xong, không dồn lại sang lần sau', async () => {
     const { listeners } = await run(['onRewardedVideoAdDismissed']);
-    await vi.waitFor(() => expect(listeners.size).toBe(0));
+    await vi.waitFor(() => expect(rewardListeners(listeners)).toBe(0));
   });
 
   test('tải quảng cáo treo quá hạn: unavailable, không bật quảng cáo đến muộn', async () => {
@@ -250,7 +347,20 @@ describe('AdsPort', () => {
     expect(await ads.showRewarded()).toBe('unavailable');
     expect(ads.rewardedReady()).toBe(false);
     expect(ads.privacyOptionsRequired()).toBe(false);
+    expect(ads.bannerHeight()).toBe(0);
+    expect(() => ads.onBannerHeightChange(() => {})()).not.toThrow();
     await ads.showPrivacyOptions();
+  });
+
+  test('chiều cao banner: driver ném lỗi thì coi như 0', () => {
+    const boom = () => { throw new Error('sdk'); };
+    const ads = createAds({
+      init: async () => {}, showBanner: () => {}, hideBanner: () => {}, showRewarded: async () => 'unavailable',
+      rewardedReady: () => false, privacyOptionsRequired: () => false, showPrivacyOptions: async () => {},
+      bannerHeight: boom, onBannerHeightChange: boom,
+    });
+    expect(ads.bannerHeight()).toBe(0);
+    expect(() => ads.onBannerHeightChange(() => {})()).not.toThrow();
   });
 
   test('driver ném lỗi hoặc reject không làm hỏng game', async () => {

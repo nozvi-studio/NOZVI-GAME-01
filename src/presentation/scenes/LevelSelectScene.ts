@@ -10,6 +10,7 @@ import type { ProgressRepository } from '../../application/progressPort.ts';
 import { COLOR_NUMBERS, COLOR_TOKENS, LAYOUT_TOKENS, TYPO_TOKENS } from '../designTokens.ts';
 import { TEXTURE_KEYS, TextureFactory } from '../TextureFactory.ts';
 import { applyDesignViewport, designSafeArea, designViewBounds } from '../../engine/core/viewport/designViewport.ts';
+import { cssPxToDesignUnits, readViewport } from '../../engine/core/viewport/viewport.ts';
 import { bandArtPlacements, layoutCampaignMap, snapToRowGap, type ChapterBand } from '../galaxy/constellationLayout.ts';
 import { walkedLinkAlpha } from '../galaxy/constellationMotion.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
@@ -83,6 +84,10 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
   private safe = { top: 0, right: 0, bottom: 0, left: 0 };
   private minY = -2000;
   private maxY = 0;
+  /** How far the map may scroll down, before the bottom inset is taken off (see `applyScrollLimit`). */
+  private scrollReach = 0;
+  /** Bottom of the screen hidden by the ad banner or the system gesture area, in design units. */
+  private bottomInset = 0;
   private galaxyLayers: Array<{ art: Phaser.GameObjects.Container; y: number; reach: number }> = [];
   /** Each galaxy plays its arrival once, when it scrolls into view. */
   private artIntros: Array<{ y: number; art: Phaser.GameObjects.Container; played: boolean }> = [];
@@ -225,8 +230,16 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
 
     // Banner chỉ ở bản đồ: hiện khi vào, ẩn khi scene tắt (không chen vào lúc chơi).
     const ads = adsServices(this);
+    // The banner loads after the scene is up: take its height off the scroll range when it arrives.
+    // Reserve the same slot as every other screen from the start; a taller real banner widens it when it loads.
+    const slot = ads.bannerSlotHeight();
+    this.setBannerInset(Math.max(slot, ads.bannerHeight()));
+    const stopBannerWatch = ads.onBannerHeightChange((cssPx) => this.setBannerInset(Math.max(slot, cssPx)));
     ads.showBanner();
-    this.events.once('shutdown', () => ads.hideBanner());
+    this.events.once('shutdown', () => {
+      stopBannerWatch();
+      ads.hideBanner();
+    });
 
     director.attach(this);
   }
@@ -815,8 +828,20 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
 
   private applyReveal(reveal: MapReveal, totalHeight: number): void {
     this.revealLimitY = reveal.limitY;
-    const reach = Math.min(totalHeight, reveal.limitY + 60);
-    this.minY = Math.min(0, designViewBounds(this).height - reach);
+    this.scrollReach = Math.min(totalHeight, reveal.limitY + 60);
+    this.applyScrollLimit();
+  }
+
+  /** The end of the map stops above the banner (and the gesture bar), so its last nodes stay tappable. */
+  private applyScrollLimit(): void {
+    this.minY = Math.min(0, designViewBounds(this).height - this.bottomInset - this.scrollReach);
+  }
+
+  private setBannerInset(cssPx: number): void {
+    const banner = cssPx > 0 ? cssPxToDesignUnits(cssPx, readViewport()) : 0;
+    this.bottomInset = Math.max(this.safe.bottom, banner);
+    this.applyScrollLimit();
+    if (this.mapContainer) this.mapContainer.y = Phaser.Math.Clamp(this.mapContainer.y, this.minY, this.maxY);
   }
 
   /** Fog over everything beyond the reveal limit, with a note on what lifts it. */

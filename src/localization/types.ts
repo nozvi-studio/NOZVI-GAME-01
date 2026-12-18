@@ -84,8 +84,6 @@ export type CommonTranslationKey =
   | 'gate_endless'
   | 'gate_coming_soon'
   | 'gate_locked'
-  | 'hint_rotate_first'
-  | 'hint_linked_rotation'
   | 'tutorial_step_label'
   | 'tutorial_time_title'
   | 'tutorial_time_body'

@@ -29,6 +29,7 @@ import { ChapterHeroEmblem } from '../menu/ChapterHeroEmblem.ts';
 import { heroKindFor } from '../menu/chapterHeroGeometry.ts';
 import type { GalaxyTheme } from '../galaxy/galaxyTheme.ts';
 import { computeMenuLayout, type MenuLayout } from '../menu/menuLayout.ts';
+import { adsServices } from '../adsServices.ts';
 import { addGalaxyArtwork, galaxyGradient, preloadGalaxyArtwork } from '../galaxy/GalaxyArtwork.ts';
 import { setPcBackground } from '../sky/pcBackground.ts';
 import { deviceTilt } from '../sky/deviceTilt.ts';
@@ -102,6 +103,10 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
     this.activeDialog = undefined;
     this.blockOffsetY = 0;
     this.layout = computeMenuLayout(view.height, this.safe.top, this.safe.bottom);
+    // The banner runs through the whole game (owner, 2026-12-18); the menu layout already keeps its slot free.
+    const ads = adsServices(this);
+    ads.showBanner();
+    this.events.once('shutdown', () => ads.hideBanner());
 
     const theme = this.currentTheme(progress.completed);
     setPcBackground(theme.chapter);

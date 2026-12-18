@@ -24,6 +24,11 @@ export type AdsDriver = {
   init(): Promise<void>;
   showBanner(): void | Promise<void>;
   hideBanner(): void | Promise<void>;
+  /** Chiều cao banner đang hiện, px CSS. Không có thì coi như 0. */
+  bannerHeight?(): number;
+  /** Chỗ cần chừa cho banner (px CSS) trước khi hiện; 0 khi banner không thể hiện. */
+  bannerSlotHeight?(): number;
+  onBannerHeightChange?(listener: (cssPx: number) => void): () => void;
   showRewarded(): Promise<RewardedOutcome>;
   rewardedReady(): boolean;
   privacyOptionsRequired(): boolean;
@@ -203,6 +208,27 @@ export function createAds(driver: AdsDriver | null | undefined): AdsPort {
     },
     hideBanner() {
       if (driver) safely(() => driver.hideBanner());
+    },
+    bannerHeight() {
+      try {
+        return driver?.bannerHeight?.() ?? 0;
+      } catch {
+        return 0;
+      }
+    },
+    bannerSlotHeight() {
+      try {
+        return driver?.bannerSlotHeight?.() ?? 0;
+      } catch {
+        return 0;
+      }
+    },
+    onBannerHeightChange(listener) {
+      try {
+        return driver?.onBannerHeightChange?.(listener) ?? (() => {});
+      } catch {
+        return () => {};
+      }
     },
     async showRewarded() {
       if (!driver) return 'unavailable';

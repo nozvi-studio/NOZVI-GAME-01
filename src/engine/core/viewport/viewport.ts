@@ -147,6 +147,16 @@ export function safeAreaToDesignUnits(
  * - Canvas bị đóng khung 9:16 ở giữa cửa sổ, nên lề trái/phải (tai thỏ khi xoay
  *   ngang) chỉ tính phần thật sự lấn vào canvas.
  */
+/**
+ * Một chiều dài theo pixel CSS (ví dụ chiều cao banner quảng cáo native, tính bằng dp = px CSS trong
+ * WebView) đổi sang đơn vị thiết kế, theo bề ngang thật của canvas.
+ */
+export function cssPxToDesignUnits(cssPx: number, viewport: Viewport): number {
+  const canvasCssWidth = viewport.bufferWidth / viewport.dpr;
+  if (!(cssPx > 0) || !(canvasCssWidth > 0)) return 0;
+  return (cssPx * DESIGN_WIDTH) / canvasCssWidth;
+}
+
 export function canvasSafeArea(
   insetsCssPx: SafeArea,
   viewport: Viewport,
