@@ -783,7 +783,9 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
         for (let j = 0; j < pts.length - 1; j += 2) {
           connector.lineBetween(pts[j].x, pts[j].y, pts[j + 1].x, pts[j + 1].y);
         }
-        this.mapContainer.add(connector);
+        // Same bucket as the gate (bounds centred on gateY) and added first, so it stays under the gate.
+        const connectorReach = Math.abs(tailNode.y - gateY) + 60;
+        gateCull.add(connector, gateY - connectorReach, gateY + connectorReach);
 
         const gate = endlessGateState(tail.chapter, completedLevels, this.mode === 'harness');
         const isUnlocked = gate.open;
