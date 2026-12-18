@@ -4,6 +4,9 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Fixed (emoji clipped at the top on Android)
+- Flags in the language list, the Settings and Pause language rows, and the ⚠️ on Settings' reset row are emoji in Phaser Texts, like the 🌐 that lost its top arc on a Redmi 12. Phaser sizes a Text from font metrics and Android's colour emoji are taller, so they now get symmetric top/bottom padding (`ui/emojiPadding.ts`). Other in-game icons are drawn shapes and were checked by eye (menu, settings, language list, level map, play HUD): no clipping.
+
 ### Fixed (menu icons)
 - The menu's settings button showed a ring with detached rays, which reads as a brightness (sun) icon (owner feedback 2026-12-19); it is now a toothed cog (`gearOutline` / `drawGear` in `menu/menuButtons.ts`).
 - The language globe was the 🌐 emoji in a Phaser Text: the glyph is taller than the font metrics Phaser measures, so its top was clipped on Android, and the emoji differs per phone. It is now line art in the same sky blue (`drawGlobe`). Both icons are baked once (`bakeTexture`). Before/after: `docs/reports/2026-12-19-qa-feedback/menu-icons-before-after.png`. Tray size labels and target magnetism (the other two feedback points) are on hold until QA reports back.
