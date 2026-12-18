@@ -106,5 +106,9 @@
   "tutorial_double_chip": "双击",
   "tutorial_hold_title": "双击并按住可持续旋转",
   "tutorial_hold_body": "双击，但第二次点按时手指不要松开：拼块会逐步旋转。按住的同时也可以拖动。",
-  "tutorial_hold_chip": "按住"
+  "tutorial_hold_chip": "按住",
+  "tutorial_hint_title": "卡住了？可以在这里寻求帮助",
+  "tutorial_hint_body": "掉落一颗星后，? 按钮会亮起。点击即可查看提示。",
+  "hint_ready_bubble": "一颗星掉落了：? 已准备就绪",
+  "hint_free_badge": "免费"
 }

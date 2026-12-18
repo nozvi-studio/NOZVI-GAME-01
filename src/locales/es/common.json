@@ -106,5 +106,9 @@
   "tutorial_double_chip": "Doble toque",
   "tutorial_hold_title": "Doble toque y mantén para seguir girando",
   "tutorial_hold_body": "Toca dos veces y mantén el dedo en el segundo toque: la pieza gira paso a paso. Puedes arrastrar mientras mantienes.",
-  "tutorial_hold_chip": "Mantener"
+  "tutorial_hold_chip": "Mantener",
+  "tutorial_hint_title": "¿Atascado? Puedes pedir ayuda aquí",
+  "tutorial_hint_body": "Cuando cae una estrella, se ilumina ?. Tócalo para ver una pista.",
+  "hint_ready_bubble": "Cayó una estrella: ? está listo",
+  "hint_free_badge": "Gratis"
 }

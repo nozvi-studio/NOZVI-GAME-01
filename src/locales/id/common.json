@@ -106,5 +106,9 @@
   "tutorial_double_chip": "Ketuk 2×",
   "tutorial_hold_title": "Ketuk dua kali lalu tahan agar terus berputar",
   "tutorial_hold_body": "Ketuk dua kali, tetapi pada ketukan kedua tahan jarimu: kepingan berputar langkah demi langkah. Boleh diseret sambil menahan.",
-  "tutorial_hold_chip": "Tahan"
+  "tutorial_hold_chip": "Tahan",
+  "tutorial_hint_title": "Buntu? Kamu bisa minta bantuan di sini",
+  "tutorial_hint_body": "Saat bintang jatuh, ? akan menyala. Ketuk untuk melihat petunjuk.",
+  "hint_ready_bubble": "Satu bintang jatuh: ? sudah siap",
+  "hint_free_badge": "Gratis"
 }

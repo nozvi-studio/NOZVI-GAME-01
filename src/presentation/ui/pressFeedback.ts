@@ -33,6 +33,11 @@ export type BindPressOptions = {
   canConfirm?: () => boolean;
   /** When true, calls `event.stopPropagation()` on pointerdown and pointerup. */
   stopPropagation?: boolean;
+  /**
+   * Fixed rest scale for targets that other tweens also scale (a breathing or blooming button): the press
+   * squashes from and returns to this size instead of whatever size the target had when the finger landed.
+   */
+  restScale?: number;
 };
 
 type RestState = {
@@ -89,6 +94,8 @@ export function bindPress(
 
   let pressed = false;
   let confirming = false;
+  /** True while the release pop/settle runs: the target is not at rest, so its size must not be read as rest. */
+  let restoring = false;
   let rest: RestState[] = [];
   let restoreTweens: Phaser.Tweens.Tween[] = [];
 
@@ -97,8 +104,17 @@ export function bindPress(
     restoreTweens = [];
   };
 
+  const captureRest = (): RestState[] =>
+    targets.map((t) => ({
+      scaleX: opts.restScale ?? t.scaleX ?? 1,
+      scaleY: opts.restScale ?? t.scaleY ?? 1,
+      y: t.y ?? 0,
+      alpha: t.alpha ?? 1,
+    }));
+
   const restoreImmediate = (): void => {
     stopRestoreTweens();
+    restoring = false;
     for (let i = 0; i < targets.length; i++) {
       const t = targets[i];
       const r = rest[i];
@@ -115,6 +131,7 @@ export function bindPress(
       return;
     }
     stopRestoreTweens();
+    restoring = true;
     for (let i = 0; i < targets.length; i++) {
       const t = targets[i];
       const r = rest[i];
@@ -135,6 +152,9 @@ export function bindPress(
             scaleY: r.scaleY,
             duration: ANIM_TOKENS.duration.buttonSettleMs,
             ease: 'Sine.easeOut',
+            onComplete: () => {
+              restoring = false;
+            },
           });
           if (settle) restoreTweens.push(settle);
         },
@@ -152,13 +172,10 @@ export function bindPress(
       if (opts.stopPropagation) event?.stopPropagation?.();
       if (confirming || isDestroyed(zone) || targets.some(isDestroyed)) return;
       if (!pressed) {
+        // A press that lands during the release pop keeps the rest size read before it: reading the popped size
+        // here made rapid taps ratchet the control bigger and bigger (owner, 2026-12-18).
+        if (!restoring || rest.length === 0) rest = captureRest();
         stopRestoreTweens();
-        rest = targets.map((t) => ({
-          scaleX: t.scaleX ?? 1,
-          scaleY: t.scaleY ?? 1,
-          y: t.y ?? 0,
-          alpha: t.alpha ?? 1,
-        }));
       }
       pressed = true;
       for (let i = 0; i < targets.length; i++) {

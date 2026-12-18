@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { PlayViewSnapshot } from '../../application/playController.ts';
-import { DEPTH_TOKENS } from '../designTokens.ts';
+import { COLOR_NUMBERS, DEPTH_TOKENS, FEEDBACK_TOKENS } from '../designTokens.ts';
 import type { LayoutMetrics } from '../board/layout.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
 import { starTexture } from '../sky/starTexture.ts';
@@ -128,6 +128,52 @@ export class TimeBar {
     const inner = TIME_BAR.height - 6;
     const fillW = Math.max(inner, (TIME_BAR.width - 6) * this.lastFill);
     return { x: this.root.x + this.left + 3 + fillW, y: this.root.y - inner / 2 };
+  }
+
+  /** World-space centre of lit star `i` (0 = left, 2 = right), or null if not currently shown on the bar. */
+  starPoint(i: number): { x: number; y: number } | null {
+    const star = this.lit[i];
+    if (!star || !this.root.visible || !star.visible || this.fallen[i]) return null;
+    return { x: this.root.x + star.x, y: this.root.y };
+  }
+
+  /** Brief gold glow (and subtle pop unless reduced motion) on star `i` to show the star→hint link. */
+  flashStar(i: number): void {
+    const pos = this.starPoint(i);
+    const star = this.lit[i];
+    if (!pos || !star) return;
+    const t = FEEDBACK_TOKENS.hintButton.lockedDemo;
+    const glow = this.scene.add
+      .graphics()
+      .setDepth(DEPTH_TOKENS.hudControls + 2)
+      .setPosition(pos.x, pos.y)
+      .setAlpha(0);
+    glow.fillStyle(COLOR_NUMBERS.amberSolid, 0.35);
+    glow.fillCircle(0, 0, t.starGlowRadius);
+    glow.fillStyle(0xffffff, 0.7);
+    glow.fillCircle(0, 0, t.starGlowRadius * 0.52);
+    this.scene.tweens.add({
+      targets: glow,
+      alpha: 1,
+      duration: t.starFlashMs * 0.35,
+      yoyo: true,
+      ease: 'Sine.easeOut',
+      onComplete: () => glow.destroy(),
+    });
+    if (!isReducedMotion()) {
+      this.scene.tweens.killTweensOf(star);
+      star.setScale(1);
+      this.scene.tweens.add({
+        targets: star,
+        scale: t.starFlashScale,
+        duration: t.starFlashMs * 0.35,
+        yoyo: true,
+        ease: 'Sine.easeOut',
+        onComplete: () => {
+          if (!this.fallen[i]) star.setScale(1);
+        },
+      });
+    }
   }
 
   /**

@@ -106,5 +106,9 @@
   "tutorial_double_chip": "ダブルタップ",
   "tutorial_hold_title": "ダブルタップして押し続けると回り続ける",
   "tutorial_hold_body": "ダブルタップし、2回目のタップで指を離さずに押し続けると、1段階ずつ回ります。押したままドラッグもできます。",
-  "tutorial_hold_chip": "長押し"
+  "tutorial_hold_chip": "長押し",
+  "tutorial_hint_title": "迷ったらここでヒントを使えます",
+  "tutorial_hint_body": "星が落ちると?が光ります。タップするとヒントが見られます。",
+  "hint_ready_bubble": "星が落ちました：?が使えます",
+  "hint_free_badge": "無料"
 }

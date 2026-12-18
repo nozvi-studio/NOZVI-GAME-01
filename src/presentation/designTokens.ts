@@ -401,6 +401,35 @@ export const FEEDBACK_TOKENS = {
       rippleScale: 1.7,
       rippleMs: 950,
     },
+    /** One-time speech bubble the first time "?" turns active (owner, 2026-12-18). */
+    readyBubble: {
+      fadeInMs: 220,
+      holdMs: 4000,
+      fadeOutMs: 240,
+      slidePx: 8,
+      gapBelowButton: 14,
+      maxWidth: 232,
+      padX: 14,
+      padY: 10,
+      radius: 16,
+      tailSize: 10,
+      screenMargin: 16,
+    },
+    /** Small gold "Free" pill on the "?" button during the first-run 1-2 free hint (owner, 2026-12-18). */
+    freeBadge: {
+      offsetY: 36,
+      padX: 10,
+      padY: 4,
+      radius: 11,
+      fadeMs: 180,
+    },
+    /** Visual star→button link when tapping the grey "?" (owner, 2026-12-18). */
+    lockedDemo: {
+      starFlashMs: 360,
+      starFlashScale: 1.32,
+      starGlowRadius: 28,
+      maxInFlight: 2,
+    },
   },
   snapMs: 120,
   bounceMs: 180,

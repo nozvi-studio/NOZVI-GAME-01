@@ -5,9 +5,11 @@ import { TEXTURE_KEYS } from '../TextureFactory.ts';
 import { playUiCue } from '../audio/uiCues.ts';
 import { bindPress } from '../ui/pressFeedback.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
+import { t } from '../i18n.ts';
 import type { HintButtonState } from './hintButtonState.ts';
 import { circleFillPoints, cubicPoint, randomArc, type Pt } from './hintCharge.ts';
 import { SPARK_TEXTURE, ensureSparkTexture } from './HintSparks.ts';
+import { HintCallout } from './HintCallout.ts';
 
 /** Top right of the header: the slot of the retired target-eye button, so nothing else sits there. */
 const HINT_X = 664;
@@ -37,6 +39,9 @@ export class HintButton {
   private readonly fill: Phaser.GameObjects.Graphics;
   private readonly rim: Phaser.GameObjects.Graphics;
   private readonly ripple: Phaser.GameObjects.Graphics;
+  private readonly callout: HintCallout;
+  private freeBadge?: Phaser.GameObjects.Container;
+  private freeBadgeVisible = false;
   private readonly fx: Phaser.GameObjects.GameObject[] = [];
   private readonly fxTweens: Phaser.Tweens.Tween[] = [];
   private pulse?: Phaser.Tweens.Tween;
@@ -47,6 +52,7 @@ export class HintButton {
 
   constructor(scene: Phaser.Scene, layout: LayoutMetrics, onTap: () => void, onLockedTap: () => void = () => {}) {
     this.scene = scene;
+    this.callout = new HintCallout(scene);
     ensureSparkTexture(scene, FEEDBACK_TOKENS.hintButton.charge.sparkSize * 2);
     const y = layout.headerBounds.y + HINT_Y_IN_HEADER;
     this.container = scene.add.container(HINT_X, y).setDepth(DEPTH_TOKENS.hudControls).setVisible(false).setAlpha(0);
@@ -77,6 +83,8 @@ export class HintButton {
     this.container.add([this.halo, this.ripple, this.hit, this.fill, this.rim, this.mark]);
     bindPress(scene, this.hit, {
       target: this.container,
+      // The container also breathes and blooms: press from and back to its true size.
+      restScale: 1,
       cue: null,
       canConfirm: () => this.state === 'active',
       onConfirm: onTap,
@@ -103,6 +111,51 @@ export class HintButton {
     return { x: HINT_X, y: this.container.y };
   }
 
+  /** Design-space bounding box of the circular "?" button (used by the 1-2 tutorial spotlight). */
+  bounds(): { x: number; y: number; width: number; height: number } {
+    return { x: HINT_X - 40, y: this.container.y - 40, width: 80, height: 80 };
+  }
+
+  /** Show the one-time speech bubble announcing that "?" is ready. */
+  showReadyBubble(): void {
+    this.callout.showReadyBubble(t('hint_ready_bubble'), { x: HINT_X, y: this.container.y, radius: 40 });
+  }
+
+  /** Show or hide the small gold "Free" pill on the button corner (drawn above HUD, board, time bar; below dialogs). */
+  setFreeBadge(visible: boolean): void {
+    if (visible === this.freeBadgeVisible) return;
+    this.freeBadgeVisible = visible;
+    const ms = FEEDBACK_TOKENS.hintButton.freeBadge.fadeMs;
+    if (visible) {
+      const badge = this.ensureFreeBadge();
+      this.scene.tweens.killTweensOf(badge);
+      badge.setVisible(true);
+      if (isReducedMotion()) {
+        badge.setAlpha(1);
+        return;
+      }
+      badge.setAlpha(0);
+      this.scene.tweens.add({ targets: badge, alpha: 1, duration: ms, ease: 'Sine.easeOut' });
+      return;
+    }
+    const badge = this.freeBadge;
+    if (!badge) return;
+    this.scene.tweens.killTweensOf(badge);
+    if (isReducedMotion()) {
+      badge.setVisible(false).setAlpha(0);
+      return;
+    }
+    this.scene.tweens.add({
+      targets: badge,
+      alpha: 0,
+      duration: ms,
+      ease: 'Sine.easeIn',
+      onComplete: () => {
+        if (!this.freeBadgeVisible) badge.setVisible(false);
+      },
+    });
+  }
+
   setState(next: HintButtonState): void {
     if (next === this.state) return;
     const prev = this.state;
@@ -113,6 +166,8 @@ export class HintButton {
     this.scene.tweens.killTweensOf(this.container);
     this.container.setScale(1).setX(HINT_X);
     if (next === 'hidden') {
+      this.callout.hide(true);
+      this.setFreeBadge(false);
       this.hit.disableInteractive();
       if (isReducedMotion() || prev === 'hidden') {
         this.container.setVisible(false).setAlpha(0);
@@ -166,9 +221,9 @@ export class HintButton {
     this.mark.setAlpha(t.idleMarkAlpha + (1 - t.idleMarkAlpha) * this.charge);
   }
 
-  /** A spark has landed: the rim flashes softly. */
-  flash(): void {
-    if (this.state !== 'idle' || isReducedMotion()) return;
+  /** A spark has landed (or reduced-motion grey tap): the rim flashes softly. */
+  flash(allowReducedMotion = false): void {
+    if (this.state !== 'idle' || (!allowReducedMotion && isReducedMotion())) return;
     const ms = FEEDBACK_TOKENS.hintButton.charge.flashMs;
     this.scene.tweens.killTweensOf(this.rim);
     this.rim.setAlpha(0);
@@ -235,6 +290,13 @@ export class HintButton {
 
   destroy(): void {
     this.state = 'hidden';
+    this.callout.destroy();
+    if (this.freeBadge) {
+      this.scene.tweens.killTweensOf(this.freeBadge);
+      this.freeBadge.destroy();
+      this.freeBadge = undefined;
+    }
+    this.freeBadgeVisible = false;
     this.stopPulse();
     this.clearFx();
     this.levelTween?.stop();
@@ -378,6 +440,8 @@ export class HintButton {
   private startPulse(): void {
     const t = FEEDBACK_TOKENS.hintButton;
     this.stopPulse();
+    // Always breathe from the true size: a pulse started from a squashed or popped size would keep it.
+    this.container.setScale(1);
     if (isReducedMotion()) return;
     this.pulse = this.scene.tweens.add({
       targets: this.container,
@@ -402,6 +466,35 @@ export class HintButton {
     }
     this.scene.tweens.killTweensOf([this.ripple, this.halo]);
     this.ripple.setAlpha(0);
+  }
+
+  private ensureFreeBadge(): Phaser.GameObjects.Container {
+    if (this.freeBadge) return this.freeBadge;
+    const cfg = FEEDBACK_TOKENS.hintButton.freeBadge;
+    const label = this.scene.add
+      .text(0, 0, t('hint_free_badge'), {
+        fontFamily: TYPO_TOKENS.fontFamily.sans,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#1A1446',
+      })
+      .setOrigin(0.5);
+    const w = Math.ceil(label.width + cfg.padX * 2);
+    const h = Math.ceil(label.height + cfg.padY * 2);
+    const bg = this.scene.add.graphics();
+    bg.fillStyle(0x000014, 0.35);
+    bg.fillRoundedRect(-w / 2, -h / 2 + 3, w, h, cfg.radius);
+    bg.fillStyle(COLOR_NUMBERS.amberSolid, 1);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, cfg.radius);
+    bg.lineStyle(2, FILL_TOP, 1);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, cfg.radius);
+    const clampedX = Math.min(HINT_X, 720 - 8 - w / 2);
+    this.freeBadge = this.scene.add
+      .container(clampedX, this.container.y + cfg.offsetY, [bg, label])
+      .setDepth(DEPTH_TOKENS.modalOverlay - 6)
+      .setVisible(false)
+      .setAlpha(0);
+    return this.freeBadge;
   }
 
   private shake(): void {

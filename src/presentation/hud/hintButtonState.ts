@@ -11,9 +11,15 @@ export type HintButtonState = 'hidden' | 'idle' | 'active';
 export function hintButtonState(input: {
   adsReady: boolean;
   tutorialActive: boolean;
+  showDuringTutorial?: boolean;
+  freeHint?: boolean;
   phase: string;
   stars: Stars | null;
 }): HintButtonState {
-  if (!input.adsReady || input.tutorialActive || input.phase !== 'playing' || input.stars === null) return 'hidden';
+  if (!input.adsReady || (input.tutorialActive && !input.showDuringTutorial) || input.phase !== 'playing' || input.stars === null) {
+    return 'hidden';
+  }
+  if (input.tutorialActive) return 'idle';
+  if (input.freeHint) return 'active';
   return input.stars < 3 ? 'active' : 'idle';
 }

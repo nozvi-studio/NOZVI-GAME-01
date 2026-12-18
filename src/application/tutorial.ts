@@ -3,6 +3,7 @@ import type { StoragePort } from './progressPort.ts';
 export const TUTORIAL_STORAGE_KEY = 'nozvi.tutorial.v1';
 
 const FIRST_TUTORIAL_LEVEL = '1-1';
+const HINT_TUTORIAL_LEVEL = '1-2';
 const ROTATION_TUTORIAL_LEVEL = '3-1';
 const ROTATING_PIECE = 'T1';
 const LAST_PIECE = 'S1';
@@ -46,6 +47,7 @@ export function createTutorialSeenStore(storage: StoragePort, levelId: string = 
 /** Which copy, spotlights and guide the overlay shows. */
 export type TutorialStepId =
   | 'time'
+  | 'hint'
   | 'drag-first'
   | 'drag-second'
   | 'select'
@@ -64,7 +66,7 @@ export type TutorialObserved = Readonly<{
 }>;
 
 /** Things that really happened and that a step may be waiting for. */
-export type TutorialEvent = 'rotate-button' | 'double-tap' | 'hold-turn' | 'time-ack';
+export type TutorialEvent = 'rotate-button' | 'double-tap' | 'hold-turn' | 'time-ack' | 'hint-ack';
 
 /** Something the player is trying to do; the script says whether the current step allows it. */
 export type TutorialAction =
@@ -113,6 +115,30 @@ function dragScript(pieceIds: readonly string[]): TutorialScript {
     },
     acceptsDrop(view, pieceId, correct) {
       return correct && pieceId === view.pieceId;
+    },
+  };
+}
+
+/**
+ * 1-2: one-step introduction to the "?" hint button before the clock starts. Everything is locked
+ * until the player taps to acknowledge, which finishes the tutorial and marks 1-2 seen.
+ */
+function hintScript(pieceId: string): TutorialScript {
+  let acked = false;
+  return {
+    total: 1,
+    view() {
+      if (acked) return null;
+      return { step: 1, id: 'hint', pieceId };
+    },
+    event(event) {
+      if (event === 'hint-ack') acked = true;
+    },
+    allows() {
+      return false;
+    },
+    acceptsDrop() {
+      return false;
     },
   };
 }
@@ -192,6 +218,11 @@ export class TutorialController {
     if (!this.finished) this.script.event(event);
   }
 
+  /** Current step id, or null before the first sync or after the tutorial ends. */
+  currentStepId(): TutorialStepId | null {
+    return this.finished ? null : (this.current?.id ?? null);
+  }
+
   /** May the player do this now? Open before the first step is shown and after the tutorial ends. */
   allows(action: TutorialAction): boolean {
     if (this.finished || !this.current) return true;
@@ -220,6 +251,7 @@ export function createTutorial(opts: {
   pieceIds: readonly string[];
   targets?: readonly Readonly<{ pieceId: string; turns: number }>[];
   store: TutorialSeenStore;
+  hintAvailable?: boolean;
   force?: boolean;
 }): TutorialController | null {
   if (opts.mode !== 'campaign' && opts.mode !== 'harness') return null;
@@ -227,6 +259,8 @@ export function createTutorial(opts: {
   let script: TutorialScript | null = null;
   if (opts.levelId === FIRST_TUTORIAL_LEVEL && opts.pieceIds.length >= 2) {
     script = dragScript(opts.pieceIds);
+  } else if (opts.levelId === HINT_TUTORIAL_LEVEL && opts.hintAvailable && opts.pieceIds.length >= 1) {
+    script = hintScript(opts.pieceIds[0]);
   } else if (opts.levelId === ROTATION_TUTORIAL_LEVEL) {
     const targetTurns = opts.targets?.find((target) => target.pieceId === ROTATING_PIECE)?.turns;
     if (targetTurns !== undefined && opts.pieceIds.includes(ROTATING_PIECE) && opts.pieceIds.includes(LAST_PIECE)) {

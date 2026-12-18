@@ -106,5 +106,9 @@
   "tutorial_double_chip": "Double toucher",
   "tutorial_hold_title": "Double toucher maintenu pour tourner en continu",
   "tutorial_hold_body": "Touchez deux fois, mais gardez le doigt appuyé au second toucher : la pièce tourne cran par cran. Vous pouvez glisser en maintenant.",
-  "tutorial_hold_chip": "Maintenir"
+  "tutorial_hold_chip": "Maintenir",
+  "tutorial_hint_title": "Bloqué ? Demandez de l'aide ici",
+  "tutorial_hint_body": "Quand une étoile tombe, ? s'allume. Touchez-le pour voir un indice.",
+  "hint_ready_bubble": "Une étoile est tombée : ? est prêt",
+  "hint_free_badge": "Gratuit"
 }
