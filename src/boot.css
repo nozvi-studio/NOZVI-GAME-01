@@ -245,9 +245,10 @@ html, body {
 }
 
 /* Still frame before the long game import: freeze the endless loops */
+/* Per-animation: the second entry of each list is the infinite loop (bob / drift); entrances (logoPop / flIn) keep running and finish. */
 #intro.intro-still .logo,
 #intro.intro-still .fl {
-  animation-play-state: paused !important;
+  animation-play-state: running, paused;
 }
 
 /* Reduced motion for intro */

@@ -40,7 +40,7 @@ describe('bootEntry', () => {
     const boot = readFileSync(bootTsPath, 'utf-8');
     const css = readFileSync(resolve(__dirname, '../src/boot.css'), 'utf-8');
     expect(boot).toMatch(/showLoading = \(\): void => \{[^}]*classList\.add\('intro-still'\)/);
-    expect(css).toMatch(/#intro\.intro-still \.logo[^{]*\{[^}]*animation-play-state:\s*paused/);
+    expect(css).toMatch(/#intro\.intro-still \.logo[^{]*\{[^}]*animation-play-state:\s*running,\s*paused/);
     expect(boot.indexOf("classList.add('intro-still')")).toBeLessThan(boot.indexOf("import('./main.ts')"));
     const gate = readFileSync(resolve(__dirname, '../src/engine/core/boot/bootGate.ts'), 'utf-8');
     expect(gate.indexOf('deps.showLoading()')).toBeLessThan(gate.indexOf('await deps.afterPaint()'));
