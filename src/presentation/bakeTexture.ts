@@ -1,0 +1,40 @@
+import type Phaser from 'phaser';
+
+/**
+ * Phaser 3 re-triangulates every filled Graphics path on every frame (Earcut), even when nothing changed:
+ * on a Redmi 12 that kept the main thread 96–100% busy. Static shapes are drawn once into a texture here.
+ * The texture is drawn at device resolution (the camera zoom set by applyDesignViewport) so it stays sharp,
+ * and shown at design size by scaling the Image by 1/res.
+ */
+export function bakedPixelSize(designSize: number, res: number): number {
+  return Math.max(1, Math.ceil(designSize * res));
+}
+
+export function bakeTexture(
+  scene: Phaser.Scene,
+  key: string,
+  width: number,
+  height: number,
+  draw: (g: Phaser.GameObjects.Graphics) => void
+): { key: string; res: number } {
+  const zoom = scene.cameras.main.zoom;
+  const res = Number.isFinite(zoom) && zoom >= 1 ? zoom : 1;
+  if (!scene.textures.exists(key)) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false);
+    // generateTexture renders through the Graphics' own transform, so scaling the object scales the drawing.
+    g.setScale(res);
+    draw(g);
+    g.generateTexture(key, bakedPixelSize(width, res), bakedPixelSize(height, res));
+    g.destroy();
+  }
+  return { key, res };
+}
+
+export function bakedImage(
+  scene: Phaser.Scene,
+  baked: { key: string; res: number },
+  x: number,
+  y: number
+): Phaser.GameObjects.Image {
+  return scene.add.image(x, y, baked.key).setOrigin(0.5).setScale(1 / baked.res);
+}
