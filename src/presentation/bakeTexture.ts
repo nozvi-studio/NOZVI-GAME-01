@@ -19,15 +19,17 @@ export function bakeTexture(
 ): { key: string; res: number } {
   const zoom = scene.cameras.main.zoom;
   const res = Number.isFinite(zoom) && zoom >= 1 ? zoom : 1;
-  if (!scene.textures.exists(key)) {
+  // Keyed by resolution so a cached texture is never reused at a different zoom (its pixel size would be wrong).
+  const textureKey = `${key}@${res.toFixed(3)}`;
+  if (!scene.textures.exists(textureKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     // generateTexture renders through the Graphics' own transform, so scaling the object scales the drawing.
     g.setScale(res);
     draw(g);
-    g.generateTexture(key, bakedPixelSize(width, res), bakedPixelSize(height, res));
+    g.generateTexture(textureKey, bakedPixelSize(width, res), bakedPixelSize(height, res));
     g.destroy();
   }
-  return { key, res };
+  return { key: textureKey, res };
 }
 
 export function bakedImage(
