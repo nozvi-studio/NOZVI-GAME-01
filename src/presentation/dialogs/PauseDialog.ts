@@ -9,6 +9,7 @@ import { isReducedMotion } from '../transitions/motion.ts';
 import { bindPress } from '../ui/pressFeedback.ts';
 import { createDialogPanelInput } from './dialogInput.ts';
 import { LanguageSelectDialog } from './LanguageSelectDialog.ts';
+import { emojiPadding } from '../ui/emojiPadding.ts';
 
 export type PauseCallbacks = {
   onResume: () => void;
@@ -299,7 +300,7 @@ export class PauseDialog {
     bg.fillRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, 16);
     bg.lineStyle(1.5, 0x3b4a82, 0.85);
     bg.strokeRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, 16);
-    const flag = this.scene.add.text(-btnW / 2 + 26, 0, meta.flagEmoji, { fontSize: '24px' }).setOrigin(0.5);
+    const flag = this.scene.add.text(-btnW / 2 + 26, 0, meta.flagEmoji, { fontSize: '24px', padding: emojiPadding(24) }).setOrigin(0.5);
     const name = this.scene.add
       .text(-btnW / 2 + 54, 0, meta.nativeName, {
         fontFamily: TYPO_TOKENS.fontFamily.display,

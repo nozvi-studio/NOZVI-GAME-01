@@ -16,6 +16,7 @@ import { createLinkRow, createToggleRow } from './dialogRows.ts';
 import { LanguageSelectDialog } from './LanguageSelectDialog.ts';
 import { LOCALE_REGISTRY } from '../../localization/localizationConfig.ts';
 import { APP_VERSION } from '../../appVersion.ts';
+import { emojiPadding } from '../ui/emojiPadding.ts';
 
 export class SettingsDialog {
   private scene: Phaser.Scene;
@@ -121,6 +122,7 @@ export class SettingsDialog {
       .text(0, dangerY, `⚠️  ${t('setting_danger_reset')}`, {
         fontFamily: TYPO_TOKENS.fontFamily.display,
         fontSize: '24px',
+        padding: emojiPadding(24),
         color: '#FFA8A8',
       })
       .setOrigin(0.5);
@@ -175,7 +177,7 @@ export class SettingsDialog {
     btnBg.lineStyle(1.5, 0x3b4a82, 0.85);
     btnBg.strokeRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, 17);
 
-    const flag = this.scene.add.text(btnX - btnW / 2 + 28, y, meta.flagEmoji, { fontSize: '24px' }).setOrigin(0.5);
+    const flag = this.scene.add.text(btnX - btnW / 2 + 28, y, meta.flagEmoji, { fontSize: '24px', padding: emojiPadding(24) }).setOrigin(0.5);
     const name = this.scene.add
       .text(btnX - btnW / 2 + 60, y, meta.nativeName, {
         fontFamily: TYPO_TOKENS.fontFamily.display,

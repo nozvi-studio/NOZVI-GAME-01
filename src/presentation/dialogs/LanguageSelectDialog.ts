@@ -8,6 +8,7 @@ import { getLocale, setLocale, t } from '../i18n.ts';
 import { playUiCue } from '../audio/uiCues.ts';
 import { bindPress } from '../ui/pressFeedback.ts';
 import { createDialogPanelInput } from './dialogInput.ts';
+import { emojiPadding } from '../ui/emojiPadding.ts';
 
 export class LanguageSelectDialog {
   private scene: Phaser.Scene;
@@ -140,6 +141,7 @@ export class LanguageSelectDialog {
       const flagText = this.scene.add
         .text(-rowW / 2 + 26, 0, meta.flagEmoji, {
           fontSize: '24px',
+          padding: emojiPadding(24),
         })
         .setOrigin(0.5);
 
