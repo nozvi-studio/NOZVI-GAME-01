@@ -27,3 +27,19 @@ describe('Chapter I hero', () => {
     expect(clears(calls)).toBeGreaterThanOrEqual(4);
   });
 });
+
+describe('Chapter I hero size', () => {
+  test('scaling what graphics() returns keeps the baked hero at design size on a zoomed screen', () => {
+    const { scene, calls, objects } = createFakeScene();
+    (scene as unknown as { cameras: { main: { zoom: number } } }).cameras.main.zoom = 2;
+    const emblem = new DualJewelEmblem(scene, 360, 640, 0x5ad1e0);
+    const hero = emblem.graphics().find((o) => (o as unknown as { __kind: string }).__kind === 'container')!;
+    const s = 1.8;
+    hero.setScale(s);
+    const heroId = (hero as unknown as { __id: number }).__id;
+    const containerScale = calls.filter((c) => c.owner === heroId && c.method === 'setScale').at(-1)!.args[0] as number;
+    const image = objects.find((o) => o.__kind === 'image')!;
+    const imageScale = calls.find((c) => c.owner === image.__id && c.method === 'setScale')!.args[0] as number;
+    expect(containerScale * imageScale).toBeCloseTo(s / 2);
+  });
+});

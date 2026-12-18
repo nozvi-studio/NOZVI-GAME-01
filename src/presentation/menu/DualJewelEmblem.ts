@@ -47,7 +47,7 @@ export class DualJewelEmblem {
   private readonly ringGraphics?: Phaser.GameObjects.Graphics;
   private readonly heroAccent?: number;
   /** Chapter I hero baked once into a texture; Graphics would be re-triangulated every frame. */
-  private readonly heroImage?: Phaser.GameObjects.Image;
+  private readonly heroImage?: Phaser.GameObjects.Container;
   private elapsedMs = 0;
   private ringAngle1 = 0;
   private ringAngle2 = 0;
@@ -82,11 +82,13 @@ export class DualJewelEmblem {
         }
       );
       this.emblemGraphics.setVisible(false);
-      this.heroImage = bakedImage(scene, baked, x, y);
+      // The image keeps its 1/res base scale; MenuScene writes absolute scales on whatever graphics()
+      // returns, so it scales this scale-1 container instead.
+      this.heroImage = scene.add.container(x, y, [bakedImage(scene, baked, 0, 0)]);
     }
   }
 
-  graphics(): Array<Phaser.GameObjects.Graphics | Phaser.GameObjects.Image> {
+  graphics(): Array<Phaser.GameObjects.Graphics | Phaser.GameObjects.Container> {
     if (this.heroImage && this.ringGraphics) return [this.heroImage, this.sparkleGraphics, this.ringGraphics];
     return [this.emblemGraphics, this.sparkleGraphics];
   }
