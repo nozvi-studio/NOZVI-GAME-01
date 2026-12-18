@@ -173,3 +173,21 @@ Round 1 tasks: bake helper, baked map nodes, baked completed-node silhouettes, m
 7. **Leaks / lifecycle** — letter and sheen tweens (`repeat: -1`) on the old logo after a language rebuild (`MenuScene` ~545-549); `LevelSelectScene.chapterAtmosphereFx` never reset across visits; one `onShutdown()` in `PlayScene` + `FeedbackDirector.destroy()` (structure report).
 8. **Code structure** (agy report, `agy-structure-research.md`) — `application/drag.ts` and `playController.ts` import from `presentation` (move board-space maths out, add an import-boundary test); one progress repository via a registry accessor instead of 6 instances; split `BoardRenderer`, `LevelSelectScene`, `PlayScene`, `MenuScene`, `Hud`; UI texture atlas for `TextureFactory`.
 9. **Small deferred items from round 1 reviews** — listed in the SDD ledger (`.superpowers/sdd/2026-12-18-perf-static-graphics/progress.md`, `minor (deferred)` lines; triaged by the final review).
+
+## Task 8 — device verification of round 1 (2026-12-18, Redmi 12, final branch build)
+
+| Check | Result |
+| --- | --- |
+| Menu Chapter I hero size and sharpness | Same size and position as before, sharp (`screens/after-r1-menu-hero.png`) |
+| Time bar | Drains and drops stars as before (`after-r1-timebar-start.png`, `after-r1-timebar-25s.png`) |
+| Menu revisits (menu → map → menu ×5, then ×3 more) | Menu fps 44 → 47, no slowdown; after GC DOM nodes 2705 → 2715 and 219 canvases both rounds: stable, i.e. cached map textures, not a leak |
+| Cold start (`am start -W`, 3 runs) | 2.4 / 1.8 / 1.8 s (unchanged; round 1 did not touch startup) |
+| Play 3-8 at rest / dragging | **58 fps** (was 48) / 49 fps |
+| Menu at rest | 44–47 fps (was 45; still a round 2 item) |
+| Level map, chapter I area (fresh progress, phone warm) | 43–45 fps (baseline 14.6 at the same place); 84% busy (was 100%) |
+| Level map, chapter II area (18 levels seeded, cooler phone, Task 4 check) | 55 fps |
+| 5-minute play soak (continuous drags) | CPU 57.9 °C, Android thermal status 2 (MODERATE); play fps falls to **~41** while hot. Battery 40 → 41 °C |
+
+Takeaways for round 2:
+- Thermal throttling is real on this phone within minutes of play: idle throttling / not rendering when nothing moves (round 2 item 3) moves up, right after the play screen work.
+- Map chapter I still redraws Graphics each frame (current-node ripple `addCurrentNodePulse`, walked-link strokes, header), plus Container overhead.
