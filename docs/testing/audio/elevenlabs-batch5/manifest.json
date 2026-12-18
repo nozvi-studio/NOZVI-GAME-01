@@ -1,0 +1,227 @@
+[
+  {
+    "name": "kalimba_r5_C5_t1",
+    "text": "Single soft gentle piano note C 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_C5_t1.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:19+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:19 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_C5_t2",
+    "text": "Single soft gentle piano note C 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_C5_t2.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:20+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:20 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_C5_t3",
+    "text": "Single soft gentle piano note C 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_C5_t3.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:22+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:22 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_F5_t1",
+    "text": "Single soft gentle piano note F 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_F5_t1.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:23+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:24 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_F5_t2",
+    "text": "Single soft gentle piano note F 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_F5_t2.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:24+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:25 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_G5_t1",
+    "text": "Single soft gentle piano note G 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_G5_t1.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:25+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:25 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_G5_t2",
+    "text": "Single soft gentle piano note G 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_G5_t2.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:26+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:27 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba_r5_G5_t3",
+    "text": "Single soft gentle piano note G 5, one key pressed lightly, warm round clear tone, natural short decay about half a second, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba_r5_G5_t3.wav",
+    "credits": 10.0,
+    "generated_at": "2026-12-18T14:58:28+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:28 GMT",
+      "character-cost": "10"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_C5_t1",
+    "text": "Single soft gentle piano note C 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_C5_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:30+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:30 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_C5_t2",
+    "text": "Single soft gentle piano note C 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_C5_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:32+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:30 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_C5_t3",
+    "text": "Single soft gentle piano note C 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_C5_t3.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:34+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:34 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_G5_t1",
+    "text": "Single soft gentle piano note G 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_G5_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:36+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:35 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_G5_t2",
+    "text": "Single soft gentle piano note G 5, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_G5_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:37+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:37 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_C6_t1",
+    "text": "Single soft gentle piano note C 6, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_C6_t1.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:39+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:39 GMT",
+      "character-cost": "35"
+    }
+  },
+  {
+    "name": "kalimba-ring_r5_C6_t2",
+    "text": "Single soft gentle piano note C 6, one key pressed lightly and held, warm round clear tone, rings out smoothly for three seconds, calm, single note only, smooth, soft, rounded, not sharp, close, dry, quiet room, isolated one-shot",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "wav_48000",
+    "file": "kalimba-ring_r5_C6_t2.wav",
+    "credits": 35.0,
+    "generated_at": "2026-12-18T14:58:41+0700",
+    "headers": {
+      "date": "Fri, 18 Dec 2026 07:58:41 GMT",
+      "character-cost": "35"
+    }
+  }
+]

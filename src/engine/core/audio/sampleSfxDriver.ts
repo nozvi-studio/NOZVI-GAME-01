@@ -39,6 +39,8 @@ export type SampleDriverOptions = {
  * always exact; only the take changes. Kept small so a take is never stretched far from its recording.
  */
 export const ROUND_ROBIN_SPREAD_SEMITONES = 3;
+/** Round-robin never stretches a take further than this, unless no take is closer (then only the nearest plays). */
+export const MAX_ROUND_ROBIN_STRETCH_SEMITONES = 5;
 
 /** Pure choice of take and playback rate (exported for tests). */
 export function pickTake(
@@ -54,7 +56,8 @@ export function pickTake(
     target = entry.rootHz * rate;
     const dist = (i: number) => Math.abs(Math.log2(target / (entry.takes[i].anchorHz ?? entry.rootHz!)));
     const best = Math.min(...all.map(dist));
-    candidates = all.filter((i) => dist(i) - best <= ROUND_ROBIN_SPREAD_SEMITONES / 12 + 1e-6);
+    const reach = Math.max(best, MAX_ROUND_ROBIN_STRETCH_SEMITONES / 12) + 1e-6;
+    candidates = all.filter((i) => dist(i) - best <= ROUND_ROBIN_SPREAD_SEMITONES / 12 + 1e-6 && dist(i) <= reach);
   }
   const fresh = candidates.filter((i) => i !== last);
   const pool = fresh.length > 0 ? fresh : candidates;

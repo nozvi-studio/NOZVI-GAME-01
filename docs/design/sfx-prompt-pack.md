@@ -1,4 +1,4 @@
-# Nozvi — Sound effect prompt pack (v0.3, 2026-12-15)
+# Nozvi — Sound effect prompt pack (v0.4, 2026-12-18)
 
 Prompts and settings for generating Nozvi's 10 sound effects with **ElevenLabs Sound Effects** (owner holds a paid licence). Gameplay sounds come first.
 
@@ -7,6 +7,8 @@ Prompts and settings for generating Nozvi's 10 sound effects with **ElevenLabs S
 **Round 4 (2026-12-15):** ringing piano, victory chord, `hollow`, `shimmer` and `bell` re-prompted in the piano family with the soft ending. Victory: 2 of 5 takes in key (C G B♭ D), the rest had B/E, so keep generating 5+ and check notes. `shimmer` came out at C7: shift it down an octave offline.
 
 **Owner feedback (2026-12-15):** short sounds must be generated as short sound effects, not cut from longer takes; round-2 foley was "rough and harsh"; the piano harmony is good but must not sound choppy; nothing harsh. Round 3 adds "smooth, soft, rounded, not sharp" (`docs/testing/audio/elevenlabs-batch3/`).
+
+**Changed in v0.4 (batch5, 2026-12-18, 325 credits):** prompts unchanged (round-4 "soft gentle piano" wording for short and ringing notes), only the note names: short C5 ×3, F5 ×2, G5 ×3; ringing C5 ×3, G5 ×2, C6 ×2. Every take was a single clean note (no re-strike, 0–14 ms leading silence, ±11 cents), but the note name is still not followed: short "C5" came out C4, C5 and C6, "F5" once as C5; both ringing "C6" takes came out C5 (checked on the spectrum: 523 Hz dominant, 1046 Hz 9–18 dB down) and one "G5" as G4. All kept and tuned to the note they really play; the ringing C6 region still has no take of its own (a "high C, two octaves above middle C" retry was not run: the script's worst-case estimate would have passed the 400-credit cap). Mastering adds a soft attack limiter for the piano (crest ≤ 12 dB over the take's active level): kalimba-ring-3 (G5), kalimba-7 and kalimba-9 struck 4–6 dB harder than the set. Round-robin never stretches a take more than 5 semitones unless nothing is closer.
 
 **Foley prompts (v0.3, after two rounds):** `tick`, `thud`, `tap-soft`, `swish` use wood-on-wood wording and a shorter ending; "felt", "muted", "padded", "silk", "glass" and "warm muted highs" gave sub-bass thumps or hiss (see `docs/design/audio-research/README.md`).
 

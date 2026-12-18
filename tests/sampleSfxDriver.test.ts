@@ -128,6 +128,19 @@ describe('pickTake', () => {
     expect([...used].sort()).toEqual([0, 1]); // F4 is 10 semitones away: never stretched that far
   });
 
+  test('pitched: round-robin never stretches a take further than 5 semitones unless nothing is closer', () => {
+    // C6 asked: G5 is 5 semitones away (nearest), F5 is 7: F5 would sound strained, so only G5 takes rotate.
+    const entry = pitched([783.99, 783.99, 698.46]);
+    const used = new Set<number>();
+    let last: number | undefined;
+    for (let i = 0; i < 30; i++) {
+      const { index } = pickTake(entry, 2, last, Math.random);
+      used.add(index);
+      last = index;
+    }
+    expect([...used].sort()).toEqual([0, 1]);
+  });
+
   test('pitched: no pitch jitter even when the rng is at its extremes', () => {
     const entry = { ...pitched([523.25]), jitterCents: 40 };
     expect(pickTake(entry, 1, undefined, () => 0).playbackRate).toBeCloseTo(1, 6);
