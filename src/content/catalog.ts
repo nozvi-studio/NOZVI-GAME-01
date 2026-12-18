@@ -58,11 +58,13 @@ import level3_19 from './levels/3-19.json';
 import level3_20 from './levels/3-20.json';
 import { campaignManifest } from './manifest.ts';
 import { validateLevel } from './validate.ts';
+import { expandLevelDocument } from './cellRuns.ts';
 import { DEV_LEVEL_DOCUMENTS } from './devLevels.ts';
 import type { Level } from '../domain/model.ts';
 import { TARGET_SNAP_RADIUS_SQ } from '../domain/freePlacement.ts';
 import type { FtueStep } from '../application/ftue.ts';
 
+/** Bundled with cell lists as row runs (`compactLevelsPlugin`); `loadLevel` expands the one it opens. */
 const documents: Record<string, unknown> = {
   '1-1': songTinh,
   '1-2': baoThap,
@@ -180,7 +182,7 @@ export function loadLevel(
     if (!doc) {
       throw new Error(`missing-document:${id}`);
     }
-    const result = validateLevel(doc);
+    const result = validateLevel(expandLevelDocument(doc));
     if (!result.ok) {
       throw new Error(`validation-failed:${id} -> ${JSON.stringify(result.issues)}`);
     }
@@ -197,7 +199,7 @@ export function loadLevel(
     if (!doc) {
       throw new Error(`missing-document:${id}`);
     }
-    const result = validateLevel(doc);
+    const result = validateLevel(expandLevelDocument(doc));
     if (!result.ok) {
       throw new Error(`validation-failed:${id} -> ${JSON.stringify(result.issues)}`);
     }

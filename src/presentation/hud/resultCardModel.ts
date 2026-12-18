@@ -1,4 +1,5 @@
-import type { LevelResult, ResultRecord } from '../../application/progressPort.ts';
+import type { LevelResult } from '../../application/progressPort.ts';
+import type { WinRecord } from '../../application/playController.ts';
 import type { Stars } from '../../domain/starRating.ts';
 
 export type ResultCardModel = {
@@ -13,7 +14,7 @@ export function formatClock(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-export function resultCardModel(r: { elapsedMs: number; stars: Stars; record: ResultRecord }): ResultCardModel {
+export function resultCardModel(r: { elapsedMs: number; stars: Stars; record: WinRecord }): ResultCardModel {
   const { previous, current, improved } = r.record;
   const best =
     previous === null || current.bestMs === null ? null : { text: formatClock(current.bestMs), highlight: improved };

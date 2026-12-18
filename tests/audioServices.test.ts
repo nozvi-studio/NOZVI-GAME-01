@@ -19,10 +19,12 @@ describe('audio services', () => {
     expect(() => {
       audio.music.setTrack('music-sky', 100);
       audio.music.duck(0.3, 100);
+      audio.music.unduck(100);
       audio.music.pause();
       audio.music.resume();
       audio.music.setEnabled(false);
       audio.sfx.play([{ key: 'tick', rate: 1, volume: 1, delayMs: 0 }]);
+      audio.sfx.cancelScheduled();
       audio.sfx.setEnabled(false);
     }).not.toThrow();
   });

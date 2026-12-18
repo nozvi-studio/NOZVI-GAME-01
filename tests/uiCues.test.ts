@@ -10,10 +10,14 @@ const C = AUDIO_TOKENS.cues;
 describe('ui cues', () => {
   test('each UI cue maps to one sample at its token volume', () => {
     expect(uiCue('tap')).toEqual({ key: 'tick', rate: 1, volume: C.uiTap, delayMs: 0 });
-    expect(uiCue('open')).toEqual({ key: 'tap-soft', rate: 1, volume: C.uiDialog, delayMs: 0 });
-    expect(uiCue('close')).toEqual({ key: 'tap-soft', rate: 1, volume: C.uiDialog, delayMs: 0 });
+    expect(uiCue('open')).toEqual({ key: 'tap-soft', rate: 1.12, volume: C.uiDialog, delayMs: 0 });
+    expect(uiCue('close')).toEqual({ key: 'tap-soft', rate: 0.84, volume: C.uiDialog, delayMs: 0 });
     expect(uiCue('node')).toEqual({ key: 'bell', rate: 1, volume: C.uiNode, delayMs: 0 });
     expect(uiCue('locked')).toEqual({ key: 'thud', rate: 1, volume: C.uiLocked, delayMs: 0 });
+  });
+
+  test('open and close are told apart by ear: open sits higher than close', () => {
+    expect(uiCue('open').rate).toBeGreaterThan(uiCue('close').rate);
   });
 
   test('playUiCue sends the cue to the registered SfxPort', () => {

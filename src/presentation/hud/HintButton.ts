@@ -3,6 +3,7 @@ import { COLOR_NUMBERS, COLOR_TOKENS, DEPTH_TOKENS, FEEDBACK_TOKENS, TYPO_TOKENS
 import type { LayoutMetrics } from '../board/layout.ts';
 import { TEXTURE_KEYS } from '../TextureFactory.ts';
 import { playUiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
 import type { HintButtonState } from './hintButtonState.ts';
 import { circleFillPoints, cubicPoint, randomArc, type Pt } from './hintCharge.ts';
@@ -74,11 +75,14 @@ export class HintButton {
       .setOrigin(0.5)
       .setShadow(0, 1, 'rgba(20,30,70,0.6)', 2);
     this.container.add([this.halo, this.ripple, this.hit, this.fill, this.rim, this.mark]);
+    bindPress(scene, this.hit, {
+      target: this.container,
+      cue: null,
+      canConfirm: () => this.state === 'active',
+      onConfirm: onTap,
+    });
     this.hit.on('pointerdown', () => {
-      if (this.state === 'active') {
-        playUiCue(scene, 'tap');
-        onTap();
-      } else if (this.state === 'idle') {
+      if (this.state === 'idle') {
         playUiCue(scene, 'locked');
         this.shake();
         onLockedTap();

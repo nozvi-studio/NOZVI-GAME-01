@@ -4,15 +4,45 @@ import type { SampleBank } from '../src/engine/core/audio/sampleSfxDriver.ts';
 
 const buffer = (seconds: number) => ({ duration: seconds }) as AudioBuffer;
 
-function fakeContext(state: AudioContextState = 'running') {
-  const started: Array<{ buffer: AudioBuffer | null; rate: number; gain: number }> = [];
+function fakeContext(state: AudioContextState = 'running', currentTime = 2.5) {
+  const started: Array<{
+    buffer: AudioBuffer | null;
+    rate: number;
+    gain: number;
+    stoppedAt: number | null;
+    ramps: Array<{ kind: 'cancel' | 'set' | 'linear'; value?: number; time: number }>;
+    end: () => void;
+  }> = [];
   const disconnected: string[] = [];
-  let lastGain = { gain: { value: 1 } };
+  const makeGain = () => {
+    const ramps: Array<{ kind: 'cancel' | 'set' | 'linear'; value?: number; time: number }> = [];
+    return {
+      ramps,
+      gain: {
+        value: 1,
+        cancelScheduledValues(time: number) {
+          ramps.push({ kind: 'cancel', time });
+        },
+        setValueAtTime(value: number, time: number) {
+          ramps.push({ kind: 'set', value, time });
+        },
+        linearRampToValueAtTime(value: number, time: number) {
+          ramps.push({ kind: 'linear', value, time });
+        },
+      },
+      connect() {},
+      disconnect() {
+        disconnected.push('gain');
+      },
+    };
+  };
+  let lastGain = makeGain();
   const ctx = {
     state,
+    currentTime,
     destination: { id: 'destination' },
     createGain() {
-      const node = { gain: { value: 1 }, connect() {}, disconnect() { disconnected.push('gain'); } };
+      const node = makeGain();
       lastGain = node;
       return node;
     },
@@ -21,6 +51,7 @@ function fakeContext(state: AudioContextState = 'running') {
       return { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect() {} };
     },
     createBufferSource() {
+      let record: (typeof started)[number] | null = null;
       const node = {
         buffer: null as AudioBuffer | null,
         playbackRate: { value: 1 },
@@ -28,7 +59,18 @@ function fakeContext(state: AudioContextState = 'running') {
         connect() {},
         disconnect() { disconnected.push('source'); },
         start() {
-          started.push({ buffer: node.buffer, rate: node.playbackRate.value, gain: lastGain.gain.value });
+          record = {
+            buffer: node.buffer,
+            rate: node.playbackRate.value,
+            gain: lastGain.gain.value,
+            stoppedAt: null,
+            ramps: lastGain.ramps,
+            end: () => node.onended?.(),
+          };
+          started.push(record);
+        },
+        stop(when = 0) {
+          if (record) record.stoppedAt = when;
         },
       };
       return node;
@@ -68,6 +110,22 @@ describe('pickTake', () => {
       expect(index).not.toBe(last);
       last = index;
     }
+  });
+
+  test('pitched: a note with one exact take still rotates through takes up to 3 semitones away, at the exact pitch', () => {
+    // E♭5 has one take of its own; F5 (2 semitones up) can play it too, so one piece's note is not one fixed sound.
+    const Eb5 = 622.25;
+    const entry = pitched([Eb5, 698.46, 349.23]);
+    const used = new Set<number>();
+    let last: number | undefined;
+    for (let i = 0; i < 40; i++) {
+      const { index, playbackRate } = pickTake(entry, Eb5 / C5, last, Math.random);
+      expect(index).not.toBe(last);
+      expect(entry.takes[index].anchorHz! * playbackRate).toBeCloseTo(Eb5, 1);
+      used.add(index);
+      last = index;
+    }
+    expect([...used].sort()).toEqual([0, 1]); // F4 is 10 semitones away: never stretched that far
   });
 
   test('pitched: no pitch jitter even when the rng is at its extremes', () => {
@@ -129,6 +187,36 @@ describe('sampleSfxDriver', () => {
     sampleSfxDriver(ctx, bank(), {}).play('tick', { rate: 1, volume: 1 });
     sources[0].onended?.();
     expect(disconnected).toEqual(['source', 'gain']);
+  });
+
+  test('fadeOutPhrases ramps started phrase voices to 0 and stops them, leaving normal cues untouched', () => {
+    const { ctx, started } = fakeContext('running', 2.5);
+    const driver = sampleSfxDriver(ctx, bank(), {});
+    driver.play('tick', { rate: 1, volume: 0.8 });
+    driver.play('tick', { rate: 1, volume: 0.6, phrase: true });
+    driver.fadeOutPhrases?.(120);
+
+    // Ordinary cue is untouched
+    expect(started[0].ramps).toEqual([]);
+    expect(started[0].stoppedAt).toBeNull();
+
+    // Phrase cue is faded to 0 over 120 ms and stopped at the end of the ramp
+    expect(started[1].ramps).toEqual([
+      { kind: 'cancel', time: 2.5 },
+      { kind: 'set', value: 0.6, time: 2.5 },
+      { kind: 'linear', value: 0, time: 2.62 },
+    ]);
+    expect(started[1].stoppedAt).toBeCloseTo(2.62, 6);
+  });
+
+  test('fadeOutPhrases skips phrase voices that have already ended', () => {
+    const { ctx, started } = fakeContext('running', 1.0);
+    const driver = sampleSfxDriver(ctx, bank(), {});
+    driver.play('tick', { rate: 1, volume: 0.5, phrase: true });
+    started[0].end();
+    driver.fadeOutPhrases?.(120);
+    expect(started[0].ramps).toEqual([]);
+    expect(started[0].stoppedAt).toBeNull();
   });
 });
 

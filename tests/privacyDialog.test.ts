@@ -103,10 +103,12 @@ describe('PrivacyDialog', () => {
     new PrivacyDialog(ui.scene).open();
     const analytics = ui.items.find((i) => i.text === t('privacy_analytics'))!;
     ui.tap(200, analytics.y);
-    const card = ui.items.filter((i) => i.kind === 'container').at(-1)!;
+    const card = ui.items.find(
+      (i) => i.kind === 'container' && i.children.some((child) => child.text === t('privacy_withdraw_title'))
+    )!;
     if (action === 'cancel') ui.tap(0, card.children.find((i) => i.text === t('privacy_withdraw_cancel'))!.y);
     else if (action === 'close') {
-      const close = card.children.find((i) => i.kind === 'zone' && i.width === 64)!;
+      const close = card.children.find((i) => i.kind === 'zone' && i.width === 84)!;
       ui.tap(close.x, close.y);
     } else {
       const backdrop = card.children.find((i) => i.kind === 'rectangle')!;

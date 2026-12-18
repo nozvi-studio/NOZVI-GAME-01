@@ -1,0 +1,188 @@
+{
+  "legal": {
+    "closeRect": {
+      "w": 40,
+      "h": 40,
+      "x": 311,
+      "y": 294
+    },
+    "acceptRect": {
+      "w": 312,
+      "h": 48,
+      "x": 39,
+      "y": 502
+    },
+    "cardRect": {
+      "w": 358,
+      "h": 302,
+      "x": 16,
+      "y": 271
+    },
+    "overlayStyle": {
+      "transition": "all",
+      "animation": "none"
+    },
+    "cardStyle": {
+      "transition": "all",
+      "animation": "none"
+    },
+    "closeStyle": {
+      "transition": "all",
+      "animation": "none"
+    }
+  },
+  "legalViewerCloseRect": {
+    "w": 40,
+    "h": 40
+  },
+  "loadingSeen": true,
+  "loadingElapsedMs": 13404,
+  "menu": {
+    "scale": 0.5417,
+    "primary": {
+      "x": 195,
+      "y": 674.5
+    },
+    "secondary": {
+      "x": 195,
+      "y": 736.5
+    },
+    "settings": {
+      "x": 357.1,
+      "y": 41.7
+    },
+    "langPill": {
+      "x": 46.8,
+      "y": 40.1
+    }
+  },
+  "menuPrimaryDownPose": {
+    "y": 1249.1538461538462,
+    "scaleX": 0.97,
+    "scaleY": 0.97
+  },
+  "menuPrimaryAfterCancel": {
+    "active": true,
+    "transitioning": false,
+    "y": 1245.1538461538462,
+    "scaleX": 1
+  },
+  "langDialogEmptyPanelTap": {
+    "before": 1,
+    "after": 0
+  },
+  "settingsDoubleTapCount": 2,
+  "settingsZones": {
+    "zones": [
+      {
+        "i": 0,
+        "x": 195,
+        "y": 422,
+        "w": 335.8,
+        "h": 404.1
+      },
+      {
+        "i": 1,
+        "x": 336,
+        "y": 247,
+        "w": 34.7,
+        "h": 34.7
+      },
+      {
+        "i": 2,
+        "x": 249,
+        "y": 288,
+        "w": 184.2,
+        "h": 34.7
+      },
+      {
+        "i": 3,
+        "x": 195,
+        "y": 334,
+        "w": 303.3,
+        "h": 45.5
+      },
+      {
+        "i": 4,
+        "x": 195,
+        "y": 379,
+        "w": 303.3,
+        "h": 45.5
+      },
+      {
+        "i": 5,
+        "x": 195,
+        "y": 425,
+        "w": 303.3,
+        "h": 45.5
+      },
+      {
+        "i": 6,
+        "x": 195,
+        "y": 470,
+        "w": 303.3,
+        "h": 45.5
+      },
+      {
+        "i": 7,
+        "x": 195,
+        "y": 516,
+        "w": 303.3,
+        "h": 45.5
+      },
+      {
+        "i": 8,
+        "x": 195,
+        "y": 561,
+        "w": 281.7,
+        "h": 39
+      }
+    ]
+  },
+  "menuReducedMotion": {
+    "before": {
+      "logoY": 76.89900379008282,
+      "activeTweens": 26
+    },
+    "after": {
+      "logoY": 74.96944095486316,
+      "activeTweens": 4
+    }
+  },
+  "mapInfo": {
+    "scale": 0.5416666666666666,
+    "current": null,
+    "locked": null,
+    "completed": null,
+    "backBtn": {
+      "x": 30,
+      "y": 30
+    }
+  },
+  "mapToMenuMs": 20099,
+  "pauseZones": null,
+  "victoryBtns": [
+    {
+      "i": 0,
+      "x": 107,
+      "y": 491,
+      "w": 118.1,
+      "h": 49.8
+    },
+    {
+      "i": 1,
+      "x": 259,
+      "y": 491,
+      "w": 165.8,
+      "h": 49.8
+    },
+    {
+      "i": 2,
+      "x": 195,
+      "y": 549,
+      "w": 87.2,
+      "h": 34.7
+    }
+  ],
+  "errors": []
+}

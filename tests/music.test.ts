@@ -211,6 +211,35 @@ describe('MusicPort', () => {
     expect(media[1].volume).toBeCloseTo(0.5, 5);
   });
 
+  test('setTrack with the same id releases an active duck without restarting the track', () => {
+    const { music, media, advance } = setup();
+    music.setTrack('music-sky', 0);
+    music.duck(0.3, 1500);
+    advance(200);
+    expect(media[0].volume).toBeCloseTo(0.15, 5);
+    music.setTrack('music-sky', 1000);
+    expect(media[0].plays).toBe(1);
+    expect(media[1].plays).toBe(0);
+    advance(200);
+    expect(media[0].volume).toBeCloseTo(0.5, 5);
+  });
+
+  test('unduck cancels an active duck and restores full volume', () => {
+    const { music, media, advance } = setup();
+    music.setTrack('music-sky', 0);
+    music.duck(0.3, 1500);
+    advance(200);
+    expect(media[0].volume).toBeCloseTo(0.15, 5);
+    music.unduck(100);
+    advance(50);
+    expect(media[0].volume).toBeCloseTo(0.325, 5);
+    advance(50);
+    expect(media[0].volume).toBeCloseTo(0.5, 5);
+    // Calling unduck when already at full volume is a safe no-op
+    music.unduck();
+    expect(media[0].volume).toBeCloseTo(0.5, 5);
+  });
+
   test('disable fades out and pauses but keeps the track; enable resumes it', () => {
     const { music, media, advance } = setup();
     music.setTrack('music-sky', 0);

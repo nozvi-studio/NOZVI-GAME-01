@@ -8,6 +8,7 @@ import type { SupportedLocale } from '../../localization/types.ts';
 import { setMotionScale } from '../transitions/motion.ts';
 import { audioServices } from '../audio/audioServices.ts';
 import { playUiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { createDialogPanelInput } from './dialogInput.ts';
 import { PrivacyDialog } from './PrivacyDialog.ts';
 import { createDialogCard } from './dialogCard.ts';
@@ -97,17 +98,24 @@ export class SettingsDialog {
       );
     }
 
-    createLinkRow(this.scene, this.container, -modalH / 2 + privacyOffset, t('setting_privacy_row'), () => {
-      new PrivacyDialog(this.scene).open();
-    });
+    createLinkRow(
+      this.scene,
+      this.container,
+      -modalH / 2 + privacyOffset,
+      t('setting_privacy_row'),
+      () => {
+        new PrivacyDialog(this.scene).open();
+      },
+      { cue: null }
+    );
 
     // 6. Khu vực nguy hiểm: Xóa tiến trình chơi (tách biệt dưới đáy dạng badge)
     const dangerY = -modalH / 2 + dangerOffset;
-    const dangerBox = this.scene.add.graphics();
+    const dangerBox = this.scene.add.graphics().setPosition(0, dangerY);
     dangerBox.fillStyle(0x3d101e, 0.45);
-    dangerBox.fillRoundedRect(-260, dangerY - 36, 520, 72, 28);
+    dangerBox.fillRoundedRect(-260, -36, 520, 72, 28);
     dangerBox.lineStyle(1.4, 0xe65a5a, 0.65);
-    dangerBox.strokeRoundedRect(-260, dangerY - 36, 520, 72, 28);
+    dangerBox.strokeRoundedRect(-260, -36, 520, 72, 28);
 
     const resetProgressBtn = this.scene.add
       .text(0, dangerY, `⚠️  ${t('setting_danger_reset')}`, {
@@ -117,11 +125,14 @@ export class SettingsDialog {
       })
       .setOrigin(0.5);
     const resetHit = this.scene.add
-      .zone(0, dangerY, 520, 72)
+      .zone(0, dangerY, 520, 84)
       .setInteractive({ useHandCursor: true });
 
-    resetHit.on('pointerdown', () => {
-      this.showDeleteConfirmation();
+    bindPress(this.scene, resetHit, {
+      target: [dangerBox, resetProgressBtn],
+      onConfirm: () => {
+        this.showDeleteConfirmation();
+      },
     });
 
     // 7. Phiên bản: để người chơi báo lỗi đúng bản (menu chính không còn hiện)
@@ -158,11 +169,11 @@ export class SettingsDialog {
     const btnH = 56;
     const btnX = 100;
 
-    const btnBg = this.scene.add.graphics();
+    const btnBg = this.scene.add.graphics().setPosition(btnX, y);
     btnBg.fillStyle(0x0e153b, 1.0);
-    btnBg.fillRoundedRect(btnX - btnW / 2, y - btnH / 2, btnW, btnH, 17);
+    btnBg.fillRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, 17);
     btnBg.lineStyle(1.5, 0x3b4a82, 0.85);
-    btnBg.strokeRoundedRect(btnX - btnW / 2, y - btnH / 2, btnW, btnH, 17);
+    btnBg.strokeRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, 17);
 
     const flag = this.scene.add.text(btnX - btnW / 2 + 28, y, meta.flagEmoji, { fontSize: '24px' }).setOrigin(0.5);
     const name = this.scene.add
@@ -180,17 +191,22 @@ export class SettingsDialog {
         color: '#7A89B8',
       })
       .setOrigin(0.5);
-    const btnHit = this.scene.add.zone(btnX, y, btnW, 64).setInteractive({ useHandCursor: true });
+    const btnHit = this.scene.add.zone(btnX, y, btnW, 84).setInteractive({ useHandCursor: true });
 
-    btnHit.on('pointerdown', () => {
-      playUiCue(this.scene, 'tap');
-      new LanguageSelectDialog(this.scene, () => {
-        this.close();
-        this.open();
-        if ('buildMainMenu' in this.scene) {
-          (this.scene as any).buildMainMenu(this.progressRepo.read().progress.completed);
-        }
-      }).open();
+    bindPress(this.scene, btnHit, {
+      target: [btnBg, flag, name, chevron],
+      pressedAlpha: 0.6,
+      cue: null,
+      onConfirm: () => {
+        new LanguageSelectDialog(this.scene, () => {
+          this.container?.destroy();
+          this.container = undefined;
+          this.open();
+          if ('buildMainMenu' in this.scene) {
+            (this.scene as any).buildMainMenu(this.progressRepo.read().progress.completed);
+          }
+        }).open();
+      },
     });
 
     const divider = this.scene.add.graphics();
@@ -237,11 +253,11 @@ export class SettingsDialog {
       .setOrigin(0.5);
 
     // Nút Hủy (Khối kính băng)
-    const cancelBtnBg = this.scene.add.graphics();
+    const cancelBtnBg = this.scene.add.graphics().setPosition(-128, 88);
     cancelBtnBg.fillStyle(COLOR_NUMBERS.boardSurfaceTop, 1.0);
-    cancelBtnBg.fillRoundedRect(-244, 48, 232, 80, 20);
+    cancelBtnBg.fillRoundedRect(-116, -40, 232, 80, 20);
     cancelBtnBg.lineStyle(1.8, COLOR_NUMBERS.icePrimary, 0.85);
-    cancelBtnBg.strokeRoundedRect(-244, 48, 232, 80, 20);
+    cancelBtnBg.strokeRoundedRect(-116, -40, 232, 80, 20);
 
     const cancelBtn = this.scene.add
       .text(-128, 88, t('btn_cancel'), {
@@ -251,18 +267,22 @@ export class SettingsDialog {
       })
       .setOrigin(0.5);
     const cancelHit = this.scene.add
-      .zone(-128, 88, 232, 80)
+      .zone(-128, 88, 232, 84)
       .setInteractive({ useHandCursor: true });
-    cancelHit.on('pointerdown', () => {
-      confirmContainer.destroy();
+    bindPress(this.scene, cancelHit, {
+      target: [cancelBtnBg, cancelBtn],
+      dy: 4,
+      onConfirm: () => {
+        confirmContainer.destroy();
+      },
     });
 
     // Nút Xác nhận xóa (Khối đỏ ruby 3D)
-    const deleteBtnBg = this.scene.add.graphics();
+    const deleteBtnBg = this.scene.add.graphics().setPosition(128, 88);
     deleteBtnBg.fillStyle(0x7a1a1a, 1.0);
-    deleteBtnBg.fillRoundedRect(12, 48, 232, 80, 20);
+    deleteBtnBg.fillRoundedRect(-116, -40, 232, 80, 20);
     deleteBtnBg.lineStyle(1.8, 0xe65a5a, 0.85);
-    deleteBtnBg.strokeRoundedRect(12, 48, 232, 80, 20);
+    deleteBtnBg.strokeRoundedRect(-116, -40, 232, 80, 20);
 
     const deleteBtn = this.scene.add
       .text(128, 88, t('btn_confirm_delete'), {
@@ -273,14 +293,18 @@ export class SettingsDialog {
       })
       .setOrigin(0.5);
     const deleteHit = this.scene.add
-      .zone(128, 88, 232, 80)
+      .zone(128, 88, 232, 84)
       .setInteractive({ useHandCursor: true });
-    deleteHit.on('pointerdown', () => {
-      this.progressRepo.reset();
-      resetCosmicFacts();
-      confirmContainer.destroy();
-      this.close();
-      this.scene.scene.restart();
+    bindPress(this.scene, deleteHit, {
+      target: [deleteBtnBg, deleteBtn],
+      dy: 4,
+      onConfirm: () => {
+        this.progressRepo.reset();
+        resetCosmicFacts();
+        confirmContainer.destroy();
+        this.close();
+        this.scene.scene.restart();
+      },
     });
 
     confirmContainer.add([overlay, panel, panelInput, confirmText, cancelBtnBg, cancelBtn, cancelHit, deleteBtnBg, deleteBtn, deleteHit]);
@@ -294,5 +318,9 @@ export class SettingsDialog {
       this.container = undefined;
       this.onCloseCallback?.();
     }
+  }
+
+  public isOpen(): boolean {
+    return this.container !== undefined;
   }
 }

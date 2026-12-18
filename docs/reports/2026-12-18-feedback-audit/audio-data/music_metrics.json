@@ -1,0 +1,98 @@
+[
+  {
+    "track": "music-sky",
+    "dur_s": 209.6,
+    "file_lufs": -18.51,
+    "file_rms_dbfs": -17.72,
+    "file_peak_dbfs": -4.01,
+    "crest_db": 13.72,
+    "centroid_hz": 450.0,
+    "pct_lt150": 15.9,
+    "pct_300_2k": 66.0,
+    "pct_2k_5k": 0.15,
+    "pct_gt5k": 0.07,
+    "top_keys": [
+      [
+        "G major",
+        0.736
+      ],
+      [
+        "E minor",
+        0.727
+      ],
+      [
+        "B minor",
+        0.721
+      ]
+    ],
+    "eff_gain": 0.45,
+    "eff_gain_db": -6.94,
+    "eff_lufs": -25.44,
+    "eff_peak_dbfs": -10.94,
+    "ducked_lufs": -30.63
+  },
+  {
+    "track": "music-ch1",
+    "dur_s": 252.8,
+    "file_lufs": -18.45,
+    "file_rms_dbfs": -16.08,
+    "file_peak_dbfs": -4.04,
+    "crest_db": 12.04,
+    "centroid_hz": 168.0,
+    "pct_lt150": 65.5,
+    "pct_300_2k": 19.0,
+    "pct_2k_5k": 0.06,
+    "pct_gt5k": 0.01,
+    "top_keys": [
+      [
+        "C minor",
+        0.884
+      ],
+      [
+        "Eb major",
+        0.804
+      ],
+      [
+        "Ab major",
+        0.61
+      ]
+    ],
+    "eff_gain": 0.1422,
+    "eff_gain_db": -16.94,
+    "eff_lufs": -35.39,
+    "eff_peak_dbfs": -20.98,
+    "ducked_lufs": -40.58
+  },
+  {
+    "track": "music-stele",
+    "dur_s": 194.8,
+    "file_lufs": -19.67,
+    "file_rms_dbfs": -18.44,
+    "file_peak_dbfs": -4.32,
+    "crest_db": 14.12,
+    "centroid_hz": 383.0,
+    "pct_lt150": 44.3,
+    "pct_300_2k": 44.9,
+    "pct_2k_5k": 0.55,
+    "pct_gt5k": 0.07,
+    "top_keys": [
+      [
+        "C minor",
+        0.837
+      ],
+      [
+        "C major",
+        0.74
+      ],
+      [
+        "F major",
+        0.553
+      ]
+    ],
+    "eff_gain": 0.1422,
+    "eff_gain_db": -16.94,
+    "eff_lufs": -36.61,
+    "eff_peak_dbfs": -21.26,
+    "ducked_lufs": -41.8
+  }
+]

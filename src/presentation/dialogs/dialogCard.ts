@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { COLOR_NUMBERS, TYPO_TOKENS } from '../designTokens.ts';
 import { designViewBounds } from '../../engine/core/viewport/designViewport.ts';
 import { TEXTURE_KEYS } from '../TextureFactory.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 import { createDialogPanelInput } from './dialogInput.ts';
 
 /**
@@ -49,23 +50,32 @@ export function createDialogCard(
     })
     .setOrigin(0.5);
 
-  // Nút đóng "X" dạng kẹo tròn 3D
+  // Nút đóng "X" dạng kẹo tròn 3D (vùng chạm >= 84x84 design px)
+  const closeX = modalW / 2 - 50;
+  const closeY = -modalH / 2 + 50;
+  const closeVisual = scene.add.container(closeX, closeY);
   const closeBtnBg = scene.add.graphics();
   closeBtnBg.fillStyle(0x0e1438, 1.0);
-  closeBtnBg.fillCircle(modalW / 2 - 50, -modalH / 2 + 50 + 2, 28);
+  closeBtnBg.fillCircle(0, 2, 28);
   closeBtnBg.fillStyle(0x273677, 1.0);
-  closeBtnBg.fillCircle(modalW / 2 - 50, -modalH / 2 + 50, 28);
+  closeBtnBg.fillCircle(0, 0, 28);
   closeBtnBg.lineStyle(2, 0x7fd8ff, 0.9);
-  closeBtnBg.strokeCircle(modalW / 2 - 50, -modalH / 2 + 50, 28);
+  closeBtnBg.strokeCircle(0, 0, 28);
 
   const closeBtn = scene.add
-    .image(modalW / 2 - 50, -modalH / 2 + 50, TEXTURE_KEYS.iconClose)
+    .image(0, 0, TEXTURE_KEYS.iconClose)
     .setDisplaySize(32, 32);
-  const closeHit = scene.add
-    .zone(modalW / 2 - 50, -modalH / 2 + 50, 64, 64)
-    .setInteractive({ useHandCursor: true });
-  closeHit.on('pointerdown', () => opts.onClose());
+  closeVisual.add([closeBtnBg, closeBtn]);
 
-  container.add([backdrop, panel, panelInput, title, closeBtnBg, closeBtn, closeHit]);
+  const closeHit = scene.add
+    .zone(closeX, closeY, 84, 84)
+    .setInteractive({ useHandCursor: true });
+  bindPress(scene, closeHit, {
+    target: closeVisual,
+    cue: null,
+    onConfirm: () => opts.onClose(),
+  });
+
+  container.add([backdrop, panel, panelInput, title, closeVisual, closeHit]);
   return container;
 }

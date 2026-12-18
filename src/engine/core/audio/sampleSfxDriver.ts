@@ -3,8 +3,9 @@
  *
  * - Several takes per key; the same take never plays twice in a row.
  * - Pitched keys: each take carries the note it is tuned to (anchorHz). A cue's rate is read as a
- *   pitch relative to the key's rootHz; the driver picks the take whose anchor is nearest and plays
- *   it at exactly the asked pitch, so no take is stretched far. Pitched keys get no pitch jitter.
+ *   pitch relative to the key's rootHz; the driver picks among the takes whose anchors are nearest
+ *   (within ROUND_ROBIN_SPREAD_SEMITONES of the closest) and plays it at exactly the asked pitch, so no
+ *   take is stretched far and one note does not always sound the same. Pitched keys get no pitch jitter.
  * - Unpitched keys: the cue's rate is kept, with a small random pitch jitter (jitterCents).
  * - Every sound gets a small random gain jitter, and all of them go through one bus with a
  *   compressor acting as a safety limiter, so stacked voices do not clip.
@@ -32,6 +33,13 @@ export type SampleDriverOptions = {
   rng?: () => number;
 };
 
+/**
+ * Pitched keys rotate through every take whose anchor lies within this many semitones of the nearest one,
+ * so a note with a single exact take (most piece notes) still varies between plays. The asked pitch is
+ * always exact; only the take changes. Kept small so a take is never stretched far from its recording.
+ */
+export const ROUND_ROBIN_SPREAD_SEMITONES = 3;
+
 /** Pure choice of take and playback rate (exported for tests). */
 export function pickTake(
   entry: SampleEntry,
@@ -46,7 +54,7 @@ export function pickTake(
     target = entry.rootHz * rate;
     const dist = (i: number) => Math.abs(Math.log2(target / (entry.takes[i].anchorHz ?? entry.rootHz!)));
     const best = Math.min(...all.map(dist));
-    candidates = all.filter((i) => dist(i) - best < 1e-6);
+    candidates = all.filter((i) => dist(i) - best <= ROUND_ROBIN_SPREAD_SEMITONES / 12 + 1e-6);
   }
   const fresh = candidates.filter((i) => i !== last);
   const pool = fresh.length > 0 ? fresh : candidates;
@@ -67,6 +75,7 @@ export function sampleSfxDriver(
   const rng = options.rng ?? Math.random;
   const gainJitterDb = options.gainJitterDb ?? 0;
   const lastTake = new Map<string, number>();
+  const phraseVoices = new Set<{ source: AudioBufferSourceNode; gain: GainNode }>();
   let bus: AudioNode | undefined;
 
   const output = (): AudioNode => {
@@ -84,7 +93,7 @@ export function sampleSfxDriver(
     return bus;
   };
 
-  const start = (buffer: AudioBuffer, playbackRate: number, volume: number): number => {
+  const start = (buffer: AudioBuffer, playbackRate: number, volume: number, phrase = false): number => {
     const out = output();
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -93,13 +102,17 @@ export function sampleSfxDriver(
     gain.gain.value = volume * 10 ** ((gainJitterDb * (2 * rng() - 1)) / 20);
     source.connect(gain);
     gain.connect(out);
+    const voice = { source, gain };
+    if (phrase) phraseVoices.add(voice);
     source.onended = () => {
+      phraseVoices.delete(voice);
       source.disconnect();
       gain.disconnect();
     };
     try {
       source.start();
     } catch (err) {
+      phraseVoices.delete(voice);
       source.disconnect();
       gain.disconnect();
       throw err;
@@ -111,14 +124,39 @@ export function sampleSfxDriver(
     isLocked: () => ctx.state !== 'running',
     has: (key) => (bank[key]?.takes.length ?? 0) > 0 || fallback[key] !== undefined,
     play: (key, config) => {
+      const phrase = config.phrase === true;
       const entry = bank[key];
       if (entry && entry.takes.length > 0) {
         const { index, playbackRate } = pickTake(entry, config.rate, lastTake.get(key), rng);
         lastTake.set(key, index);
-        return start(entry.takes[index].buffer, playbackRate, config.volume);
+        return start(entry.takes[index].buffer, playbackRate, config.volume, phrase);
       }
       const buffer = fallback[key];
-      return buffer ? start(buffer, config.rate, config.volume) : 0;
+      return buffer ? start(buffer, config.rate, config.volume, phrase) : 0;
+    },
+    fadeOutPhrases: (fadeMs) => {
+      if (phraseVoices.size === 0) return;
+      const now = ctx.currentTime ?? 0;
+      const fadeSec = Math.max(0, fadeMs) / 1000;
+      const end = now + fadeSec;
+      const voices = [...phraseVoices];
+      phraseVoices.clear();
+      for (const { source, gain } of voices) {
+        const param = gain.gain;
+        const cur = param.value;
+        param.cancelScheduledValues?.(now);
+        param.setValueAtTime?.(cur, now);
+        if (fadeSec > 0 && typeof param.linearRampToValueAtTime === 'function') {
+          param.linearRampToValueAtTime(0, end);
+        } else {
+          param.value = 0;
+        }
+        try {
+          source.stop?.(end);
+        } catch {
+          // Voice may already have stopped.
+        }
+      }
     },
   };
 }

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { COLOR_NUMBERS, TYPO_TOKENS } from '../designTokens.ts';
-import { playUiCue } from '../audio/uiCues.ts';
+import { playUiCue, type UiCue } from '../audio/uiCues.ts';
+import { bindPress } from '../ui/pressFeedback.ts';
 
 /** Row that opens something else (a form) when tapped: label on the left, chevron on the right. */
 export function createLinkRow(
@@ -8,7 +9,8 @@ export function createLinkRow(
   container: Phaser.GameObjects.Container,
   y: number,
   label: string,
-  onTap: () => void
+  onTap: () => void,
+  opts?: { cue?: UiCue | null }
 ): Phaser.GameObjects.Text {
   const rowLabel = scene.add
     .text(-270, y, label, {
@@ -26,9 +28,12 @@ export function createLinkRow(
     })
     .setOrigin(0.5);
   const hitZone = scene.add.zone(0, y, 560, 84).setInteractive({ useHandCursor: true });
-  hitZone.on('pointerdown', () => {
-    playUiCue(scene, 'tap');
-    onTap();
+  bindPress(scene, hitZone, {
+    target: [rowLabel, chevron],
+    pressedAlpha: 0.55,
+    pressedScale: 0.96,
+    cue: opts?.cue,
+    onConfirm: onTap,
   });
 
   const divider = scene.add.graphics();
@@ -109,19 +114,27 @@ export function createToggleRow(
 
   const hitZone = scene.add.zone(0, y, 560, 84).setInteractive({ useHandCursor: true });
 
-  hitZone.on('pointerdown', async () => {
-    if (pending) return;
-    const next = !isChecked;
-    pending = true;
-    try {
-      if (confirm && !(await confirm(next))) return;
-      isChecked = next;
-      drawSwitch();
-      onChange(next);
-      playUiCue(scene, 'tap');
-    } finally {
-      pending = false;
-    }
+  bindPress(scene, hitZone, {
+    target: [rowLabel, track, thumb],
+    pressedAlpha: 0.55,
+    pressedScale: 0.96,
+    cue: confirm ? null : 'tap',
+    onConfirm: () => {
+      if (pending) return;
+      const next = !isChecked;
+      pending = true;
+      void (async () => {
+        try {
+          if (confirm && !(await confirm(next))) return;
+          isChecked = next;
+          drawSwitch();
+          onChange(next);
+          if (confirm) playUiCue(scene, 'tap');
+        } finally {
+          pending = false;
+        }
+      })();
+    },
   });
 
   const divider = scene.add.graphics();

@@ -41,6 +41,8 @@ export interface MusicPort {
    */
   setTrack(id: string | null, fadeMs: number, gapMs?: number): void;
   duck(level: number, holdMs: number): void;
+  /** Cancels an active duck and ramps back to full volume over `ms` (defaults to `duckDownMs`). */
+  unduck(ms?: number): void;
   pause(): void;
   resume(): void;
   setEnabled(on: boolean): void;
@@ -212,14 +214,18 @@ export function createMusic(env: MusicEnv, opts: MusicOptions): MusicPort {
     kick();
   }
 
+  function releaseDuck(ms: number): void {
+    if (!duckRamp && duckReleaseAt === null && duckLevel >= 1) return;
+    duckReleaseAt = null;
+    duckRamp = { from: duckLevel, to: 1, start: env.now(), ms: Math.max(0, ms) };
+    kick();
+  }
+
   const port: MusicPort = {
     setTrack(id, fadeMs, gapMs = 0) {
+      releaseDuck(opts.duckDownMs);
       if (id === wanted) return;
       wanted = id;
-      if (duckRamp || duckReleaseAt !== null || duckLevel < 1) {
-        duckReleaseAt = null;
-        duckRamp = { from: duckLevel, to: 1, start: env.now(), ms: opts.duckDownMs };
-      }
       if (!enabled) return;
       if (pending) {
         // Still in the gap: keep its timing and just change what comes next.
@@ -236,6 +242,10 @@ export function createMusic(env: MusicEnv, opts: MusicOptions): MusicPort {
       duckRamp = { from: duckLevel, to: clamp01(level), start: now, ms: opts.duckDownMs };
       duckReleaseAt = now + opts.duckDownMs + holdMs;
       kick();
+    },
+
+    unduck(ms = opts.duckDownMs) {
+      releaseDuck(ms);
     },
 
     pause() {

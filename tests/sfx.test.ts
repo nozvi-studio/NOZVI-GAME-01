@@ -5,7 +5,8 @@ import { createSfx } from '../src/engine/core/audio/sfx.ts';
 import type { AudioCue, SfxDriver, SfxEnv } from '../src/engine/core/audio/sfx.ts';
 
 function setup(lengthMs = 500) {
-  const calls: Array<{ key: string; rate: number; volume: number }> = [];
+  const calls: Array<{ key: string; rate: number; volume: number; phrase?: boolean }> = [];
+  const fadeOuts: number[] = [];
   const loaded = new Set<string>(SFX_KEYS);
   const state = { locked: false, throwOn: null as string | null };
   const driver: SfxDriver = {
@@ -15,6 +16,9 @@ function setup(lengthMs = 500) {
       if (key === state.throwOn) throw new Error('boom');
       calls.push({ key, ...config });
       return lengthMs;
+    },
+    fadeOutPhrases: (ms) => {
+      fadeOuts.push(ms);
     },
   };
   let now = 0;
@@ -45,7 +49,7 @@ function setup(lengthMs = 500) {
     }
   };
   const sfx = createSfx(driver, env, { volume: 0.8, maxVoices: 6, repeatGapMs: 40 });
-  return { sfx, calls, loaded, state, warnings, advance };
+  return { sfx, calls, fadeOuts, loaded, state, warnings, advance };
 }
 
 const cue = (key: SfxKey, extra: Partial<AudioCue> = {}): AudioCue => ({ key, rate: 1, volume: 1, delayMs: 0, ...extra });
@@ -160,6 +164,22 @@ describe('SfxPort', () => {
     expect(calls).toHaveLength(0);
     sfx.play([cue('bell')]);
     expect(calls).toHaveLength(1);
+  });
+
+  test('cancelScheduled fades started phrase and scheduled voices without marking normal cues as phrase', () => {
+    const { sfx, calls, fadeOuts, advance } = setup();
+    sfx.play([
+      cue('tick'),
+      cue('kalimba-ring', { phrase: true }),
+      cue('kalimba-ring', { delayMs: 100 }),
+    ]);
+    advance(100);
+    expect(calls).toHaveLength(3);
+    expect(calls[0].phrase).toBeUndefined();
+    expect(calls[1].phrase).toBe(true);
+    expect(calls[2].phrase).toBe(true);
+    sfx.cancelScheduled();
+    expect(fadeOuts).toEqual([120]);
   });
 
   test('delayed cues fire later and are cancelled by disabling', () => {

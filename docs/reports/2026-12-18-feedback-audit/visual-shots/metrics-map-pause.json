@@ -1,0 +1,40 @@
+{
+  "menuToMapMidInputEnabled": {
+    "transitioning": true,
+    "menuInput": false
+  },
+  "menuToMapMs": 3363,
+  "mapInfo": {
+    "scale": 0.5416666666666666,
+    "current": {
+      "id": "1-4",
+      "state": "current",
+      "x": 195,
+      "y": 293
+    },
+    "locked": {
+      "id": "1-5",
+      "state": "locked",
+      "x": 98,
+      "y": 401
+    },
+    "completed": {
+      "id": "1-1",
+      "state": "completed",
+      "x": 195,
+      "y": 76
+    },
+    "backBtn": {
+      "x": 30,
+      "y": 30
+    }
+  },
+  "mapPlayBubbleTapTransitioned": false,
+  "mapLockedTap": {
+    "cx": 180,
+    "sx": 1,
+    "hasToast": true
+  },
+  "mapToMenuMs": 1137,
+  "pauseZones": null
+}
