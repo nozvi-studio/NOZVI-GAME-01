@@ -1,0 +1,28 @@
+== S3a-play38-idle (30 s) ==
+Total frames rendered: 1419
+Janky frames: 330 (23.26%)
+Janky frames (legacy): 1246 (87.81%)
+50th percentile: 32ms
+90th percentile: 46ms
+95th percentile: 57ms
+99th percentile: 93ms
+Number Missed Vsync: 3
+Number Slow UI thread: 16
+Number Slow bitmap uploads: 0
+Number Slow issue draw commands: 330
+Number Frame deadline missed: 330
+Number Frame deadline missed (legacy): 314
+50th gpu percentile: 14ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+   EGL mtrack   120551   120551        0        0   120551                           
+    GL mtrack   751240   751240        0        0   751240                           
+         Native Heap:    49088                          50564
+            Graphics:   871791                         871791
+           TOTAL PSS:  1064689            TOTAL RSS:  1256835       TOTAL SWAP PSS:       84
+  temperature: 400
+ 0.0  51M webview_zygote
+ 168 1.0G com.nozvi.mirror
+ 0.0  82M com.google.android.webview:webview_service
+ 111 403M com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:

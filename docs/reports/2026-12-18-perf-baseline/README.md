@@ -1,0 +1,150 @@
+# Performance optimization log
+
+> Running journal of the performance / code-structure optimization work, newest entries at the bottom
+> of each section. Plan: `docs/superpowers/plans/2026-12-18-performance-optimization.md`.
+> Raw numbers: `raw/`. Screens: `screens/`. Tools: `measure.sh`, `cdp.mjs` (copies; see "How to measure").
+
+## Devices
+
+| Device | SoC | Android | Screen | dpr | Refresh | WebView |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Redmi 12** (23053RN02A, "fire") — reference low-end | MediaTek Helio G88 (MT6769) | 15 | 1080x2460 @440 dpi | 2.75 (CSS 392x894) | **90 Hz** (also 60/48/36) | 158.0.8127.92 |
+| Xiaomi 11T (2107113SG, "vili") — first plugged, not measured | Dimensity 1200 | 14 | 1080x2400 @440 dpi | ~2.75 | 120 Hz | 159 |
+
+Build measured: debug APK from `release/v1.0.0` @ fff5f70 (2026-12-18), web bundle in production mode
+(`npm run android:sync` + `gradlew.bat assembleDebug`). R8 change in `android/app/build.gradle` affects
+release only, not this build.
+
+## How to measure
+
+1. `adb` is `%LOCALAPPDATA%/Android/Sdk/platform-tools/adb.exe` (not on PATH).
+2. Driving the app. `adb shell input` on MIUI/HyperOS (Redmi 12 runs HyperOS 2.0) needs **"USB
+   debugging (Security settings)"** in Developer options (Mi account signed in; MIUI may ask for a
+   SIM and a countdown). The switch only takes effect after **unplugging/replugging the cable and
+   restarting adb** (`adb kill-server`): right after switching it on, `input tap` still failed with
+   `INJECT_EVENTS`; after the replug it worked. HyperOS can turn the switch off again after a reboot
+   or a long idle, so check with `adb shell input keyevent 0` (harmless) before a run.
+   Fallback that MIUI never blocks: drive the WebView through the Chrome DevTools Protocol (debug
+   builds expose it): `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`, then
+   `node cdp.mjs tap <cssX> <cssY>` (CSS px = physical px / 2.75), `swipe`, `eval`, `metrics`,
+   `canvases`, `images`.
+3. Terms dialog: measuring must not switch on analytics/ads/error reports. Set the privacy state
+   directly (`nozvi.privacy.v3`: all purposes false, `decided: true`, `acceptedLegalVersion:
+   '2026-11-04'`), wait ~5 s (localStorage flushes lazily; a force-stop right after loses it), then
+   `location.reload()`.
+4. `bash measure.sh <label> <seconds>`: resets `dumpsys gfxinfo`, waits, then logs frame stats,
+   `meminfo`, battery temperature and CPU per process.
+5. Caveat: `gfxinfo` measures the app's Android render thread that composites the WebView; it is a
+   good proxy for what the player sees but not Phaser's own frame time. Confirm with the in-game
+   probe (planned) or a DevTools Performance trace.
+
+## Baseline — Redmi 12, 2026-12-18
+
+| Scenario | Frames / s | Janky | Frame p50 / p90 / p99 | App CPU + WebView GPU proc | Graphics mem | Total PSS | Battery temp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S0 "Tap to enter" screen, idle 20-30 s | ~55-77 | 15% | 31-32 / 40-42 / 44-77 ms | 135% + 67% | 753-838 MB | 0.93-1.0 GB | 35 → 36 °C |
+| S1 Menu idle 30 s | **~41** | **38%** | **53 / 77 / 89 ms** | 111% + 95% | 928 MB | **1.13 GB** | 39 °C |
+| S2a Level map idle 20 s | **~15** | 100% | 36 / 44 / 48 ms | 107% + 126% | 973 MB | 1.16 GB | 40 °C |
+| S2b Level map scrolling 18 s | ~16 | 100% | 38 / 46 / 53 ms | 105% + 139% | 973 MB | 1.16 GB | 39 °C |
+| S3a Play 3-8 idle 30 s | ~47 | 23% | 32 / 46 / 93 ms | 168% + 111% | 872 MB | 1.06 GB | 40 °C |
+| S3b Play 3-8 dragging pieces 22 s | ~39 | 33% | 25 / 73 / **113 ms** | 129% + 95% | 883 MB | 1.07 GB | 40 °C |
+| S4 Victory 1-1 | todo | | | | | | |
+| S5 Cold start | `am start` TotalTime 1.8-2.5 s to first activity frame; to menu: todo | | | | | | |
+| S6 5 min play (thermal) | todo | | | | | | |
+
+JS-side texture inventory (via CDP `queryObjects`):
+
+| Screen | Canvases | Canvas RGBA | Images | Image RGBA |
+| --- | --- | --- | --- | --- |
+| S0 Tap to enter | 22 (largest: game canvas 1078x2459, two 1024x2048, three 720x~1642, two 720x1280) | 48 MB | 6 (three 1024x1024 blobs = galaxy SVG rasters) | 12 MB |
+| S1 Menu | 84 | 74 MB | 6 | 12 MB |
+| S2 Level map | 172-210 | 121-137 MB | 26 | 56 MB |
+| S3 Play 3-8 | 79 | 60 MB | — | — |
+
+Game-side frame rate (`fps.js`: `requestAnimationFrame` intervals over 5 s, the number Phaser actually
+gets; the WebView ticks at 60 Hz here, 16.7 ms):
+
+| Screen | rAF fps | interval p50 / p90 / p99 / max |
+| --- | --- | --- |
+| Menu idle | 46 | 16.7 / 33.3 / 49.9 / 50 ms |
+| Level map, 15 s after entering (themes still loading) | **9.4** | 82 / 200 / 392 / 392 ms |
+| Level map, 40 s after entering (steady) | **14.6** | 67 / 83 / 117 / 117 ms |
+| Play 3-8 idle | 45 | 16.7 / 33.3 / 50 / 50 ms |
+
+CPU profile of the level map at rest (`node cdp.mjs profile 5`, 0.5 ms sampling): main thread **100%
+busy, ~0% idle**. Top self time, mapped back to the minified Phaser chunk:
+`GraphicsWebGLRenderer` ~14%, **Earcut** (`isEarHashed`, `sortLinked`, `earcutLinked`) ~25%,
+Container renderer ~9%, `batchQuad`/`batchLine`/`batchFillPath` ~17%, GC ~3%, `bufferData` ~2%.
+
+## Findings so far
+
+1. **Idle screens are not idle.** A static screen costs ~2 CPU cores (app + WebView GPU process) and
+   renders continuously; the display runs at 90 Hz and Phaser has no `fps.limit`. Matches agy
+   finding 1/3 and plan H1/H3. Battery temperature climbed 4 °C in ~3 minutes of mostly idle screens.
+2. **The menu misses every frame budget** (p50 53 ms ≈ 19 fps) on the low-end device.
+3. **Graphics memory ~0.75-0.93 GB**, but JS-visible textures are only ~60-86 MB. The rest is
+   driver / framebuffer / compositor memory (render targets at physical resolution, RenderTextures,
+   WebView buffers). Unknown split: needs a probe (renderer texture list, RenderTexture sizes) and a
+   comparison with the render resolution lowered. Android `lowmemorykiller` killed other processes
+   during startup.
+4. **Font `Unbounded` 500/800 fails to load on device** (`[FONT] không nạp được ... DOMException`
+   in logcat): the intro/loading title falls back or is late. Bug, not perf; check `src/boot.css` /
+   the `.ttf` faces (agy also flagged these as 730 KB `.ttf` files).
+5. Code facts confirmed by the lead (agy perf report): `BoardRenderer.syncStaticOverlays` builds
+   `JSON.stringify(pieces)` every frame (`src/presentation/board/BoardRenderer.ts:569`);
+   `PlayScene.update` calls `controller.getSnapshot()` three times per frame
+   (`src/presentation/scenes/PlayScene.ts:517-520`); `TimeBar.update` clears and redraws rounded
+   rects every frame (`src/presentation/hud/TimeBar.ts:71-92`); galaxy SVGs load without a size
+   (`src/presentation/galaxy/GalaxyArtwork.ts:42`); boot waits for `Cormorant Garamond` faces
+   (`src/main.ts:132-133`; still declared in `style.css`, usage in canvas to confirm).
+   Corrected: agy's "LoadingScene setText every frame" is not a cost: Phaser `Text.setText` returns
+   early when the text is unchanged.
+6. **The level map is CPU-bound on static `Graphics`** (~15 fps at rest). Phaser 3 replays a Graphics
+   object's command buffer every frame and runs Earcut on every filled path each time, even when
+   nothing changed. The map scene and galaxy modules hold ~26 Graphics objects
+   (`LevelSelectScene.ts` 15, `chapterEndlessGate.ts` 8, `galaxyNode.ts` 2, `ChapterTitleCard.ts` 1)
+   with ~34 fill/stroke call sites. Baking static Graphics to textures (as was done for the parallax
+   stars) is the top candidate; it applies to menu, HUD and board too (plan H4).
+7. **Play: dragging stutters** (p99 113 ms). Profiled (3-8): main thread 96% busy at rest, 98%
+   dragging. Same signature as the map: `GraphicsWebGLRenderer` + Earcut + `batchLine` /
+   `batchFillPath` dominate both; game code (`JSON.stringify(pieces)`, snapshots) does not reach the
+   top 15; GC ~4%. So the agy GC/allocation items are real but small next to Graphics redraw.
+   **Conclusion: Graphics re-triangulated every frame is the main cost on every screen measured.**
+8. **Test banner ad covered the bottom HUD row in play** (reset/rotate and the "N/3 pieces matched"
+   bar). Cause found later: a leftover native banner after a page reload on the map, not the normal
+   flow; also the map's end scrolled under the banner. Both fixed on `fix/banner-overlap` (see Log).
+   S3 numbers above were taken with that banner on screen (one extra ad WebView).
+9. Code structure (agy structure report, lead-verified): `src/application/drag.ts:17-24` and
+   `playController.ts:14-15` import from `src/presentation/` (layer rule broken, no test guards it);
+   `MenuScene.ambientMotes` (`MenuScene.ts:73`, pushed at `:910`) is never reset when the scene
+   restarts, so each menu visit adds motes and `update` (`:849`) keeps iterating the old, destroyed
+   ones — a leak that makes the menu slower on every return (to confirm on device with repeat visits);
+   `createProgressRepository` is built in 6 places.
+
+## Research
+
+- `agy-performance-research.md`: agy, 2026-12-18, 24 sources it fetched. Lead check: Phaser source
+  quotes match `node_modules/phaser` 3.90.0; docs.phaser.io Text page quote found; Android Slow
+  Rendering page loads (200). Not every URL re-fetched by the lead.
+- `agy-structure-research.md`: agy, 2026-12-18 (needed two resumes: plan approval, then a 15 min
+  timeout). 16 sources; Discourse search was rate-limited. Lead check: layer leak, `ambientMotes`
+  leak and repository instances confirmed in code; the language-change timer stacking is plausible
+  but not yet traced.
+
+## Log
+
+- 2026-12-18 — Read the project for performance; draft plan written; two agy research briefs sent
+  (performance, code structure). Debug APK built. Xiaomi 11T plugged then swapped for Redmi 12.
+  Install needed MIUI "Install via USB"; input injection still blocked, so the CDP driver was written.
+  Baseline S0/S1 measured. Terms accepted with every optional purpose off (no analytics/ads/Sentry
+  from test runs).
+- 2026-12-18 — Baseline S2 (map) and S3 (play 3-8, opened with `?scene=play&level=3-8&skipSplash=1`,
+  which works in release builds). Added rAF fps probe and CPU profiler to `cdp.mjs`. Map profile
+  points at Graphics + Earcut. Play profile (idle + drag) shows the same.
+- 2026-12-18 — Banner check (owner asked to fix it first). In the normal flow the banner shows only on
+  the map and hides in play; the overlap over the play HUD came from a page reload while on the map
+  (the native banner outlives the page). Fixed on `fix/banner-overlap`: leftover banner removed on
+  driver init, map scroll range minus the banner height (screens `banner-*.png`). `adb input` started
+  working after the Security-settings switch plus a cable replug.
+- Still to measure: S4 victory, S5 cold start to menu, S6 5-minute
+  thermal run, drag profile, menu revisit (motes leak).
