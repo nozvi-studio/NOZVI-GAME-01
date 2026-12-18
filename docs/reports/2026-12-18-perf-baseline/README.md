@@ -148,3 +148,28 @@ Container renderer ~9%, `batchQuad`/`batchLine`/`batchFillPath` ~17%, GC ~3%, `b
   working after the Security-settings switch plus a cable replug.
 - Still to measure: S4 victory, S5 cold start to menu, S6 5-minute
   thermal run, drag profile, menu revisit (motes leak).
+
+## Round 1 result so far (branch `perf/graphics-bake`, Redmi 12)
+
+| Screen | Baseline | After round 1 |
+| --- | --- | --- |
+| Level map at rest | 14.6 fps, main thread 100% busy | **55.4 fps**, 79% busy |
+| Level map scrolling | ~16 fps | **49.2 fps** |
+| Level map with 18 levels done | — | 35.4 fps after T3 (before culling), p99 66 → 33 ms |
+| Menu (Chapter I) | 45–46 fps | ~42 fps (measured on the build with the oversized hero; re-measure) |
+| Play 3-8 at rest | 45 fps (57 without the stray banner) | 48 fps (unchanged by round 1) |
+| Cold start (`am start -W`) | 1.8–2.5 s | 2.0 s |
+
+Round 1 tasks: bake helper, baked map nodes, baked completed-node silhouettes, map row culling, menu hero drawn once, time bar redraws only on change, menu motes/timer leaks. Device re-check still owed for the menu hero size, time bar and menu revisits (phone unplugged).
+
+## Not optimized yet (round 2 candidates, ranked)
+
+1. **Play screen (48 fps, 97% busy)** — top of the profile: `GraphicsWebGLRenderer`, Earcut, `updateProjectionMatrix` (framebuffer switches from GeometryMasks / RenderTextures). Sources: `BoardRenderer` clears and refills `ringGraphics`, `fxGraphics`, `holeShape`, `deepHoleShape`, `deepFillGraphics`, `glowGraphics` every frame (`BoardRenderer.ts` ~294, ~403-423, ~835-882); GeometryMask per piece (`~889-900`, one mask on a parent container would cut stencil flushes from N to 1); link threads redraw while a linked piece is selected; `JSON.stringify(pieces)` every frame (`~569`, replace with a revision counter); `controller.getSnapshot()` three times per frame (`PlayScene.update`).
+2. **Menu (~42 fps, 98% busy)** — the Chapter I hero was not the main cost; profile top is `batchLine` + Graphics + Earcut: logo sheen Graphics, emblem ring / sparkle Graphics (and the XOR emblem path for later chapters still redraws every frame), ripples. Find each per-frame Graphics and bake or redraw on change.
+3. **Idle rendering / battery** — the game renders every frame even when nothing moves (≈2 CPU cores on a static screen, +4 °C in a few minutes). Throttle or sleep the loop when idle (no input, no running tween/animation), or cap with `fps.limit`; pause off-screen infinite tweens and galaxy-art `UPDATE` listeners on the map (culling hides them but they still update).
+4. **Memory (~0.9 GB graphics vs ~0.2 GB JS-visible textures)** — find what holds it (full-screen RenderTextures at physical resolution, framebuffers, galaxy SVGs rasterised at 1024 px ≈ 59 MB → rasterise at display size; evict map textures when leaving the map). Add `webglcontextlost` / `contextrestored` breadcrumbs.
+5. **Cold start** — `boot.ts` waits for the 3.5 s intro before importing `main.ts` (start the import at once); `waitForFonts` includes `Cormorant Garamond` (check if still used); the two `Unbounded` faces fail to load on the device (`DOMException`, bug) and are 730 KB `.ttf`; synth `renderAll` runs at boot although recorded files replace it; 53 WAV files decoded in parallel (WAV → OGG/AAC once ffmpeg is available).
+6. **Render config** — no `render` / `fps` config in `main.ts` (try `antialias: false` at native resolution, `powerPreference`); render resolution (dpr capped at 3 → physical 1080 px wide) is the last lever and needs the owner's eye.
+7. **Leaks / lifecycle** — letter and sheen tweens (`repeat: -1`) on the old logo after a language rebuild (`MenuScene` ~545-549); `LevelSelectScene.chapterAtmosphereFx` never reset across visits; one `onShutdown()` in `PlayScene` + `FeedbackDirector.destroy()` (structure report).
+8. **Code structure** (agy report, `agy-structure-research.md`) — `application/drag.ts` and `playController.ts` import from `presentation` (move board-space maths out, add an import-boundary test); one progress repository via a registry accessor instead of 6 instances; split `BoardRenderer`, `LevelSelectScene`, `PlayScene`, `MenuScene`, `Hud`; UI texture atlas for `TextureFactory`.
+9. **Small deferred items from round 1 reviews** — listed in the SDD ledger (`.superpowers/sdd/2026-12-18-perf-static-graphics/progress.md`, `minor (deferred)` lines; triaged by the final review).
