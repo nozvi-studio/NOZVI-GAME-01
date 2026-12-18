@@ -4,6 +4,9 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Changed (Alpaca intro runs smoothly)
+- The boot intro stuttered at 22–34 fps on a Redmi 12: its animations made the GPU re-rasterise the screen almost every frame. Logo pieces now animate as composited HTML transforms (one SVG each), "SOLUTIONS" no longer animates `letter-spacing`, the rings are drawn at full size and scaled, animated pieces get their own layers; the intro now runs at 42–52 fps. Before the game loads, the infinite loops pause on a still frame so the load no longer shows as a stutter. The Unbounded font URL in `boot.css` was broken in the built app (it resolved under `assets/`); fixed. Look unchanged apart from the "SOLUTIONS" tracking, which now widens by scaling.
+
 ### Changed (performance round 1: static Graphics baked, map culling)
 - Measured on a Redmi 12 (Helio G88): the main thread was 96–100% busy on every screen, mostly Phaser re-drawing `Graphics` and re-triangulating every filled path (Earcut) each frame. Static shapes are now drawn once into textures at device resolution (`src/presentation/bakeTexture.ts`: `bakeTexture` / `bakedImage` / `bakedKey`, optional oversample for shapes shown above design size): level-map node bodies and pulse rings (shared per state and accent), completed-node silhouettes, the menu's Chapter I hero (sharp at its display scale).
 - The level map hides rows far off screen (`galaxy/cullBuckets.ts`): nodes, links (one Graphics per link), chapter pills and endless gates sit in row buckets; objects' own visibility is untouched.

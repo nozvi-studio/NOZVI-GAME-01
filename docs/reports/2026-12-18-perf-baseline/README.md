@@ -203,3 +203,14 @@ Owner saw the "Alpaca Solutions" intro stutter. Measured with a frame probe inje
 - The `Unbounded` faces declared in `boot.css` (`.ttf`) report `error`; another copy loads, so the wordmark may swap font during the intro.
 
 Fix options (no visible change unless noted): `will-change: transform, opacity` on animated pieces; draw each logo polygon as its own small element (or pre-rendered image) so its fly-in is a composited transform; animate "SOLUTIONS" with `transform`/`opacity` instead of `letter-spacing` + blur (looks slightly different: needs the owner's eye); rings drawn at full size and scaled down→up from a small scale with `will-change`; stop the infinite `bob`/`drift` loops and hold a still final frame before the game starts loading so the long tasks do not show as a freeze; fix the `Unbounded` `@font-face` source.
+
+### Alpaca intro after the fix (branch `perf/intro-smooth`, dc5a2db + 5ae9672)
+
+| | Before | After |
+| --- | --- | --- |
+| Intro frame rate (rAF, per second of the intro) | 22 / 29 / 34 / 26 fps, p50 21–33 ms | 42–52 fps, p50 16.7 ms |
+| GPU thread busy in the first 3.5 s | ~1.9 s (485 raster passes) | ~0.9 s |
+| Unbounded font | `error` (URL broken after build) | loaded |
+| Freeze when the game loads | 0.8 s + 1.55 s, loops still running | ~1.2 s on a still frame (loops paused) |
+
+Changes: logo pieces in their own SVG elements (composited HTML transforms), "SOLUTIONS" animates scaleX/opacity/blur on its own layer instead of letter-spacing, rings drawn at full size and scaled up, `will-change` on animated pieces, `intro-still` pauses only the infinite `bob`/`drift` loops before the game loads, font URL fixed. Side-by-side recording: `video/intro-before-vs-after.mp4` (not committed, 2.7 MB). Still left: a ~150–250 ms hitch in the first second (page start) and the ~1.2 s game load (round 2 "cold start").
