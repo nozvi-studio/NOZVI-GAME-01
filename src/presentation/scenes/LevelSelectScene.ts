@@ -9,6 +9,7 @@ import { createProgressRepository } from '../../infrastructure/progressRepositor
 import type { ProgressRepository } from '../../application/progressPort.ts';
 import { COLOR_NUMBERS, COLOR_TOKENS, LAYOUT_TOKENS, TYPO_TOKENS } from '../designTokens.ts';
 import { TEXTURE_KEYS, TextureFactory } from '../TextureFactory.ts';
+import { CullBuckets } from '../galaxy/cullBuckets.ts';
 import { applyDesignViewport, designSafeArea, designViewBounds } from '../../engine/core/viewport/designViewport.ts';
 import { cssPxToDesignUnits, readViewport } from '../../engine/core/viewport/viewport.ts';
 import { bandArtPlacements, layoutCampaignMap, snapToRowGap, type ChapterBand } from '../galaxy/constellationLayout.ts';
@@ -74,6 +75,10 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
 
   private nodeViews: Array<{ info: NodeInfo; container: Phaser.GameObjects.Container }> = [];
   private linkParts: Poseable[] = [];
+  private nodeCull?: CullBuckets;
+  private linkCull?: CullBuckets;
+  private bandCull?: CullBuckets;
+  private gateCull?: CullBuckets;
   private tappedIndex: number | null = null;
 
   private mode: LevelAccessMode = 'campaign';
@@ -393,6 +398,10 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
   private buildConstellation(completedLevels: readonly string[]): NodeInfo | null {
     this.nodeViews = [];
     this.linkParts = [];
+    this.nodeCull?.destroy();
+    this.linkCull?.destroy();
+    this.bandCull?.destroy();
+    this.gateCull?.destroy();
     this.galaxyLayers = [];
     this.backdropParts = [];
     this.artIntros = [];
@@ -465,11 +474,11 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
     // 3. Vẽ các đường cong Bezier mềm mại kết nối chòm sao (B3)
     // Dots are sprites: a Graphics holding thousands of fillCircle calls costs earcut time every frame.
     const linkLayer = this.add.container(0, 0);
-    const linesGraphics = this.add.graphics();
     const dotKey = ensureLinkDotTexture(this);
-    linkLayer.add(linesGraphics);
     this.mapContainer.add(linkLayer);
     this.linkParts.push(linkLayer);
+    const linkCull = new CullBuckets(this, linkLayer);
+    this.linkCull = linkCull;
 
     for (let i = 0; i < nodes.length - 1; i++) {
       const p1 = nodes[i];
@@ -486,17 +495,23 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
       );
 
       const points = curve.getPoints(24);
+      const linkTop = Math.min(p1.y, p2.y) - 20;
+      const linkBottom = Math.max(p1.y, p2.y) + 20;
 
       // Chuẩn GalaxyKit: đoạn đã đi là dải vàng kem có quầng accent, đoạn chưa tới là chấm trắng mờ
       if (isPathWalked) {
         const alpha = walkedLinkAlpha(p2.state === 'current');
         const accent = resolveGalaxyTheme(p1.chapter).colors.accent;
 
-        linesGraphics.lineStyle(13, accent, 0.28 * alpha);
-        linesGraphics.strokePoints(points, false);
-        linesGraphics.lineStyle(5.5, 0xffe7a6, alpha);
-        linesGraphics.strokePoints(points, false);
+        const stroke = this.add.graphics();
+        stroke.lineStyle(13, accent, 0.28 * alpha);
+        stroke.strokePoints(points, false);
+        stroke.lineStyle(5.5, 0xffe7a6, alpha);
+        stroke.strokePoints(points, false);
+        linkCull.add(stroke, linkTop, linkBottom);
       } else {
+        const dots = this.add.container(0, 0);
+        linkCull.add(dots, linkTop, linkBottom);
         let carry = 0;
         for (let j = 0; j < points.length - 1; j++) {
           const a = points[j];
@@ -504,7 +519,7 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
           const len = Phaser.Math.Distance.BetweenPoints(a, b);
           let d = carry;
           for (; d < len; d += 13) {
-            linkLayer.add(this.add.image(a.x + ((b.x - a.x) * d) / len, a.y + ((b.y - a.y) * d) / len, dotKey).setDisplaySize(4.4, 4.4).setAlpha(0.45));
+            dots.add(this.add.image(a.x + ((b.x - a.x) * d) / len, a.y + ((b.y - a.y) * d) / len, dotKey).setDisplaySize(4.4, 4.4).setAlpha(0.45));
           }
           carry = d - len;
         }
@@ -513,6 +528,11 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
 
     // 4. Banner phân đoạn Chương phong cách Viên Thuốc Kính Phát Quang (Galaxy Chapter Pill)
     // Chuẩn mockup: GalaxyMap.dc.html
+    const bandLayer = this.add.container(0, 0);
+    this.mapContainer.add(bandLayer);
+    this.linkParts.push(bandLayer);
+    const bandCull = new CullBuckets(this, bandLayer);
+    this.bandCull = bandCull;
     for (const band of layout.chapters) {
       const gTheme = resolveGalaxyTheme(band.chapter);
       const chContainer = this.add.container(360, band.bannerY);
@@ -569,11 +589,14 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
         }
         chContainer.add([lead, star, count]);
       }
-      this.mapContainer.add(chContainer);
-      this.linkParts.push(chContainer);
+      bandCull.add(chContainer, band.bannerY - 60, band.bannerY + 60);
     }
 
     // 5. Render từng Node màn chơi theo GalaxyKit: thân thoi + số màn bên dưới
+    const nodeLayer = this.add.container(0, 0);
+    this.mapContainer.add(nodeLayer);
+    const nodeCull = new CullBuckets(this, nodeLayer);
+    this.nodeCull = nodeCull;
     for (const node of nodes) {
       const nodeContainer = this.add.container(node.x, node.y);
       const nodeTheme = resolveGalaxyTheme(node.chapter);
@@ -722,7 +745,7 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
         onConfirm: onNodeTap,
       });
 
-      this.mapContainer.add(nodeContainer);
+      nodeCull.add(nodeContainer, node.y - 140, node.y + 140);
       this.nodeViews.push({ info: node, container: nodeContainer });
     }
 
@@ -735,6 +758,11 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
       lastNodeId: ENDLESS_UNLOCK_LEVEL[chapter],
     }));
 
+    const gateLayer = this.add.container(0, 0);
+    this.mapContainer.add(gateLayer);
+    this.linkParts.push(gateLayer);
+    const gateCull = new CullBuckets(this, gateLayer);
+    this.gateCull = gateCull;
     for (const tail of chapterTails) {
       const tailNode = nodes.find((n) => n.id === tail.lastNodeId);
       if (tailNode) {
@@ -791,8 +819,7 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
           },
         });
         endlessGate.setScale(NODE_SCALE);
-        this.mapContainer.add(endlessGate);
-        this.linkParts.push(endlessGate);
+        gateCull.add(endlessGate, gateY - 120, gateY + 120);
       }
     }
 
@@ -1056,6 +1083,12 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
     }
     this.updateChapterAtmosphereFx(delta);
     const viewHeight = designViewBounds(this).height;
+    const viewTop = -this.mapContainer.y;
+    const viewBottom = viewTop + viewHeight;
+    this.nodeCull?.update(viewTop, viewBottom);
+    this.linkCull?.update(viewTop, viewBottom);
+    this.bandCull?.update(viewTop, viewBottom);
+    this.gateCull?.update(viewTop, viewBottom);
     // Wait for the scene's own fade-in so the arrival is seen, not played underneath it.
     if (!director.isTransitioning()) {
       for (const intro of this.artIntros) {
