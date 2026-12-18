@@ -191,3 +191,15 @@ Round 1 tasks: bake helper, baked map nodes, baked completed-node silhouettes, m
 Takeaways for round 2:
 - Thermal throttling is real on this phone within minutes of play: idle throttling / not rendering when nothing moves (round 2 item 3) moves up, right after the play screen work.
 - Map chapter I still redraws Graphics each frame (current-node ripple `addCurrentNodePulse`, walked-link strokes, header), plus Container overhead.
+
+## Alpaca intro lag (HTML/CSS in `index.html` + `src/boot.css`, measured 2026-12-18, Redmi 12)
+
+Owner saw the "Alpaca Solutions" intro stutter. Measured with a frame probe injected before the page loads (`intro.mjs`) and a Chrome trace of the first 3.5 s (`trace.mjs`):
+
+- The intro runs at **22–34 fps** (frame p50 21–33 ms), with a ~300 ms freeze in the first second.
+- No long JS task during the animation; the cost is **GPU raster**: in 3.5 s the GPU thread spends ~1.9 s busy (`RendererRasterWorker` 1.3 s, 485 raster passes, 230 new shared images = layers re-created), the main thread ~0.84 s in `BeginMainFrame` (style/layout/paint, 114 frames). The content is re-rasterised almost every frame at full resolution (1080x2460).
+- Why it re-rasterises: animations that the compositor cannot just move — the 8 logo polygons animate `transform` *inside* an SVG (`.f`, repaint each frame); 20 `clip-path` triangles (`.shard`, `.fl`) with no `will-change`; "SOLUTIONS" animates `letter-spacing` + `filter: blur` (`@keyframes track`: layout + paint every frame); the two rings scale 0.2 → 5.5 (re-raster at each new scale); the whole stage sits under a `scale(--boot-scale)` transform.
+- At the end of the intro two long tasks of **0.8 s and 1.55 s** (loading `main.ts` / Phaser / building the game) freeze the screen while the intro is still visible (the 250 ms fade cannot play).
+- The `Unbounded` faces declared in `boot.css` (`.ttf`) report `error`; another copy loads, so the wordmark may swap font during the intro.
+
+Fix options (no visible change unless noted): `will-change: transform, opacity` on animated pieces; draw each logo polygon as its own small element (or pre-rendered image) so its fly-in is a composited transform; animate "SOLUTIONS" with `transform`/`opacity` instead of `letter-spacing` + blur (looks slightly different: needs the owner's eye); rings drawn at full size and scaled down→up from a small scale with `will-change`; stop the infinite `bob`/`drift` loops and hold a still final frame before the game starts loading so the long tasks do not show as a freeze; fix the `Unbounded` `@font-face` source.
