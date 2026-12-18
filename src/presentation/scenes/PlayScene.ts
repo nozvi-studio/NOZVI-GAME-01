@@ -685,6 +685,7 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     if (track) this.trackCommand(prev, subject);
     if (transition.becameWon) {
       const result = this.controller.getResult();
+      if (result?.saveError !== undefined) this.tracker?.report(result.saveError, 'record_result', this.level.id);
       if (result) this.tracker?.completed({ elapsedMs: result.elapsedMs, stars: result.stars });
       this.hud.setResult(result ? resultCardModel(result) : null);
       this.getOrResolveVictoryVerse();
@@ -714,7 +715,7 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     const controller = hintController(this.level.id);
     const key = controller ? hintTextKey(controller.getState().stepId) : null;
     if (!controller || !key) return;
-    this.hint = { controller, label: new LevelHintLabel(this, layout, t(key)) };
+    this.hint = { controller, label: new LevelHintLabel(this, layout, t(key), this.level.targetMask) };
     this.events.once('shutdown', () => this.hint?.label.destroy());
   }
 

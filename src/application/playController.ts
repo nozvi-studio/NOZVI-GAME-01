@@ -3,6 +3,12 @@ import { applyCommand, createPuzzle, placementsOf } from '../domain/session.ts';
 import { evaluate } from '../domain/mask.ts';
 import { matchedPieceCount } from '../domain/targetMatch.ts';
 import type { ProgressRepository, ResultRecord } from './progressPort.ts';
+
+/** What the result card needs from a saved run (the storage snapshot is left out). */
+export type WinRecord = Pick<ResultRecord, 'previous' | 'current' | 'improved'>;
+
+/** A campaign win. `saveError` is set when saving threw: the card still shows, from this run alone. */
+export type WinResult = { elapsedMs: number; stars: Stars; record: WinRecord; saveError?: unknown };
 import type { DragSession, DragUpdate } from './drag.ts';
 import { beginDrag, cancelDrag, engageLift, finishDrag, updateDrag } from './drag.ts';
 import type { LayoutMetrics } from '../presentation/board/layout.ts';
@@ -58,7 +64,7 @@ export class PlayController {
   private showTarget: boolean;
   private readonly clock = new LevelClock();
   private readonly budgetMs: number;
-  private result: { elapsedMs: number; stars: Stars; record: ResultRecord } | null = null;
+  private result: WinResult | null = null;
 
   constructor(
     level: Level,
@@ -110,7 +116,7 @@ export class PlayController {
     if (this.isCampaign && this.puzzleState.phase !== 'won') this.clock.tick(Math.min(dtMs, MAX_CLOCK_STEP_MS));
   }
 
-  getResult(): { elapsedMs: number; stars: Stars; record: ResultRecord } | null {
+  getResult(): WinResult | null {
     return this.result;
   }
 
@@ -120,7 +126,13 @@ export class PlayController {
     this.clock.stop();
     const elapsedMs = Math.round(this.clock.elapsedMs);
     const stars = starsFor(elapsedMs, this.budgetMs);
-    this.result = { elapsedMs, stars, record: this.progressRepo.recordResult(this.level.id, elapsedMs, stars) };
+    try {
+      this.result = { elapsedMs, stars, record: this.progressRepo.recordResult(this.level.id, elapsedMs, stars) };
+    } catch (saveError) {
+      // A throw here used to freeze the win (no card, HUD stuck); the player still finished the level.
+      const record: WinRecord = { previous: null, current: { stars, bestMs: elapsedMs }, improved: false };
+      this.result = { elapsedMs, stars, record, saveError };
+    }
   }
 
   getPuzzleState(): PuzzleState {

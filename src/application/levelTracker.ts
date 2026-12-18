@@ -60,6 +60,11 @@ export class LevelTracker {
     this.crash?.breadcrumb(message);
   }
 
+  /** Send a caught error to the crash reporter (no analytics event): `where` names the step that failed. */
+  report(error: unknown, where: string, levelId: string): void {
+    this.crash?.capture(error, { where, level: levelId });
+  }
+
   /** One step of the hint funnel. `offered` and `tapped_locked` count once per run; the rest every time. */
   hint(step: HintStep, outcome?: string): void {
     const run = this.run;

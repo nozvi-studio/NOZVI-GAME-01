@@ -167,6 +167,21 @@ describe('LevelTracker gắn ngữ cảnh cho crash reporter', () => {
     expect(calls).toEqual(['level=2-18', 'chapter=2', 'mode=campaign', 'crumb:level_start 2-18']);
   });
 
+  test('report sends the error to the crash reporter with where it happened, and no analytics', () => {
+    const captured: Array<{ error: unknown; context: unknown }> = [];
+    const tracked: unknown[] = [];
+    const analytics: AnalyticsPort = { track: (e) => void tracked.push(e), flush() {} };
+    const crash = {
+      capture: (error: unknown, context?: unknown) => void captured.push({ error, context }),
+      breadcrumb() {},
+      setContext() {},
+    };
+    const failure = new Error('cannot-complete-locked:2-4');
+    new LevelTracker(analytics, () => 0, crash).report(failure, 'record_result', '2-4');
+    expect(captured).toEqual([{ error: failure, context: { where: 'record_result', level: '2-4' } }]);
+    expect(tracked).toEqual([]);
+  });
+
   test('thắng, bỏ màn và note để lại breadcrumb', () => {
     const crumbs: string[] = [];
     const analytics: AnalyticsPort = { track() {}, flush() {} };

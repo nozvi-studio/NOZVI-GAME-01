@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { studioPlugin } from './scripts/studio/studioPlugin.ts';
+import { compactLevelsPlugin } from './scripts/content/compactLevelsPlugin.ts';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string };
 
@@ -15,6 +16,8 @@ export default defineConfig(({ command }) => {
     base: process.env.VITE_BASE ?? './',
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     plugins: [
+      // Tests read the level files as authored (cells as [x, y] lists); dev and build ship them compact.
+      ...(process.env.VITEST ? [] : [compactLevelsPlugin()]),
       ...(command === 'serve' ? [studioPlugin()] : []),
       ...(uploadSourcemaps
         ? [

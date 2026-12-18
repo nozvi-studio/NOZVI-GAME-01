@@ -115,6 +115,25 @@ describe('PlayController time stars', () => {
     expect(repo.read().progress.levels['1-1']).toEqual({ stars: 3, bestMs: 100 });
   });
 
+  test('a win still has a result when saving throws, and keeps the error', () => {
+    const { controller, repo } = setup();
+    const failure = new Error('cannot-complete-locked:1-1');
+    vi.spyOn(repo, 'recordResult').mockImplementation(() => {
+      throw failure;
+    });
+    expect(() => solve(controller, 100)).not.toThrow();
+    const result = controller.getResult();
+    expect(result).toMatchObject({ elapsedMs: 100, stars: 3, saveError: failure });
+    expect(result?.record).toEqual({ previous: null, current: { stars: 3, bestMs: 100 }, improved: false });
+    expect(controller.getSnapshot().phase).toBe('won');
+  });
+
+  test('a saved win carries no error', () => {
+    const { controller } = setup();
+    solve(controller, 100);
+    expect(controller.getResult()?.saveError).toBeUndefined();
+  });
+
   test('outside the campaign nothing is recorded', () => {
     const { controller, repo } = setup(false);
     solve(controller);

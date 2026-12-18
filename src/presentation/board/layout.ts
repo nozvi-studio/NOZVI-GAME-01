@@ -63,6 +63,11 @@ const BOTTOM_BAR_LIFT = 48;
 // keeps the bottom edge's existing board overlap while using free header space.
 const BADGE_OUTER_EXTENT = 80;
 
+/** Lowest canvas y of the target badge (face and glow), which overlaps the top of the board. */
+export function targetBadgeBottom(layout: LayoutMetrics): number {
+  return layout.targetBadgeY + BADGE_OUTER_EXTENT * layout.targetBadgeScale;
+}
+
 export function computeTargetBadgeScale(headerBottom: number, boardTop: number): number {
   const extraGap = boardTop - headerBottom - MIN_BOARD_TOP_GAP;
   return Math.max(1, Math.min(1.55, 1 + extraGap / (2 * BADGE_OUTER_EXTENT)));

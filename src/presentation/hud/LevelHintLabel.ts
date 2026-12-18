@@ -2,18 +2,20 @@ import Phaser from 'phaser';
 import { COLOR_NUMBERS, DEPTH_TOKENS, TYPO_TOKENS } from '../designTokens.ts';
 import type { LayoutMetrics } from '../board/layout.ts';
 import { isReducedMotion, scaleTiming } from '../transitions/motion.ts';
+import { levelHintCentreY, targetRowSpan } from './levelHintPlacement.ts';
 
 const FADE_MS = 240;
 
 /**
- * Dòng gợi ý đầu màn: một viên thuốc chữ nằm giữa mép dưới bàn và khay mảnh, không che
- * bàn chơi. Hiện mờ dần khi vào màn, tắt mờ dần rồi tự huỷ khi người chơi làm đúng.
+ * Dòng gợi ý đầu màn: một viên thuốc chữ không bao giờ che khay mảnh. Nằm giữa mép dưới bàn
+ * và khay nếu đủ chỗ, không thì vào dải trống của bàn dưới (hoặc trên) bóng mục tiêu
+ * (`levelHintCentreY`). Hiện mờ dần khi vào màn, tắt mờ dần rồi tự huỷ khi người chơi làm đúng.
  */
 export class LevelHintLabel {
   private container: Phaser.GameObjects.Container | null;
 
-  constructor(scene: Phaser.Scene, layout: LayoutMetrics, text: string) {
-    const { boardBounds: board, trayBounds: tray } = layout;
+  constructor(scene: Phaser.Scene, layout: LayoutMetrics, text: string, targetMask: Uint8Array) {
+    const { boardBounds: board } = layout;
     const width = board.width - 16;
     const label = scene.add
       .text(0, 0, text, {
@@ -31,8 +33,7 @@ export class LevelHintLabel {
     bg.lineStyle(1.5, COLOR_NUMBERS.icePrimary, 0.7);
     bg.strokeRoundedRect(-width / 2, -height / 2, width, height, 14);
 
-    const gapTop = board.y + board.height;
-    const centreY = gapTop + Math.max(height / 2 + 4, (tray.y - gapTop) / 2);
+    const centreY = levelHintCentreY(layout, height, targetRowSpan(targetMask, layout));
     this.container = scene.add
       .container(board.x + board.width / 2, centreY, [bg, label])
       .setDepth(DEPTH_TOKENS.placedPieces + 4);
