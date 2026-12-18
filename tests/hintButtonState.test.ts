@@ -24,4 +24,17 @@ describe('hint button state', () => {
     expect(hintButtonState({ ...base, phase: 'won' })).toBe('hidden');
     expect(hintButtonState({ ...base, stars: null })).toBe('hidden');
   });
+
+  test('stays visible as idle during the hint tutorial step when showDuringTutorial is set', () => {
+    expect(hintButtonState({ ...base, tutorialActive: true, showDuringTutorial: true })).toBe('idle');
+    expect(hintButtonState({ ...base, tutorialActive: true, showDuringTutorial: true, freeHint: true })).toBe('idle');
+    expect(hintButtonState({ ...base, adsReady: false, tutorialActive: true, showDuringTutorial: true })).toBe('hidden');
+  });
+
+  test('freeHint lights up the button even with all 3 stars, unless hidden or in tutorial', () => {
+    expect(hintButtonState({ ...base, stars: 3, freeHint: true })).toBe('active');
+    expect(hintButtonState({ ...base, stars: 3, freeHint: false })).toBe('idle');
+    expect(hintButtonState({ ...base, adsReady: false, stars: 3, freeHint: true })).toBe('hidden');
+    expect(hintButtonState({ ...base, phase: 'won', stars: 3, freeHint: true })).toBe('hidden');
+  });
 });

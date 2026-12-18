@@ -31,6 +31,7 @@ type StepCopy = Readonly<{
 
 const COPY: Record<TutorialStepId, StepCopy> = {
   time: { title: 'tutorial_time_title', body: 'tutorial_time_body', chip: 'tutorial_time_chip', chipArrow: false },
+  hint: { title: 'tutorial_hint_title', body: 'tutorial_hint_body', chip: 'tutorial_time_chip', chipArrow: false },
   'drag-first': { title: 'tutorial_drag_title', body: 'tutorial_drag_body', chip: 'tutorial_chip_drag', chipArrow: true },
   'drag-second': { title: 'tutorial_second_title', body: 'tutorial_second_body', chip: 'tutorial_chip_drag', chipArrow: true },
   select: {
@@ -103,23 +104,27 @@ export class TutorialCoach {
   show(
     view: TutorialView,
     spot: TutorialSpot,
-    extras: { rotateButton: Rect | null; timeBar?: Rect | null } = { rotateButton: null }
+    extras: { rotateButton: Rect | null; timeBar?: Rect | null; hintButton?: Rect | null } = { rotateButton: null }
   ): void {
     if (this.destroyed) return;
     this.clearObjects();
     const k = designViewBounds(this.scene).width / 390;
     const button = usesRotateButton(view.id) && extras.rotateButton ? rotateButtonSpot(extras.rotateButton) : null;
+    const hintBtn = view.id === 'hint' && extras.hintButton ? rotateButtonSpot(extras.hintButton) : null;
     const bar = view.id === 'time' ? (extras.timeBar ?? null) : null;
     this.focus = bar
       ? { x: bar.x + bar.width / 2, y: bar.y + bar.height / 2, radius: bar.height / 2 + 12 }
+      : hintBtn
+      ? { x: hintBtn.centre.x, y: hintBtn.centre.y, radius: hintBtn.radius + 8 }
       : button
       ? { x: button.centre.x, y: button.centre.y, radius: button.radius + 4 }
       : { x: spot.trayCentre.x, y: spot.trayCentre.y, radius: spot.trayRadius };
-    this.drawDim(view, spot, button);
+    this.drawDim(view, spot, button ?? hintBtn);
     if (bar) this.drawBarHighlight(bar);
+    else if (hintBtn) this.drawHintButtonHighlight(hintBtn);
     else this.drawGuide(view, spot, button);
     this.drawBubble(view, k);
-    this.drawSkip(k);
+    if (view.id !== 'hint') this.drawSkip(k);
     this.fadeIn();
     this.shownOnce = true;
   }
@@ -232,8 +237,8 @@ export class TutorialCoach {
     ctx.shadowColor = '#000';
     ctx.shadowBlur = 18;
     const well = spot.trayWell;
-    // The time step looks at the bar, not the tray: the tray stays dimmed.
-    if (view.id !== 'time') {
+    // The time and hint steps look at the header, not the tray: the tray stays dimmed.
+    if (view.id !== 'time' && view.id !== 'hint') {
       this.roundRectPath(ctx, well.x, well.y, well.width, well.height, 22);
       ctx.fill();
     }
@@ -296,6 +301,27 @@ export class TutorialCoach {
     if (!isReducedMotion()) {
       this.scene.tweens.add({ targets: frame, alpha: 0.35, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
+  }
+
+  /** A gold ring pulsing around the spotlighted "?" hint button, plus an ack hit zone so tapping it continues. */
+  private drawHintButtonHighlight(btn: { centre: { x: number; y: number }; radius: number }): void {
+    const gold = Phaser.Display.Color.HexStringToColor(COLOR_TOKENS.amberGold.solidPrimary).color;
+    const ring = this.scene.add.graphics().setDepth(UI_DEPTH - 1).setPosition(btn.centre.x, btn.centre.y).setData('noFade', true);
+    ring.lineStyle(5, gold, 1);
+    ring.strokeCircle(0, 0, btn.radius + 8);
+    this.track(ring);
+    if (!isReducedMotion()) {
+      this.scene.tweens.add({ targets: ring, alpha: 0.35, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    // Sit above the "?" button so tapping the spotlighted button acknowledges the step instead of firing the locked knock.
+    const r = btn.radius + 12;
+    const ack = this.scene.add
+      .zone(btn.centre.x - r, btn.centre.y - r, r * 2, r * 2)
+      .setOrigin(0)
+      .setDepth(UI_DEPTH + 2)
+      .setInteractive({ useHandCursor: true });
+    ack.once('pointerdown', () => this.onAck());
+    this.track(ack);
   }
 
   private drawGuide(view: TutorialView, spot: TutorialSpot, button: { centre: { x: number; y: number }; radius: number } | null): void {
@@ -490,7 +516,7 @@ export class TutorialCoach {
     chipLabel.setPosition(iconX + iconW + gap, midY);
 
     [card, titleText, bodyText, labelText, chipLabel].forEach((o) => this.track(o));
-    if (view.id === 'time') {
+    if (view.id === 'time' || view.id === 'hint') {
       // Nothing else is allowed in this step: tapping the card moves on.
       const ack = this.scene.add.zone(x, y, w, h).setOrigin(0).setDepth(UI_DEPTH + 2).setInteractive({ useHandCursor: true });
       ack.once('pointerdown', () => this.onAck());

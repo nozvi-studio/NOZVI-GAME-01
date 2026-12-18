@@ -90,14 +90,31 @@ describe('createTutorial', () => {
     ],
   };
 
-  it('exists only for levels 1-1 and 3-1 in campaign or harness mode', () => {
+  it('exists only for levels 1-1, 1-2 (when hintAvailable) and 3-1 in campaign or harness mode', () => {
     expect(createTutorial({ levelId: '1-1', mode: 'campaign', pieceIds, store: fresh() })).not.toBeNull();
     expect(createTutorial({ levelId: '1-1', mode: 'harness', pieceIds, store: fresh() })).not.toBeNull();
     expect(createTutorial({ levelId: '1-1', mode: 'endless', pieceIds, store: fresh() })).toBeNull();
     expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store: fresh() })).toBeNull();
+    expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store: fresh(), hintAvailable: false })).toBeNull();
+    expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store: fresh(), hintAvailable: true })).not.toBeNull();
+    expect(createTutorial({ levelId: '1-2', mode: 'harness', pieceIds, store: fresh(), hintAvailable: true })).not.toBeNull();
+    expect(createTutorial({ levelId: '1-2', mode: 'endless', pieceIds, store: fresh(), hintAvailable: true })).toBeNull();
     expect(createTutorial({ levelId: '3-1', mode: 'campaign', ...rotation, store: fresh() })).not.toBeNull();
     expect(createTutorial({ levelId: '3-1', mode: 'endless', ...rotation, store: fresh() })).toBeNull();
     expect(createTutorial({ levelId: '3-2', mode: 'campaign', ...rotation, store: fresh() })).toBeNull();
+  });
+
+  it('does not mark 1-2 seen when hint is unavailable, and skips 1-2 once seen unless forced', () => {
+    const storage = memoryStorage();
+    const store = createTutorialSeenStore(storage, '1-2');
+    expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store, hintAvailable: false })).toBeNull();
+    expect(store.isSeen()).toBe(false);
+    expect(storage.data[tutorialStorageKey('1-2')]).toBeUndefined();
+
+    store.markSeen();
+    expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store, hintAvailable: true })).toBeNull();
+    expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store, hintAvailable: true, force: true })).not.toBeNull();
+    expect(createTutorial({ levelId: '1-2', mode: 'campaign', pieceIds, store, hintAvailable: false, force: true })).toBeNull();
   });
 
   it('needs at least two pieces for 1-1, and T1, S1 and the T1 target turns for 3-1', () => {
@@ -433,5 +450,46 @@ describe('TutorialController, level 3-1 input lock', () => {
 
   it('is open to drops before the first step is shown', () => {
     expect(make().acceptsDrop('T1', false)).toBe(true);
+  });
+});
+
+describe('TutorialController, level 1-2 (one-step hint tutorial)', () => {
+  const make = () => {
+    const storage = memoryStorage();
+    const store = createTutorialSeenStore(storage, '1-2');
+    const controller = createTutorial({
+      levelId: '1-2',
+      mode: 'campaign',
+      pieceIds: ['D1', 'D2'],
+      store,
+      hintAvailable: true,
+    })!;
+    return { controller, store, storage };
+  };
+
+  it('shows a single hint step and locks all pieces and HUD actions until acknowledged', () => {
+    const { controller } = make();
+    expect(controller.sync(observed())).toEqual({ step: 1, total: 1, id: 'hint', pieceId: 'D1' });
+    expect(controller.allows(press('D1'))).toBe(false);
+    expect(controller.allows(press('D2'))).toBe(false);
+    expect(controller.allows(hud)).toBe(false);
+    expect(controller.allows(button)).toBe(false);
+    expect(controller.allows(gesture)).toBe(false);
+    expect(controller.acceptsDrop('D1', true)).toBe(false);
+  });
+
+  it('ignores time-ack, finishes on hint-ack, and marks 1-2 seen without affecting 1-1', () => {
+    const { controller, store, storage } = make();
+    controller.sync(observed());
+    controller.onEvent('time-ack');
+    expect(controller.sync(observed())?.id).toBe('hint');
+    expect(store.isSeen()).toBe(false);
+
+    controller.onEvent('hint-ack');
+    expect(controller.sync(observed())).toBeNull();
+    expect(store.isSeen()).toBe(true);
+    expect(storage.data[tutorialStorageKey('1-2')]).toBe('1');
+    expect(storage.data[TUTORIAL_STORAGE_KEY]).toBeUndefined();
+    expect(controller.allows(press('D1'))).toBe(true);
   });
 });

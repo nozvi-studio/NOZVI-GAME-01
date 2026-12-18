@@ -106,5 +106,9 @@
   "tutorial_double_chip": "Toque duplo",
   "tutorial_hold_title": "Toque duas vezes e segure para girar sem parar",
   "tutorial_hold_body": "Toque duas vezes, mas no segundo toque mantenha o dedo: a peça gira passo a passo. Dá para arrastar enquanto segura.",
-  "tutorial_hold_chip": "Segurar"
+  "tutorial_hold_chip": "Segurar",
+  "tutorial_hint_title": "Travou? Você pode pedir ajuda aqui",
+  "tutorial_hint_body": "Quando uma estrela cai, o ? acende. Toque nele para ver uma dica.",
+  "hint_ready_bubble": "Uma estrela caiu: o ? está pronto",
+  "hint_free_badge": "Grátis"
 }

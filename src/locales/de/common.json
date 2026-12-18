@@ -106,5 +106,9 @@
   "tutorial_double_chip": "Doppeltippen",
   "tutorial_hold_title": "Doppeltippen und halten zum Weiterdrehen",
   "tutorial_hold_body": "Doppeltippe, aber lass den Finger beim zweiten Tippen unten: Das Teil dreht sich Schritt für Schritt. Beim Halten kannst du ziehen.",
-  "tutorial_hold_chip": "Halten"
+  "tutorial_hold_chip": "Halten",
+  "tutorial_hint_title": "Festgefahren? Hier gibt es Hilfe",
+  "tutorial_hint_body": "Fällt ein Stern, leuchtet ? auf. Tippe darauf für einen Hinweis.",
+  "hint_ready_bubble": "Ein Stern fiel: ? ist bereit",
+  "hint_free_badge": "Gratis"
 }

@@ -53,6 +53,32 @@ afterEach(() => {
 });
 
 describe('bindPress', () => {
+  it('rapid presses never ratchet the size: a press during the release pop keeps the first rest size', () => {
+    const { scene, zone, target, tweens } = makeRig();
+    bindPress(scene, zone, { target, onConfirm: vi.fn(), cue: null });
+    for (let i = 0; i < 10; i++) {
+      zone.emit('pointerdown');
+      zone.emit('pointerup');
+      // The release pop is under way: the target is bigger than rest when the next press lands.
+      target.setScale(1.04);
+    }
+    zone.emit('pointerdown');
+    expect(target.scaleX).toBeCloseTo(ANIM_TOKENS.scale.buttonTapped, 6);
+    zone.emit('pointerup');
+    const pop = tweens[tweens.length - 1];
+    expect(pop.scaleX).toBeCloseTo(ANIM_TOKENS.scale.buttonPop, 6);
+  });
+
+  it('restScale pins the rest size for targets that other tweens also scale (e.g. a breathing button)', () => {
+    const { scene, zone, target, tweens } = makeRig();
+    bindPress(scene, zone, { target, onConfirm: vi.fn(), cue: null, restScale: 1 });
+    target.setScale(1.05); // caught mid-breath
+    zone.emit('pointerdown');
+    expect(target.scaleX).toBeCloseTo(ANIM_TOKENS.scale.buttonTapped, 6);
+    zone.emit('pointerup');
+    expect(tweens[tweens.length - 1].scaleX).toBeCloseTo(ANIM_TOKENS.scale.buttonPop, 6);
+  });
+
   it('compresses target and plays tap cue immediately on pointerdown', () => {
     const { scene, zone, target } = makeRig();
     const onConfirm = vi.fn();

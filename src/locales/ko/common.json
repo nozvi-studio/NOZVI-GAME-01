@@ -106,5 +106,9 @@
   "tutorial_double_chip": "더블 탭",
   "tutorial_hold_title": "더블 탭 후 누르고 있으면 계속 돌아가요",
   "tutorial_hold_body": "더블 탭하되 두 번째 탭에서 손가락을 떼지 마세요. 조각이 한 칸씩 계속 돌아가요. 누른 채로 드래그도 할 수 있어요.",
-  "tutorial_hold_chip": "누르기"
+  "tutorial_hold_chip": "누르기",
+  "tutorial_hint_title": "막혔나요? 여기서 도움을 받을 수 있어요",
+  "tutorial_hint_body": "별이 떨어지면 ? 버튼이 켜져요. 탭하면 힌트를 볼 수 있어요.",
+  "hint_ready_bubble": "별이 떨어졌어요: ? 버튼이 준비됐어요",
+  "hint_free_badge": "무료"
 }

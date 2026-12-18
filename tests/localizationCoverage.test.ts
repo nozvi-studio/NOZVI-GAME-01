@@ -61,6 +61,20 @@ describe('Localization Coverage & Symmetry', () => {
     }
   });
 
+  it('all locales provide hint tutorial, ready bubble, and free badge keys within body length budgets', () => {
+    const required = ['tutorial_hint_title', 'tutorial_hint_body', 'hint_ready_bubble', 'hint_free_badge'] as const;
+    for (const locale of localizationConfig.supportedLocales) {
+      const common = BUNDLES[locale].common as Record<string, string>;
+      for (const key of required) {
+        expect(typeof common[key], `${locale} missing ${key}`).toBe('string');
+        expect(common[key].trim().length, `${locale} empty ${key}`).toBeGreaterThan(0);
+      }
+      expect(common.tutorial_hint_body.length, `${locale} tutorial_hint_body over budget`).toBeLessThanOrEqual(
+        factBudget(locale)
+      );
+    }
+  });
+
   it('all locales provide chapters 1-5 in game.json', () => {
     for (const locale of localizationConfig.supportedLocales) {
       const ch = BUNDLES[locale].game.chapters as Record<string, string>;

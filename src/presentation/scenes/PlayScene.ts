@@ -35,6 +35,13 @@ import { HintButton } from '../hud/HintButton.ts';
 import { HintSparks } from '../hud/HintSparks.ts';
 import { chargeLevel, sparksDue } from '../hud/hintCharge.ts';
 import { hintButtonState } from '../hud/hintButtonState.ts';
+import {
+  canLaunchLockedDemoSpark,
+  createHintReadyBubbleStore,
+  nextStarToFallIndex,
+  shouldShowHintReadyBubble,
+  type HintReadyBubbleStore,
+} from '../hud/hintIntro.ts';
 import { adsServices } from '../adsServices.ts';
 import { TargetBadge } from '../board/TargetBadge.ts';
 import { t, getChapterTagline } from '../i18n.ts';
@@ -97,7 +104,12 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   private pauseDialog!: PauseDialog;
   private hintDialog!: HintDialog;
   private hintButton!: HintButton;
+  private hintReadyStore!: HintReadyBubbleStore;
   private hintSparks!: HintSparks;
+  /** One-time free hint on the first run of 1-2 with its hint tutorial step. */
+  private freeHintAvailable = false;
+  /** Demo sparks currently flying from a grey-tap on the locked "?" button. */
+  private lockedDemoSparksInFlight = 0;
   /** Clock reading at the last frame, to time the charging sparks (see hintCharge.ts). */
   private hintClockMs = 0;
   /** True while a rewarded ad is on screen: the level clock stands still. */
@@ -340,13 +352,19 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
 
     // Stuck hint: at 0 stars a button flies in; it opens a dialog that offers one piece for a rewarded ad.
     this.hintAdShowing = false;
+    this.freeHintAvailable = false;
+    this.lockedDemoSparksInFlight = 0;
     this.hintDialog = new HintDialog(this, { onWatch: () => void this.watchForHint(), onCancel: () => {} });
     this.hintButton = new HintButton(
       this,
       layout,
       () => this.openHintDialog(),
-      () => this.tracker?.hint('tapped_locked')
+      () => {
+        this.tracker?.hint('tapped_locked');
+        this.playLockedHintDemo();
+      }
     );
+    this.hintReadyStore = createHintReadyBubbleStore(getSafeStorage() ?? memoryStorage);
     this.hintSparks = new HintSparks(this);
     this.hintClockMs = 0;
     this.events.once('shutdown', () => {
@@ -523,21 +541,65 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
    * it anyway so the flow can be tried without ads.
    */
   private syncHintButton(snapshot: PlayViewSnapshot): void {
+    const adsReady = adsServices(this).rewardedReady() || import.meta.env.DEV;
+    const tutorialActive = this.tutorial !== null;
+    const showDuringTutorial = this.tutorial?.controller.currentStepId() === 'hint';
     const state = hintButtonState({
-      adsReady: adsServices(this).rewardedReady() || import.meta.env.DEV,
-      tutorialActive: this.tutorial !== null,
+      adsReady,
+      tutorialActive,
+      showDuringTutorial,
+      freeHint: this.freeHintAvailable,
       phase: snapshot.phase,
       stars: snapshot.timer ? snapshot.timer.stars : null,
     });
     const prev = this.hintButton.getState();
     if (state === 'active' && prev !== 'active') this.tracker?.hint('offered');
-    if (state !== 'idle') this.hintSparks.clear();
+    if (state !== 'idle') {
+      this.hintSparks.clear();
+      this.lockedDemoSparksInFlight = 0;
+    }
     // The first star is lost while the grey "?" waits: the star itself flies into the button.
-    const handOff = state === 'active' && prev === 'idle' && !isReducedMotion() ? this.timeBar.handOffStar(2) : null;
+    const handOff =
+      state === 'active' && prev === 'idle' && !this.freeHintAvailable && !isReducedMotion()
+        ? this.timeBar.handOffStar(2)
+        : null;
     if (handOff) this.hintButton.unlock({ x: handOff.x, y: handOff.y }, handOff.texture, handOff.scale);
     else this.hintButton.setState(state);
+    this.hintButton.setFreeBadge(this.freeHintAvailable && state === 'active');
+    if (
+      shouldShowHintReadyBubble({
+        prevState: prev,
+        nextState: state,
+        tutorialActive,
+        freeHint: this.freeHintAvailable,
+        store: this.hintReadyStore,
+      })
+    ) {
+      this.hintReadyStore.markShown();
+      this.hintButton.showReadyBubble();
+    }
     this.syncHintCharge(snapshot.timer);
     if (state === 'hidden' && this.hintDialog.isOpen() && snapshot.phase === 'won') this.hintDialog.close();
+  }
+
+  /** Visual star→button link when tapping the grey "?": flash next star to fall and send one charge spark. */
+  private playLockedHintDemo(): void {
+    const idx = nextStarToFallIndex(this.controller.getSnapshot().timer?.stars ?? null);
+    if (idx === null) return;
+    if (isReducedMotion()) {
+      this.timeBar.flashStar(idx);
+      this.hintButton.flash(true);
+      return;
+    }
+    if (!canLaunchLockedDemoSpark(this.lockedDemoSparksInFlight, FEEDBACK_TOKENS.hintButton.lockedDemo.maxInFlight)) return;
+    const from = this.timeBar.starPoint(idx);
+    if (!from) return;
+    this.timeBar.flashStar(idx);
+    this.lockedDemoSparksInFlight += 1;
+    this.hintSparks.emit(from, this.hintButton.center(), () => {
+      this.lockedDemoSparksInFlight = Math.max(0, this.lockedDemoSparksInFlight - 1);
+      this.hintButton.flash();
+    });
   }
 
   /**
@@ -567,6 +629,14 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
 
   private openHintDialog(): void {
     if (this.pauseDialog.isOpen() || this.hintDialog.isOpen() || this.controller.getSnapshot().phase === 'won') return;
+    if (this.freeHintAvailable) {
+      // Spent only if a piece was really placed.
+      if (this.grantHint('free')) {
+        this.freeHintAvailable = false;
+        this.hintButton.setFreeBadge(false);
+      }
+      return;
+    }
     this.tracker?.hint('tapped');
     this.hintDialog.open();
   }
@@ -599,13 +669,14 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     }
   }
 
-  private grantHint(): void {
+  private grantHint(outcome?: string): boolean {
     const prev = this.controller.getPuzzleState();
     const hint = this.controller.onHint();
-    if (!hint) return;
-    this.tracker?.hint('granted');
+    if (!hint) return false;
+    this.tracker?.hint('granted', outcome);
     // Placed by the hint, not by the player: not counted as a move.
     this.commit(prev, hint.transition, { command: 'move', pieceId: hint.pieceId }, false, false);
+    return true;
   }
 
   private snapHintTarget(snapshot: PlayViewSnapshot): { x: number; y: number } | null {
@@ -719,24 +790,31 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     this.events.once('shutdown', () => this.hint?.label.destroy());
   }
 
-  /** First-visit coach overlay (levels 1-1 and 3-1); waits for the level-start toast to clear before appearing. */
+  /** First-visit coach overlay (levels 1-1, 1-2 and 3-1); waits for the level-start toast to clear before appearing. */
   private showTutorial(layout: LayoutMetrics): void {
     if (this.mode !== 'campaign' && this.mode !== 'harness') return;
+    const hintAvailable = adsServices(this).rewardedReady() || import.meta.env.DEV;
     const controller = createTutorial({
       levelId: this.level.id,
       mode: this.mode,
       pieceIds: this.level.pieces.map((p) => p.id),
       targets: (this.level.targetPlacements ?? []).map((p) => ({ pieceId: p.pieceId, turns: p.turns })),
       store: createTutorialSeenStore(getSafeStorage() ?? memoryStorage, this.level.id),
+      hintAvailable,
       force: this.forceTutorial,
     });
     if (!controller) return;
+    if (this.level.id === '1-2') this.freeHintAvailable = true;
     const coach = new TutorialCoach(
       this,
       this.level,
       layout,
       () => this.skipTutorial(),
-      () => this.tutorial?.controller.onEvent('time-ack')
+      () => {
+        const step = this.tutorial?.controller.currentStepId();
+        if (step === 'time') this.tutorial?.controller.onEvent('time-ack');
+        else if (step === 'hint') this.tutorial?.controller.onEvent('hint-ack');
+      }
     );
     this.tutorial = { controller, coach };
     this.events.once('shutdown', () => {
@@ -777,7 +855,11 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
     const key = `${view.id}:${view.pieceId}`;
     if (key === this.tutorialKey) return;
     this.tutorialKey = key;
-    active.coach.show(view, spot, { rotateButton: this.hud.rotateButtonBounds(), timeBar: this.timeBar.bounds() });
+    active.coach.show(view, spot, {
+      rotateButton: this.hud.rotateButtonBounds(),
+      timeBar: this.timeBar.bounds(),
+      hintButton: this.hintButton.bounds(),
+    });
   }
 
   /**
@@ -823,6 +905,12 @@ export class PlayScene extends Phaser.Scene implements Choreographed {
   }
 
   private resetLevel(): void {
+    // The board Reset keeps an unused free hint; only a Replay after the win takes it away.
+    if (this.controller.getSnapshot().phase === 'won') {
+      this.freeHintAvailable = false;
+      this.hintButton.setFreeBadge(false);
+    }
+    this.lockedDemoSparksInFlight = 0;
     const audio = audioServices(this);
     audio.sfx.cancelScheduled();
     audio.music.unduck();
