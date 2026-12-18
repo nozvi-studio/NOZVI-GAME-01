@@ -1,5 +1,7 @@
 # Performance optimization log
 
+> Lessons distilled into `docs/design/phaser-performance-playbook.md`.
+
 > Running journal of the performance / code-structure optimization work, newest entries at the bottom
 > of each section. Plan: `docs/superpowers/plans/2026-12-18-performance-optimization.md`.
 > Raw numbers: `raw/`. Screens: `screens/`. Tools: `measure.sh`, `cdp.mjs` (copies; see "How to measure").

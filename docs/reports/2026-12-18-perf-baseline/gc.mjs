@@ -1,0 +1,11 @@
+const list = await (await fetch('http://127.0.0.1:9222/json/list')).json();
+const page = list.find((t) => t.url.startsWith('https://localhost'));
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0; const p = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (p.has(m.id)) { p.get(m.id)(m); p.delete(m.id); } };
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; p.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+await send('HeapProfiler.enable'); await send('HeapProfiler.collectGarbage'); await send('HeapProfiler.collectGarbage');
+await send('Performance.enable');
+const m = (await send('Performance.getMetrics')).result.metrics.filter((x) => ['Nodes', 'JSHeapUsedSize'].includes(x.name));
+console.log(JSON.stringify(m)); ws.close(); process.exit(0);

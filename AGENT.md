@@ -13,6 +13,7 @@ General rules live in `CLAUDE.md`.
 | 4 | Localization | Adding or fixing a language |
 | 5 | Audio | Tuning sound in the Audio Lab / synth |
 | 6 | Release | Building the web bundle, syncing Android, shipping |
+| 7 | Performance | Measuring or optimizing frame rate, memory, startup |
 
 ---
 
@@ -49,3 +50,8 @@ General rules live in `CLAUDE.md`.
 - **Do:** `npm run build:release` → `npm run android:sync` → (in `android/`) `gradlew.bat assembleDebug`.
 - **Before that:** update `CHANGELOG.md` (rename `Unreleased` to the version number) and `STATUS.md`.
 - **Done when:** the build passes the release gate (`legal:check`, which needs network and compares `legal/*.md` with the public Terms/Privacy pages, then `content:validate --release`).
+
+## 7. Performance
+- **Read first:** `docs/design/phaser-performance-playbook.md` (what was measured and verified, techniques, pitfalls), then `docs/reports/2026-12-18-perf-baseline/README.md` (numbers, tools, "Not optimized yet").
+- **Do:** measure on the reference low-end phone (Redmi 12) before and after each change with the tools in the report folder; one hypothesis per change; screenshot visual changes; append results to the report Log and new findings to the playbook.
+- **Done when:** before/after numbers from the phone are in the report, typecheck + tests pass, `STATUS.md` / `CHANGELOG.md` updated.
