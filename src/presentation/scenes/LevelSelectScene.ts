@@ -16,7 +16,7 @@ import { bandArtPlacements, layoutCampaignMap, snapToRowGap, type ChapterBand } 
 import { walkedLinkAlpha } from '../galaxy/constellationMotion.ts';
 import { isReducedMotion } from '../transitions/motion.ts';
 import { NODE_SILHOUETTE_FIT, drawTargetSilhouette, layersHalfExtent, silhouetteKey, silhouetteLayers } from '../board/targetSilhouette.ts';
-import { bakedImage, bakeTexture } from '../bakeTexture.ts';
+import { bakedImage, bakedKey, bakeTexture } from '../bakeTexture.ts';
 import { t, getChapterLabel, getChapterName, getGalaxyType } from '../i18n.ts';
 import { adsServices } from '../adsServices.ts';
 import { director } from '../transitions/director.ts';
@@ -651,10 +651,13 @@ export class LevelSelectScene extends Phaser.Scene implements Choreographed {
         // amber diamond: solid parity reads navy, hollow parity reads amber.
         try {
           const level = loadLevel(node.id, this.mode);
-          const half = layersHalfExtent(silhouetteLayers(level, NODE_SILHOUETTE_FIT));
+          const silKey = silhouetteKey(node.id, this.mode);
+          // Size only on a cache miss: silhouetteLayers is not free and a cached texture ignores the size.
+          const size = this.textures.exists(bakedKey(this, silKey))
+            ? 1
+            : 2 * Math.ceil(layersHalfExtent(silhouetteLayers(level, NODE_SILHOUETTE_FIT)) + 3);
           // Square texture centred on the figure's origin, so the image at (0,0) lands where the Graphics drew.
-          const size = 2 * Math.ceil(half + 3);
-          const baked = bakeTexture(this, silhouetteKey(node.id, this.mode), size, size, (g) => {
+          const baked = bakeTexture(this, silKey, size, size, (g) => {
             g.translateCanvas(size / 2, size / 2);
             drawTargetSilhouette(g, level, NODE_SILHOUETTE_FIT, {
               filled: COLOR_NUMBERS.navyBackdrop,

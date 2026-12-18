@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createFakeScene } from './helpers/fakeScene.ts';
-import { DualJewelEmblem } from '../src/presentation/menu/DualJewelEmblem.ts';
+import { CHAPTER_ONE_HERO_SCALE, DualJewelEmblem, HERO_TEXTURE_SIZE } from '../src/presentation/menu/DualJewelEmblem.ts';
 
 const clears = (calls: { method: string; kind: string }[]) =>
   calls.filter((c) => c.kind === 'graphics' && c.method === 'clear').length;
@@ -40,6 +40,9 @@ describe('Chapter I hero size', () => {
     const containerScale = calls.filter((c) => c.owner === heroId && c.method === 'setScale').at(-1)!.args[0] as number;
     const image = objects.find((o) => o.__kind === 'image')!;
     const imageScale = calls.find((c) => c.owner === image.__id && c.method === 'setScale')!.args[0] as number;
-    expect(containerScale * imageScale).toBeCloseTo(s / 2);
+    // Oversampled at the hero's rest scale: texture px = design * res * rest, image scale = 1 / (res * rest).
+    expect(containerScale * imageScale).toBeCloseTo(s / (2 * CHAPTER_ONE_HERO_SCALE));
+    const gen = calls.find((c) => c.method === 'generateTexture')!;
+    expect(gen.args[1] as number).toBeGreaterThanOrEqual(Math.ceil(HERO_TEXTURE_SIZE * 2 * CHAPTER_ONE_HERO_SCALE) - 1);
   });
 });

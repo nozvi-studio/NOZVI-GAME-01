@@ -117,7 +117,7 @@ export function createGalaxyNodeBody(
   if (state === 'current') {
     // Two staggered pulse rings behind the body.
     for (const [color, width, delay] of [[accent, 2.5, 0], [0xffffff, 2, 900]] as const) {
-      const key = `galaxy-node-ring:${color.toString(16)}:${width}`;
+      const key = `galaxy-node-ring:${color.toString(16).padStart(6, '0')}:${width}`;
       const baked = bakeTexture(scene, key, RING_TEXTURE_SIZE, RING_TEXTURE_SIZE, (g) => {
         g.lineStyle(width * K, color, 1);
         g.strokeCircle(RING_TEXTURE_SIZE / 2, RING_TEXTURE_SIZE / 2, 34 * K);

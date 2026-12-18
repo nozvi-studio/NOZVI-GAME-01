@@ -11,7 +11,7 @@ import {
 import { bakedImage, bakeTexture } from '../bakeTexture.ts';
 
 /** Square texture side holding the baked hero: disc radius 118 plus half its 1.5 stroke, both sides. */
-const HERO_TEXTURE_SIZE = 240;
+export const HERO_TEXTURE_SIZE = 240;
 
 const JEWEL_RADIUS = 68;
 const ORBIT_RADIUS = 150;
@@ -79,7 +79,9 @@ export class DualJewelEmblem {
         (g) => {
           g.translateCanvas(half, half);
           this.drawChapterOneHero(g, heroAccent);
-        }
+        },
+        // MenuScene shows the hero at CHAPTER_ONE_HERO_SCALE (x layout scale <= 1): bake that big so it stays sharp.
+        { scale: CHAPTER_ONE_HERO_SCALE }
       );
       this.emblemGraphics.setVisible(false);
       // The image keeps its 1/res base scale; MenuScene writes absolute scales on whatever graphics()
