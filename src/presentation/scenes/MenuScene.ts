@@ -53,6 +53,7 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
   private settingsButton!: Phaser.GameObjects.Container;
   private langPillContainer!: Phaser.GameObjects.Container;
   private mirrorLogoContainer?: Phaser.GameObjects.Container;
+  private logoTimers: Phaser.Time.TimerEvent[] = [];
   private logoSheenGraphics?: Phaser.GameObjects.Graphics;
   private letterObjects: {
     highlight: Phaser.GameObjects.Text;
@@ -323,6 +324,8 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
     if (this.mirrorLogoContainer) {
       this.mirrorLogoContainer.destroy();
     }
+    for (const timer of this.logoTimers) timer.remove(false);
+    this.logoTimers = [];
     this.letterObjects = [];
     this.mirrorLogoContainer = this.add.container(0, 0);
     this.titleBlock.add(this.mirrorLogoContainer);
@@ -553,18 +556,18 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
     this.mirrorLogoContainer.add(this.logoSheenGraphics);
 
     // C. Bộ đếm thời gian lặp tia sáng (mỗi 4.5s)
-    this.time.addEvent({
+    this.logoTimers.push(this.time.addEvent({
       delay: 4500,
       loop: true,
       callback: () => this.playLogoSheenSweep(),
-    });
+    }));
 
     // D. Bộ đếm thời gian nhún nhảy tinh nghịch (mỗi 6.5s)
-    this.time.addEvent({
+    this.logoTimers.push(this.time.addEvent({
       delay: 6500,
       loop: true,
       callback: () => this.playLetterJiggle(),
-    });
+    }));
   }
 
   /**
@@ -899,6 +902,8 @@ export class MenuScene extends Phaser.Scene implements Choreographed {
   private setupAmbientMotes(theme: GalaxyTheme): void {
     const colors = [theme.colors.accent, COLOR_NUMBERS.amberSolid, 0xffffff, COLOR_NUMBERS.iceHighlight];
     const dotKey = ensureSoftDotTexture(this);
+    // Phaser reuses this scene instance, so the field survives between visits: start empty.
+    this.ambientMotes = [];
     for (let i = 0; i < 14; i++) {
       const r = 1.6 + Math.random() * 2.2;
       const g = this.add.image(0, 0, dotKey)

@@ -4,6 +4,13 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Changed (performance round 1: static Graphics baked, map culling)
+- Measured on a Redmi 12 (Helio G88): the main thread was 96–100% busy on every screen, mostly Phaser re-drawing `Graphics` and re-triangulating every filled path (Earcut) each frame. Static shapes are now drawn once into textures at device resolution (`src/presentation/bakeTexture.ts`: `bakeTexture` / `bakedImage` / `bakedKey`, optional oversample for shapes shown above design size): level-map node bodies and pulse rings (shared per state and accent), completed-node silhouettes, the menu's Chapter I hero (sharp at its display scale).
+- The level map hides rows far off screen (`galaxy/cullBuckets.ts`): nodes, links (one Graphics per link), chapter pills and endless gates sit in row buckets; objects' own visibility is untouched.
+- The time bar redraws only when its pixel width or colour changes (`fillDrawKey`).
+- Leaks: the menu's ambient motes were never reset when the menu was visited again (`update` kept walking destroyed images), and every language change stacked two more looping logo timers; both fixed.
+- Result on the Redmi 12: level map at rest 14.6 → 55 fps (main thread 100% → 79% busy), scrolling ~16 → 49 fps; play and menu unchanged so far (~48 / ~42 fps, next round). Details, method and what is left: `docs/reports/2026-12-18-perf-baseline/README.md`.
+
 ### Changed (banner while playing; level-start hint line removed)
 - Owner's call (2026-12-18): the bottom ad banner now also shows while playing, and the one-line level-start hint ("Tap a piece to select it, press Rotate…" on 3-1, "A piece with a solid dot turns…" on 3-8) is gone, so the space under the board goes to the tray and buttons instead. Removed `LevelHintLabel`, `levelHints`, `levelHintPlacement`, their tests and the `hint_rotate_first` / `hint_linked_rotation` strings in all 10 locales. The FTUE step data stays in the level files. Chapter III's linked-rotation rule is now explained only by the link threads shown when a piece is selected (GDD note for the owner).
 - `layoutWithBanner` (`board/layout.ts`) moves the tray and bottom bar up by the banner height (or the bottom safe area, whichever is larger) plus `BANNER_CLEARANCE` = 24 design units, so no tap target sits against the ad (AdMob accidental-click policy). The board keeps its 640x800 size, so screens with no room under the board (9:16) play without a banner. `PlayScene` reserves the slot before showing the banner and never shows it otherwise.

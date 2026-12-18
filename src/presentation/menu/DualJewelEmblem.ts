@@ -8,6 +8,10 @@ import {
   emblemStarAlpha,
   nextElapsed,
 } from './dualJewelGeometry.ts';
+import { bakedImage, bakeTexture } from '../bakeTexture.ts';
+
+/** Square texture side holding the baked hero: disc radius 118 plus half its 1.5 stroke, both sides. */
+export const HERO_TEXTURE_SIZE = 240;
 
 const JEWEL_RADIUS = 68;
 const ORBIT_RADIUS = 150;
@@ -42,6 +46,8 @@ export class DualJewelEmblem {
   private readonly sparkleGraphics: Phaser.GameObjects.Graphics;
   private readonly ringGraphics?: Phaser.GameObjects.Graphics;
   private readonly heroAccent?: number;
+  /** Chapter I hero baked once into a texture; Graphics would be re-triangulated every frame. */
+  private readonly heroImage?: Phaser.GameObjects.Container;
   private elapsedMs = 0;
   private ringAngle1 = 0;
   private ringAngle2 = 0;
@@ -64,13 +70,29 @@ export class DualJewelEmblem {
         ring.strokePath();
       }
       this.ringGraphics = ring;
+      const half = HERO_TEXTURE_SIZE / 2;
+      const baked = bakeTexture(
+        scene,
+        `menu-hero:${heroAccent.toString(16).padStart(6, '0')}`,
+        HERO_TEXTURE_SIZE,
+        HERO_TEXTURE_SIZE,
+        (g) => {
+          g.translateCanvas(half, half);
+          this.drawChapterOneHero(g, heroAccent);
+        },
+        // MenuScene shows the hero at CHAPTER_ONE_HERO_SCALE (x layout scale <= 1): bake that big so it stays sharp.
+        { scale: CHAPTER_ONE_HERO_SCALE }
+      );
+      this.emblemGraphics.setVisible(false);
+      // The image keeps its 1/res base scale; MenuScene writes absolute scales on whatever graphics()
+      // returns, so it scales this scale-1 container instead.
+      this.heroImage = scene.add.container(x, y, [bakedImage(scene, baked, 0, 0)]);
     }
   }
 
-  graphics(): Phaser.GameObjects.Graphics[] {
-    return this.ringGraphics
-      ? [this.emblemGraphics, this.sparkleGraphics, this.ringGraphics]
-      : [this.emblemGraphics, this.sparkleGraphics];
+  graphics(): Array<Phaser.GameObjects.Graphics | Phaser.GameObjects.Container> {
+    if (this.heroImage && this.ringGraphics) return [this.heroImage, this.sparkleGraphics, this.ringGraphics];
+    return [this.emblemGraphics, this.sparkleGraphics];
   }
 
   setRingSpeed(speed: number): void {
@@ -88,7 +110,8 @@ export class DualJewelEmblem {
       this.ringAngle2 -= deltaMs * 0.0002 * spin;
       if (this.ringGraphics) this.ringGraphics.rotation += ((2 * Math.PI) / 240000) * deltaMs * spin;
     }
-    this.draw();
+    // The hero is static: nothing to redraw (the ring only rotates).
+    if (this.heroAccent === undefined) this.draw();
   }
 
   private draw(): void {
@@ -96,11 +119,6 @@ export class DualJewelEmblem {
     const s = this.sparkleGraphics;
     g.clear();
     s.clear();
-
-    if (this.heroAccent !== undefined) {
-      this.drawChapterOneHero(g, this.heroAccent);
-      return;
-    }
 
     const offset = emblemOffsetAt(this.elapsedMs);
 

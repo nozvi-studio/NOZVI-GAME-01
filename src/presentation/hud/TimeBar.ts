@@ -17,6 +17,11 @@ const GLOSS_BANDS: ReadonlyArray<readonly [number, number]> = [
   [0.2, 0.16],
 ];
 
+/** Identifies what the fill graphics would draw: whole-pixel fill width and colour. Equal keys mean no redraw. */
+export function fillDrawKey(fillWidthPx: number, color: number): string {
+  return `${Math.round(fillWidthPx)}:${color}`;
+}
+
 /** Draining time bar with three stars on top (mockup PlayTimer). Shown only for campaign levels. */
 export class TimeBar {
   private readonly scene: Phaser.Scene;
@@ -28,6 +33,7 @@ export class TimeBar {
   private readonly left: number;
   private readonly litTexture: string;
   private lastFill = 1;
+  private lastFillKey = '';
 
   constructor(scene: Phaser.Scene, layout: LayoutMetrics) {
     this.scene = scene;
@@ -75,18 +81,23 @@ export class TimeBar {
     this.lastFill = model.fill;
     const { width, height } = TIME_BAR;
     const inner = height - 6;
-    this.fill.clear();
-    if (model.fill > 0) {
-      const fillW = Math.max(inner, (width - 6) * model.fill);
-      this.fill.fillStyle(model.color, 1);
-      this.fill.fillRoundedRect(this.left + 3, -inner / 2, fillW, inner, inner / 2);
-      // Strips are inset from the rounded ends so they never poke outside the pill.
-      const inset = inner * 0.3;
-      if (fillW > inset * 2) {
-        for (const [frac, alpha] of GLOSS_BANDS) {
-          const h = inner * frac;
-          this.fill.fillStyle(0xffffff, alpha);
-          this.fill.fillRoundedRect(this.left + 3 + inset, -inner / 2 + 1, fillW - inset * 2, h, Math.min(h / 2, inset));
+    const fillW = model.fill > 0 ? Math.max(inner, (width - 6) * model.fill) : 0;
+    // Phaser Graphics re-triangulate on every redraw: only redraw when the drawn fill would change.
+    const key = fillDrawKey(fillW, model.color);
+    if (key !== this.lastFillKey) {
+      this.lastFillKey = key;
+      this.fill.clear();
+      if (model.fill > 0) {
+        this.fill.fillStyle(model.color, 1);
+        this.fill.fillRoundedRect(this.left + 3, -inner / 2, fillW, inner, inner / 2);
+        // Strips are inset from the rounded ends so they never poke outside the pill.
+        const inset = inner * 0.3;
+        if (fillW > inset * 2) {
+          for (const [frac, alpha] of GLOSS_BANDS) {
+            const h = inner * frac;
+            this.fill.fillStyle(0xffffff, alpha);
+            this.fill.fillRoundedRect(this.left + 3 + inset, -inner / 2 + 1, fillW - inset * 2, h, Math.min(h / 2, inset));
+          }
         }
       }
     }

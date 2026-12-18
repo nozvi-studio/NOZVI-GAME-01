@@ -77,6 +77,7 @@ export function createFakeScene() {
     },
     make: { graphics: () => make('graphics') },
     textures: { exists: () => false, remove: () => {} },
+    cameras: { main: { zoom: 1 } },
   } as unknown as Phaser.Scene;
 
   return { scene, calls, objects };

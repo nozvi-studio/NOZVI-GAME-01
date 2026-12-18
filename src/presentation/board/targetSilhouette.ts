@@ -150,6 +150,20 @@ export function silhouetteLayers(level: Level, fit: SilhouetteFit): SilhouetteLa
   }));
 }
 
+/** One baked texture per level and mode: the figure depends on nothing else. */
+export function silhouetteKey(levelId: string, mode: string): string {
+  return `node-silhouette:${mode}:${levelId}`;
+}
+
+/** Largest |x| or |y| over every point: half the side of a square, centred on the origin, that holds the figure. */
+export function layersHalfExtent(layers: ReadonlyArray<SilhouetteLayer>): number {
+  let half = 0;
+  for (const layer of layers) {
+    for (const p of layer.points) half = Math.max(half, Math.abs(p.x), Math.abs(p.y));
+  }
+  return half;
+}
+
 /** Draws what `silhouetteLayers` computes. Colours differ by surface. */
 export function drawTargetSilhouette(
   g: Phaser.GameObjects.Graphics,
