@@ -4,6 +4,9 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Changed (Android release build shrunk with R8)
+- Release builds now run R8 (`minifyEnabled true`, `shrinkResources true`, `proguard-android-optimize.txt`): the QA APK goes from 22.7 MB to 18.8 MB (−17%), mostly unused Google Play services / Guava / Kotlin coroutine code. Capacitor's own consumer rules keep every plugin class whole (`extends com.getcapacitor.Plugin { *; }`); the mapping confirms `AppPlugin`, `HapticsPlugin` and the AdMob plugin keep their names. Checked on a Xiaomi 11T (release key): intro, menu, UMP consent + AdMob init, test banner, background/resume, no class or method errors in logcat. Not yet exercised under R8: haptics during play and the rewarded hint ad (QA build 4 covers them). Keep each release's `mapping.txt` (Play Console → App bundle explorer → upload) to read native stack traces.
+
 ### Changed (Nozvi Studio boot intro replaces Alpaca)
 - The boot intro is now the Nozvi Studio splash from `Nozvi_Splash_Pack.zip` (same as Candoku), at its original 8 s pace including its own fade-out (owner: keep the original timing). Rebuilt as compositor-only CSS (scale instead of `clip-path`, `translateX` instead of `left`, `scaleX` instead of `letter-spacing`, own layers), "NOZVI" moved 44 px lower so the orbit ring never crosses it; Outfit 200/500 fonts (OFL) in `public/fonts`. Hold 8 s (650 ms with reduced motion), tap to skip unchanged; the orbit spin pauses before the game loads. Measured on a Xiaomi 11T: 60 fps through the whole intro; the game load after it (~2 s, freezes up to 0.8 s) shows over the still peach background. Recordings in `D:/Working/ASOL/NOZVI/nozvi-splash-preview/`.
 
