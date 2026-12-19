@@ -2,7 +2,7 @@
 
 Reusable runtime for puzzle games of the Mirror family. To start a new game, copy `src/engine/` and `tests/engine/` into it.
 
-Engine version: 0.1.0 (`core` only; `puzzle` arrives in phase 2). Bump it when an extension point changes, and write the new number in the copying game's changelog so drift between copies stays visible.
+Engine version: 0.2.0 (`core` only; `puzzle` arrives in phase 2). 0.2.0 added the studio intro module in `core/boot/studioIntro/`. Bump it when an extension point changes, and write the new number in the copying game's changelog so drift between copies stays visible.
 
 ## Layers
 
@@ -17,7 +17,7 @@ Imports only go left to right. `tests/engineBoundary.test.ts` fails on a violati
 | `platform/` | `createPlatformServices` and the ads / crash / analytics ports, the AdMob driver, lifecycle, safe storage, haptics |
 | `audio/` | `createMusic`, `createSfx`, the synth driver and the browser environment. Ids are plain strings |
 | `audio-synth/` | The procedural sound synthesizer (see its README) |
-| `boot/` | `bootGate`, font URL, loading progress |
+| `boot/` | `bootGate`, font URL, loading progress, `studioIntro/` (studio splash with its own css and Outfit fonts) |
 | `viewport/` | Viewport maths, design viewport, CJK wrapping |
 | `transitions/` | Easing and the motion-scale switch, `TransitionTimeline`, the generic `SceneDirector` and `PhaserSceneHost` |
 | `localization/` | `Localization` (state machine) and `interpolate` |
@@ -29,6 +29,10 @@ Imports only go left to right. `tests/engineBoundary.test.ts` fails on a violati
 - **Localization:** `new Localization(bundles, fallbackLocale, initialLocale, persist)`. Keep the accessors your game needs in a wrapper, as `src/localization/LocalizationManager.ts` does.
 - **Audio:** pass your own track URLs to `createMusic` and your own buffers to `synthSfxDriver`. The engine does not know your track or sfx names.
 - **Platform:** `createPlatformServices({ ads, crash })`; a missing driver is a no-op.
+
+## Studio intro
+
+`core/boot/studioIntro/` is the studio logo splash shown before the game loads. The game shell keeps an `#intro` container with an empty `.intro-stage`; the game calls `mountStudioIntro(root, stage)` first thing at boot, `studioIntroHoldMs(reducedMotion)` for the hold, and `pauseStudioIntroLoops(root)` before the long import. To reuse it, copy the folder: the css, README and `fonts/` travel with it (Vite emits the fonts as assets). See its README; swap the logo in `studioIntroMarkup()`.
 
 ## Not in the engine (stays in each game)
 
