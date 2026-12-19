@@ -42,7 +42,7 @@ try {
     );
     assert.equal(initialBootState, 'intro', 'Initial boot state must be intro');
 
-    // The Alpaca intro remains visible while the game module and fonts prepare.
+    // The Nozvi intro remains visible while the game module and fonts prepare.
     await page.waitForFunction(() => document.body.dataset.bootState === 'preparing', undefined, {
       timeout: 10000,
     });
@@ -190,7 +190,7 @@ try {
     await page.waitForSelector('#intro', { state: 'visible' });
     await page.click('#intro');
 
-    // A failed import keeps the Alpaca intro visible with a retry control.
+    // A failed import keeps the Nozvi intro visible with a retry control.
     await page.waitForSelector('.intro-error', { state: 'visible', timeout: 5000 });
     assert.equal(await page.locator('#intro').isVisible(), true);
 
