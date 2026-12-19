@@ -159,6 +159,18 @@ keying the redraw on `round(width px) + colour` cut it to a few redraws per seco
   before stopping the old one, so a single on/off flag lets the late "off" win.
 - DOM overlays (legal viewer) must reserve the banner height too (`--ad-banner-height`).
 
+### 4.6 Emoji and icons drawn as Phaser Text get clipped on Android — Verified
+
+- Phaser sizes a Text's canvas from font metrics (it measures "|MÉqgy"); Android's colour emoji are taller,
+  so the top of the glyph is cut off. Seen on the Redmi 12: the menu's 🌐 lost its top arc.
+- Emoji also look different on every phone (and flags render as two letters on Windows), so a screenshot
+  on a desktop browser does not show the problem — check emoji on an Android device.
+- Fixes used: draw small UI icons as shapes and bake them (`drawGlobe`, `drawGear` + `bakeTexture`); keep
+  emoji that are content (flags, ⚠️) but give their Text symmetric top/bottom padding
+  (`ui/emojiPadding.ts`, ~30% of the font size) so a centred origin stays put.
+- While at it, check that an icon reads as what it does: the old settings "gear" (ring + detached rays)
+  read as a brightness/sun icon; a cog needs teeth.
+
 ### 4.5 Smaller code-level findings — Code-verified
 
 - `Text.setText` returns early when the text is unchanged: calling it every frame is not a cost (agy's
@@ -201,6 +213,8 @@ Research only — measure before relying on them:
   `menu/DualJewelEmblem.ts`, `hud/TimeBar.ts`, `scenes/MenuScene.ts`; tests `bakeTexture`, `galaxyNodeBake`,
   `silhouetteBake`, `cullBuckets`, `dualJewelEmblemHero`, `timeBarRedraw`, `menuAmbientMotes`.
 - Intro (merged at bdd5809): `index.html`, `src/boot.css`, `src/boot.ts`, `tests/bootEntry.test.ts`.
+- Menu icons and emoji padding (merged at af6f5df, 2c190e1): `menu/menuButtons.ts` (`drawGear`, `drawGlobe`),
+  `scenes/MenuScene.ts`, `ui/emojiPadding.ts`, three dialogs.
 - Banner (merged at 9f4cf8c): `engine/core/platform/admobDriver.ts`, `platformServices.ts`,
   `platformPort.ts`, `board/layout.ts` (`layoutWithBanner`), scenes, `legal/legal.css`.
 - Round 2 list: `docs/reports/2026-12-18-perf-baseline/README.md` → "Not optimized yet".
