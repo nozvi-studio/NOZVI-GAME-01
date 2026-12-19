@@ -10,72 +10,24 @@
     <link rel="stylesheet" href="./src/boot.css" />
   </head>
   <body>
-    <!-- Portrait Alpaca Intro -->
-    <div id="intro" role="banner" aria-label="Alpaca Solutions">
+    <!-- Nozvi Studio intro -->
+    <div id="intro" role="banner" aria-label="Nozvi Studio">
       <div class="intro-stage">
-        <svg class="bgpoly" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
-          <polygon points="0,0 230,0 0,270" fill="#F3EEFC"></polygon>
-          <polygon points="390,0 390,310 240,0" fill="#FFF5D6"></polygon>
-          <polygon points="0,270 130,430 0,570" fill="#FAF7FF"></polygon>
-          <polygon points="390,310 270,460 390,540" fill="#FFF9E8"></polygon>
-          <polygon points="0,844 0,570 250,844" fill="#FFF3CF"></polygon>
-          <polygon points="390,844 140,844 390,540" fill="#F1ECFB"></polygon>
-        </svg>
-
-        <div class="fl" style="left: 12%; top: 15%; width: 18px; height: 18px; background: #FDB912; --d: 7s"></div>
-        <div class="fl" style="left: 82%; top: 11%; width: 14px; height: 14px; background: #523C94; --d: 8s"></div>
-        <div class="fl" style="left: 86%; top: 47%; width: 22px; height: 22px; background: #FDB912; --d: 9s"></div>
-        <div class="fl" style="left: 7%; top: 55%; width: 15px; height: 15px; background: #3C2774; --d: 6.5s"></div>
-        <div class="fl" style="left: 18%; top: 80%; width: 12px; height: 12px; background: #523C94; --d: 8.5s"></div>
-        <div class="fl" style="left: 80%; top: 77%; width: 18px; height: 18px; background: #FDB912; --d: 7.5s"></div>
-
-        <div style="position: absolute; left: 0; right: 0; top: 130px; display: flex; flex-direction: column; align-items: center; gap: 44px">
-          <div style="position: relative; width: 200px; height: 320px; display: flex; align-items: center; justify-content: center">
-            <div class="intro-ring" style="left: -230px; top: -170px; border: 16.5px solid #FDB912"></div>
-            <div class="intro-ring" style="left: -230px; top: -170px; border: 11px solid #7C63C9; animation-delay: 1.309s"></div>
-
-            <div class="shard" style="left: 93px; top: 153px; width: 14px; height: 14px; background: #FDB912; --dx: -180px; --dy: -120px; --r: 200deg"></div>
-            <div class="shard" style="left: 94px; top: 154px; width: 12px; height: 12px; background: #523C94; --dx: 170px; --dy: -150px; --r: -160deg"></div>
-            <div class="shard" style="left: 92px; top: 152px; width: 16px; height: 16px; background: #FDB912; --dx: 220px; --dy: 20px; --r: 240deg"></div>
-            <div class="shard" style="left: 95px; top: 155px; width: 10px; height: 10px; background: #3C2774; --dx: -230px; --dy: 40px; --r: -200deg"></div>
-            <div class="shard" style="left: 93px; top: 153px; width: 14px; height: 14px; background: #523C94; --dx: -140px; --dy: 170px; --r: 180deg"></div>
-            <div class="shard" style="left: 94px; top: 154px; width: 12px; height: 12px; background: #FDB912; --dx: 150px; --dy: 190px; --r: -220deg"></div>
-            <div class="shard" style="left: 95px; top: 155px; width: 10px; height: 10px; background: #FDB912; --dx: 0px; --dy: -240px; --r: 160deg"></div>
-            <div class="shard" style="left: 93px; top: 153px; width: 14px; height: 14px; background: #3C2774; --dx: 30px; --dy: 240px; --r: -140deg"></div>
-            <div class="shard" style="left: 96px; top: 156px; width: 9px; height: 9px; background: #523C94; --dx: -90px; --dy: -215px; --r: 120deg"></div>
-            <div class="shard" style="left: 95px; top: 155px; width: 10px; height: 10px; background: #3C2774; --dx: 240px; --dy: -70px; --r: 200deg"></div>
-            <div class="shard" style="left: 94px; top: 154px; width: 12px; height: 12px; background: #FDB912; --dx: -250px; --dy: -40px; --r: -120deg"></div>
-            <div class="shard" style="left: 96px; top: 156px; width: 8px; height: 8px; background: #523C94; --dx: 100px; --dy: -225px; --r: 90deg"></div>
-            <div class="shard" style="left: 95px; top: 155px; width: 10px; height: 10px; background: #FDB912; --dx: -200px; --dy: 125px; --r: 150deg"></div>
-            <div class="shard" style="left: 96px; top: 156px; width: 9px; height: 9px; background: #523C94; --dx: 200px; --dy: 120px; --r: -90deg"></div>
-
-            <!-- Each polygon is its own absolutely stacked SVG (same 163x320 box and viewBox) so the fly-in is a composited HTML transform.
-                 Units: SVG user units to px with 163/620 = 0.2629; transform-origin = polygon bbox centre, ((cx-330)*0.2629, (cy-15)*0.2629). -->
-            <div class="logo" role="img" aria-label="Alpaca Solutions logo">
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 102.3px 243.8px; --x: -15.8px; --y: 184px; --r: -140deg; animation-delay: 0.152s"><polygon points="503,817 935,660 612,1225" fill="#523C94"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 102.3px 172.5px; --x: 168.3px; --y: 68.4px; --r: 160deg; animation-delay: 0.243s"><polygon points="670,525 935,660 503,817" fill="#FDB912"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 124.2px 130.7px; --x: 184px; --y: -31.5px; --r: -200deg; animation-delay: 0.335s"><polygon points="766,364 935,660 670,525" fill="#523C94"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 102px 94px; --x: 136.7px; --y: -147.2px; --r: 220deg; animation-delay: 0.426s"><polygon points="680,220 766,364 670,525" fill="#FDB912"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 78.6px 94px; --x: -163px; --y: 78.9px; --r: -180deg; animation-delay: 0.502s"><polygon points="680,220 670,525 578,432" fill="#523C94"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 47.6px 89.1px; --x: -189.3px; --y: 21px; --r: 140deg; animation-delay: 0.578s"><polygon points="342,402 680,220 578,432 484,488" fill="#3C2774"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 47.6px 77.8px; --x: -147.2px; --y: -126.2px; --r: -220deg; animation-delay: 0.654s"><polygon points="410,288 680,220 342,402" fill="#FDB912"></polygon></svg>
-              <svg class="f" viewBox="330 15 620 1220" width="163" height="320" aria-hidden="true" style="transform-origin: 89.6px 47.2px; --x: 21px; --y: -199.8px; --r: 180deg; animation-delay: 0.73s"><polygon points="572,25 770,140 766,364 680,220" fill="#3C2774"></polygon></svg>
-            </div>
-          </div>
-
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
-            <div class="w1" style="display: flex; gap: 1px; font-weight: 800; font-size: 46px; line-height: 1; color: #3C2774; letter-spacing: .01em">
-              <span>A</span><span>L</span><span>P</span><span>A</span><span>C</span><span>A</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 12px">
-              <div class="ln" style="width: 26px; height: 2px; background: #FDB912; transform-origin: right"></div>
-              <div class="w2" style="font-weight: 500; font-size: 13px; color: #523C94; letter-spacing: .55em; padding-left: .55em">SOLUTIONS</div>
-              <div class="ln" style="width: 26px; height: 2px; background: #FDB912; transform-origin: left"></div>
-            </div>
-          </div>
+        <div class="nz-mark">
+          <div class="nz-orbit" aria-hidden="true"><div class="nz-orbit-ring"></div><div class="nz-orbit-spin"><div class="nz-orbit-dot"></div></div></div>
+          <div class="nz-halo" aria-hidden="true"></div>
+          <div class="nz-breath"><div class="nz-tile">
+            <svg viewBox="0 0 100 100" role="img" aria-label="Nozvi Studio logo">
+              <defs><linearGradient id="nz-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f000b8"/><stop offset=".5" stop-color="#ff2a55"/><stop offset="1" stop-color="#ffa000"/></linearGradient></defs>
+              <rect width="100" height="100" fill="url(#nz-grad)"/>
+              <path class="nz-draw" pathLength="1" d="M23.3 74.2 L23.3 28.9 L58.8 69.2 L80.1 51.3 L56 27.8 L56 62.5"/>
+            </svg>
+            <div class="nz-shine" aria-hidden="true"></div>
+          </div></div>
         </div>
-
-        <div class="flash"></div>
+        <div class="nz-word" aria-label="NOZVI"><span aria-hidden="true">N</span><span aria-hidden="true">O</span><span aria-hidden="true">Z</span><span aria-hidden="true">V</span><span aria-hidden="true">I</span></div>
+        <div class="nz-rule" aria-hidden="true"></div>
+        <p class="nz-sub">STUDIO</p>
       </div>
       <div class="intro-error" role="alert" hidden>
         <p>Không thể tải trò chơi. Vui lòng thử lại.</p>

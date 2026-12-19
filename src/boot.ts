@@ -3,7 +3,7 @@ import { createBootGate } from './engine/core/boot/bootGate.ts';
 import { resolveFontUrl } from './engine/core/boot/fontUrl.ts';
 
 /**
- * Loads the bundled Unbounded font faces for the portrait intro.
+ * Loads the bundled Unbounded font faces for the Nozvi intro.
  * Uses resolveFontUrl to ensure paths resolve correctly under any base path.
  */
 export async function loadIntroFonts(baseUrl = import.meta.env.BASE_URL): Promise<void> {
@@ -50,7 +50,7 @@ export function initBoot(): void {
 
   const showLoading = (): void => {
     document.body.dataset.bootState = isDirectDev ? 'loading' : 'preparing';
-    // Freeze the endless bob/drift loops on a still frame; the gate's afterPaint (two rAFs)
+    // Freeze the endless orbit spin on a still frame; the gate's afterPaint (two rAFs)
     // lets it paint before the long main.ts import, so the load reads as a calm image, not a stutter.
     introEl?.classList.add('intro-still');
   };
@@ -109,7 +109,7 @@ export function initBoot(): void {
 
   document.body.dataset.bootState = 'intro';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const holdMs = reduced ? 650 : 3500;
+  const holdMs = reduced ? 650 : 8000;
 
   const timer = window.setTimeout(() => {
     void gate.enterLoading();
