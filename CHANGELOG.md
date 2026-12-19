@@ -4,6 +4,9 @@ Change history following [Keep a Changelog](https://keepachangelog.com/). Only a
 
 ## [Unreleased]
 
+### Changed (studio intro moved into the engine)
+- The Nozvi Studio boot intro is now a self-contained engine module, `src/engine/core/boot/studioIntro/` (markup, CSS, Outfit fonts + OFL, README), so another game can copy `src/engine/` and get it: `mountStudioIntro(root, stage)`, `studioIntroHoldMs(reducedMotion)`, `pauseStudioIntroLoops(root)`, `loadStudioIntroFonts()`. Mirror's `index.html` keeps only the empty shell (`#intro.nz-intro` > `.intro-stage`, error/retry); the root class is in the HTML so the background paints on the first frame. Engine version 0.2.0 (`ENGINE.md` → Studio intro). The boot-time preload of Unbounded (left from the Alpaca intro) is gone; the game still loads Unbounded itself. Checked: identical frames in headless Chrome at Redmi 12 size (first frame already peach), fonts resolve with `base './'` and `/mirror/`; typecheck, 2694 tests, build.
+
 ### Changed (Android release build shrunk with R8)
 - Release builds now run R8 (`minifyEnabled true`, `shrinkResources true`, `proguard-android-optimize.txt`): the QA APK goes from 22.7 MB to 18.8 MB (−17%), mostly unused Google Play services / Guava / Kotlin coroutine code. Capacitor's own consumer rules keep every plugin class whole (`extends com.getcapacitor.Plugin { *; }`); the mapping confirms `AppPlugin`, `HapticsPlugin` and the AdMob plugin keep their names. Checked on a Xiaomi 11T (release key): intro, menu, UMP consent + AdMob init, test banner, background/resume, no class or method errors in logcat. Not yet exercised under R8: haptics during play and the rewarded hint ad (QA build 4 covers them). Keep each release's `mapping.txt` (Play Console → App bundle explorer → upload) to read native stack traces.
 
