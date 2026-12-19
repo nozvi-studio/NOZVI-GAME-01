@@ -1,21 +1,29 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  STUDIO_INTRO_DURATION_MS,
+  STUDIO_INTRO_REDUCED_MS,
+  studioIntroMarkup,
+} from '../src/engine/core/boot/studioIntro/studioIntro';
 import { resolveFontUrl } from '../src/engine/core/boot/fontUrl';
 
 describe('bootEntry', () => {
   const indexHtmlPath = resolve(__dirname, '../index.html');
+  const introCssPath = resolve(__dirname, '../src/engine/core/boot/studioIntro/studioIntro.css');
   const bootTsPath = resolve(__dirname, '../src/boot.ts');
 
   it('holds the 8 s Nozvi intro and keeps reduced motion and the loading minimum', () => {
     const boot = readFileSync(bootTsPath, 'utf-8');
     const loading = readFileSync(resolve(__dirname, '../src/presentation/scenes/LoadingScene.ts'), 'utf-8');
-    expect(boot).toMatch(/const holdMs = reduced \? 650 : 8000;/);
+    expect(boot).toMatch(/const holdMs = studioIntroHoldMs\(reduced\);/);
+    expect(STUDIO_INTRO_DURATION_MS).toBe(8000);
+    expect(STUDIO_INTRO_REDUCED_MS).toBe(650);
     expect(loading).toMatch(/const MIN_MS = 2000;/);
   });
 
   it('runs the Nozvi timeline on one 8 s clock and ends with its own fade-out', () => {
-    const css = readFileSync(resolve(__dirname, '../src/boot.css'), 'utf-8');
+    const css = readFileSync(introCssPath, 'utf-8');
     expect(css).toMatch(/--d:\s*8s/);
     for (const name of ['vOpen', 'vBreath', 'vHalo', 'vLetter', 'vSub', 'vRule', 'vOrbitIn']) {
       expect(css, name).toMatch(new RegExp(`@keyframes ${name}\\{[^@]*88%[^@]*96%,100%`));
@@ -27,20 +35,22 @@ describe('bootEntry', () => {
 
   it('pauses the infinite intro loops and the gate paints before importing main.ts', () => {
     const boot = readFileSync(bootTsPath, 'utf-8');
-    const css = readFileSync(resolve(__dirname, '../src/boot.css'), 'utf-8');
-    expect(boot).toMatch(/showLoading = \(\): void => \{[^}]*classList\.add\('intro-still'\)/);
-    expect(css).toMatch(/#intro\.intro-still \.nz-orbit-spin[^{]*\{[^}]*animation-play-state:\s*paused/);
-    expect(boot.indexOf("classList.add('intro-still')")).toBeLessThan(boot.indexOf("import('./main.ts')"));
+    const css = readFileSync(introCssPath, 'utf-8');
+    expect(boot).toMatch(/showLoading = \(\): void => \{[^}]*pauseStudioIntroLoops\(introEl\)/);
+    expect(css).toMatch(/\.nz-intro\.intro-still \.nz-orbit-spin[^{]*\{[^}]*animation-play-state:\s*paused/);
+    expect(boot.indexOf('pauseStudioIntroLoops(introEl)')).toBeLessThan(boot.indexOf("import('./main.ts')"));
     const gate = readFileSync(resolve(__dirname, '../src/engine/core/boot/bootGate.ts'), 'utf-8');
     expect(gate.indexOf('deps.showLoading()')).toBeLessThan(gate.indexOf('await deps.afterPaint()'));
   });
 
-  it('uses a root-absolute font URL so the built CSS resolves it', () => {
+  it('uses root-absolute game fonts and a relative, self-contained Outfit in the engine css', () => {
     const css = readFileSync(resolve(__dirname, '../src/boot.css'), 'utf-8');
+    const intro = readFileSync(introCssPath, 'utf-8');
     expect(css).not.toMatch(/url\('\.\/fonts/);
     expect(css).toMatch(/url\('\/fonts\/unbounded-500\.ttf'\)/);
-    expect(css).toMatch(/url\('\/fonts\/outfit-200\.woff2'\)/);
-    expect(css).toMatch(/url\('\/fonts\/outfit-500\.woff2'\)/);
+    expect(css).not.toMatch(/nz-|Outfit/);
+    expect(intro).toMatch(/url\('\.\/fonts\/outfit-200\.woff2'\)/);
+    expect(intro).toMatch(/url\('\.\/fonts\/outfit-500\.woff2'\)/);
   });
 
   it('prevents browser gestures and context menus on the game', () => {
@@ -87,16 +97,18 @@ describe('bootEntry', () => {
     expect(resolveFontUrl('', 'fonts/unbounded-500.ttf')).toBe('fonts/unbounded-500.ttf');
   });
 
-  it('renders the Nozvi logo, orbit, letters, rule and STUDIO without Alpaca leftovers', () => {
+  it('renders the Nozvi logo, orbit, letters, rule and STUDIO from the engine without Alpaca leftovers', () => {
     const html = readFileSync(indexHtmlPath, 'utf-8');
-    const css = readFileSync(resolve(__dirname, '../src/boot.css'), 'utf-8');
+    const markup = studioIntroMarkup();
+    const css = readFileSync(introCssPath, 'utf-8');
     expect(html).toMatch(/aria-label="Nozvi Studio"/);
-    expect(html).toMatch(/aria-label="Nozvi Studio logo"/);
+    expect(html).toMatch(/<div class="intro-stage"><\/div>/);
+    expect(markup).toMatch(/aria-label="Nozvi Studio logo"/);
     for (const cls of ['nz-orbit-spin', 'nz-halo', 'nz-shine', 'nz-draw', 'nz-word', 'nz-rule', 'nz-sub']) {
-      expect(html, cls).toContain(`class="${cls}"`);
+      expect(markup, cls).toContain(`class="${cls}"`);
     }
-    expect(html.match(/<span aria-hidden="true">/g)).toHaveLength(5);
-    expect(html).not.toMatch(/alpaca|intro-ring|bgpoly|class="flash"/i);
+    expect(markup.match(/<span aria-hidden="true">/g)).toHaveLength(5);
+    expect(markup).not.toMatch(/alpaca|intro-ring|bgpoly|class="flash"/i);
     expect(css).not.toMatch(/alpaca|\.shard|\.intro-ring|\.bgpoly|\.flash/i);
     expect(css).toMatch(/\.nz-word\s*\{[^}]*margin-top:92px/);
   });

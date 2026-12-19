@@ -1,0 +1,68 @@
+/* Nozvi Studio intro (self-contained; copy this folder with its fonts/) */
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 200;
+  font-display: block;
+  src: url('./fonts/outfit-200.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('./fonts/outfit-500.woff2') format('woff2');
+}
+
+.nz-intro {
+  background: radial-gradient(ellipse at 50% 40%, #f5ebe8 0%, #efe1e2 50%, #e8d8dc 100%);
+}
+
+.nz-intro .intro-stage{--d:8s;font-family:'Outfit',system-ui,sans-serif;color:#33262e}
+.intro-stage *{box-sizing:border-box}
+.nz-mark{position:relative;width:132px;height:132px}
+.nz-orbit{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;will-change:transform,opacity;animation:vOrbitIn var(--d) ease-out both}
+.nz-orbit-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(90,50,70,.14)}
+.nz-orbit-spin{position:absolute;inset:0;will-change:transform;animation:vSpin 9s linear infinite}
+.nz-orbit-dot{position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ff5a6e;box-shadow:0 0 12px 3px rgba(255,90,110,.6)}
+.nz-halo{position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,70,120,.38),transparent 65%);filter:blur(20px);will-change:transform,opacity;animation:vHalo var(--d) ease-out both}
+.nz-breath{position:relative;width:100%;height:100%;will-change:transform;animation:vBreath var(--d) cubic-bezier(.3,.7,.3,1) both}
+.nz-tile{position:relative;width:100%;height:100%;overflow:hidden;border-radius:26%;box-shadow:0 16px 40px rgba(170,50,100,.22);will-change:transform,opacity;animation:vOpen var(--d) cubic-bezier(.7,0,.2,1) both}
+.nz-tile svg{width:100%;height:100%;display:block}
+.nz-draw{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:vDraw var(--d) cubic-bezier(.65,0,.35,1) both}
+.nz-shine{position:absolute;top:-30%;left:-70%;width:45%;height:160%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);will-change:transform;animation:vShine var(--d) ease-in-out both}
+.nz-word{position:relative;margin-top:92px;display:flex;gap:15px;overflow:hidden;padding:0 0 4px 15px;font-size:50px;font-weight:200;line-height:1.1}
+.nz-word span{display:inline-block;will-change:transform,opacity;animation:vLetter var(--d) cubic-bezier(.2,.8,.2,1) both}
+.nz-word span:nth-child(2){animation-delay:calc(var(--d) * .00875)}
+.nz-word span:nth-child(3){animation-delay:calc(var(--d) * .0175)}
+.nz-word span:nth-child(4){animation-delay:calc(var(--d) * .02625)}
+.nz-word span:nth-child(5){animation-delay:calc(var(--d) * .035)}
+.nz-rule{position:relative;margin-top:16px;width:100px;height:1px;background:linear-gradient(90deg,transparent,#e0457e,#f0903a,transparent);will-change:transform;animation:vRule var(--d) cubic-bezier(.2,.8,.2,1) both}
+.nz-sub{position:relative;margin:14px 0 0;padding-left:.9em;font-size:13px;font-weight:500;letter-spacing:.9em;color:#6e5964;will-change:transform,opacity;animation:vSub var(--d) cubic-bezier(.2,.8,.2,1) both}
+
+@keyframes vOpen{0%,3%{transform:scale(0,0);opacity:0}4%{transform:scale(.04,.02);opacity:1}9%{transform:scale(1,.02);opacity:1}17%,88%{transform:scale(1,1);opacity:1}96%,100%{transform:scale(1,1);opacity:0}}
+@keyframes vDraw{0%,17%{stroke-dashoffset:1}37%,100%{stroke-dashoffset:0}}
+@keyframes vBreath{0%,37%{transform:scale(1)}41%{transform:scale(1.045)}46%,88%{transform:scale(1)}96%,100%{transform:scale(.97)}}
+@keyframes vHalo{0%,36%{opacity:0;transform:scale(.7)}44%{opacity:1;transform:scale(1.1)}60%,88%{opacity:.55;transform:scale(1)}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes vShine{0%,38%{transform:translateX(0) rotate(18deg)}50%,100%{transform:translateX(467%) rotate(18deg)}}
+@keyframes vLetter{0%,40%{transform:translateY(110%);opacity:0}50%,88%{transform:translateY(0);opacity:1}96%,100%{transform:translateY(0);opacity:0}}
+@keyframes vSub{0%,52%{opacity:0;transform:scaleX(1.45)}62%,88%{opacity:1;transform:scaleX(1)}96%,100%{opacity:0;transform:scaleX(1)}}
+@keyframes vRule{0%,50%{transform:scaleX(0)}60%,88%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes vOrbitIn{0%,24%{opacity:0;transform:scale(.85)}36%,88%{opacity:1;transform:scale(1)}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes vSpin{to{transform:rotate(360deg)}}
+
+/* Still frame before the long game import: freeze the only endless loop (the orbit spin) */
+.nz-intro.intro-still .nz-orbit-spin {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: final pose, no animation */
+@media (prefers-reduced-motion: reduce) {
+  .nz-intro .intro-stage *, .nz-intro .intro-stage *::before {
+    will-change: auto !important;
+    animation: none !important;
+  }
+  .nz-draw { stroke-dashoffset: 0; }
+}
